@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FighterApprPartDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_part_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = &"04000101"
+slot_id = &"04"
+display_name = "基础远侧前肢"
+color_mappings = {"#D4C4AB":"#D4C4AB"}

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FighterApprPartDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_part_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = &"11000202"
+slot_id = &"11"
+display_name = "侧扫挑染主前鬃毛"
+color_mappings = {"#999999":"#999999","#694D21":"#694D21","#5F5F5F":"#5F5F5F"}

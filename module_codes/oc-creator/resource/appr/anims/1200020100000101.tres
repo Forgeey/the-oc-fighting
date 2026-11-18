@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FighterApprAnimDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_anim_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/idle2_parts/10_10000201_01/1000020100000101.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+part_id = &"12000201"
+action_id = &"000001"
+texture = ExtResource("2")
+frame_count = 17
+frame_z_indices = PackedInt32Array(13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13)

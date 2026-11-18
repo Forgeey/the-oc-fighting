@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/city_map.tscn" id="1_map"]
+
+[node name="SlantedWallDemo" instance=ExtResource("1_map")]
+tilted_wall_visible = true
+start_at_slanted_wall = true

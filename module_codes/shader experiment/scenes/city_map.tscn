@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/city_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/map_camera.gd" id="2_camera"]
+
+[node name="CityMeshParallax" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_map")
+
+[node name="MapCamera" type="Node" parent="."]
+script = ExtResource("2_camera")
+
+[node name="Surfaces" type="Node2D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1150.0
+offset_bottom = 108.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Mode" type="Label" parent="UI/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "城市地图 · 网格与视差"
+
+[node name="Controls" type="Label" parent="UI/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "A/D 平移 · W/S 高度 · +/- 缩放 · R 复位 · F 全图 · Tab 原图 · V 采样对照 · T 斜墙 · P 角色 · G 战斗线 · U 界面"
+
+[node name="Status" type="Label" parent="UI/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15

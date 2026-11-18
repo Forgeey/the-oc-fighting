@@ -1,0 +1,2873 @@
+{
+  "schema": "city-mesh-parallax-runtime-v1",
+  "date": "2026-11-16",
+  "source_file": "地图.aseprite",
+  "source_sha256": "f6c6c963153493509357f1730f677357fef8ded33b4028e732c6f1a8cad80e9e",
+  "scope": "Complete finite stage artwork, not a viewport screenshot; offscreen designed content is mandatory.",
+  "frame_count": 1,
+  "canvas_size": [
+    1600,
+    960
+  ],
+  "reference_viewport_rect": [
+    480,
+    300,
+    640,
+    360
+  ],
+  "reference_display_scale": 2,
+  "reference_display_size": [
+    1280,
+    720
+  ],
+  "full_map_preview_size": [
+    1600,
+    960
+  ],
+  "authored_offscreen_margins": {
+    "left": 480,
+    "top": 300,
+    "right": 480,
+    "bottom": 300
+  },
+  "principal_point_canvas": [
+    800,
+    530
+  ],
+  "principal_point_viewport_local": [
+    320,
+    230
+  ],
+  "horizon_y_canvas": 530,
+  "horizon_y_viewport_local": 230,
+  "battle_line_y_canvas": 600,
+  "battle_line_y_viewport_local": 300,
+  "ground_overlap_rows": [
+    600,
+    602
+  ],
+  "design_boundary_note": "Finite city block; major building silhouettes are complete within canvas. Background sky/ground end at declared map edges, not at internal viewport edges.",
+  "camera_proposal": {
+    "position": [
+      0,
+      210,
+      -1400
+    ],
+    "look_direction": "+Z",
+    "focal_length_source_pixels": 466.6666666666667,
+    "focal_length_display_pixels": 933.3333333333334,
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "camera_limits": {
+    "requested_x": [
+      -700,
+      700
+    ],
+    "requested_height": [
+      80,
+      420
+    ],
+    "zoom": [
+      0.75,
+      3
+    ],
+    "note": "Finite ground may clamp X and minimum height further; overview fits the master and limits lateral pan"
+  },
+  "characters": {
+    "source_frame": 1,
+    "source_scale": 1,
+    "exact_character_count": 2,
+    "bounds_height_source_pixels": 108,
+    "exclude_group": "REF_players",
+    "left_layer": "player_left_reference",
+    "right_layer": "player_right_faces_left",
+    "foot_anchors_canvas": [
+      [
+        696,
+        600
+      ],
+      [
+        904,
+        600
+      ]
+    ],
+    "foot_anchors_viewport_local": [
+      [
+        216,
+        300
+      ],
+      [
+        424,
+        300
+      ]
+    ],
+    "mirrored_pair_verified": true,
+    "source": "Two embedded reference layers in the map master"
+  },
+  "export_policy": {
+    "full_canvas": true,
+    "trim": false,
+    "scale": 1,
+    "environment_exclude": [
+      "REF_players",
+      "REF_perspective"
+    ],
+    "optional_preview_layers": [
+      "player_left_reference",
+      "player_right_faces_left",
+      "player_contact_shadows"
+    ],
+    "note": "29 untrimmed 1600x960 PNGs: 26 environment + 3 optional character/shadow reference layers; no merged REF_players PNG"
+  },
+  "buildings": [
+    {
+      "id": "left_tower",
+      "front": [
+        [
+          300,
+          145
+        ],
+        [
+          571,
+          145
+        ],
+        [
+          571,
+          573
+        ],
+        [
+          300,
+          573
+        ]
+      ],
+      "side": [
+        [
+          571,
+          145
+        ],
+        [
+          697,
+          357
+        ],
+        [
+          697,
+          549
+        ],
+        [
+          571,
+          573
+        ]
+      ],
+      "side_type": "right",
+      "world_proposal": {
+        "ground_position": [
+          -1780.1162790697674,
+          0,
+          879.0697674418607
+        ],
+        "world_size": [
+          1323.4883720930234,
+          2090.232558139535,
+          2787.9882592007225
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.340611353711779,
+      "full_silhouette_on_canvas": true
+    },
+    {
+      "id": "right_office",
+      "front": [
+        [
+          1011,
+          185
+        ],
+        [
+          1261,
+          185
+        ],
+        [
+          1261,
+          570
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "side": [
+        [
+          1011,
+          185
+        ],
+        [
+          895,
+          375
+        ],
+        [
+          895,
+          548
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "side_type": "left",
+      "world_proposal": {
+        "ground_position": [
+          1764,
+          0,
+          1050.0000000000005
+        ],
+        "world_size": [
+          1312.5,
+          2021.25,
+          2991.578947368422
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.3317535545023702,
+      "full_silhouette_on_canvas": true
+    },
+    {
+      "id": "left_arcade",
+      "front": [
+        [
+          567,
+          429
+        ],
+        [
+          643,
+          429
+        ],
+        [
+          643,
+          561
+        ],
+        [
+          567,
+          561
+        ]
+      ],
+      "side": [
+        [
+          643,
+          429
+        ],
+        [
+          729,
+          484
+        ],
+        [
+          729,
+          544
+        ],
+        [
+          643,
+          561
+        ]
+      ],
+      "side_type": "right",
+      "world_proposal": {
+        "ground_position": [
+          -1320.967741935484,
+          0,
+          1761.2903225806454
+        ],
+        "world_size": [
+          514.8387096774194,
+          894.1935483870967,
+          3829.1685597455707
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.32484076433121345,
+      "full_silhouette_on_canvas": true
+    },
+    {
+      "id": "right_shop",
+      "front": [
+        [
+          967,
+          485
+        ],
+        [
+          1053,
+          485
+        ],
+        [
+          1053,
+          560
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "side": [
+        [
+          967,
+          485
+        ],
+        [
+          893,
+          505
+        ],
+        [
+          893,
+          547
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "side_type": "left",
+      "world_proposal": {
+        "ground_position": [
+          1470,
+          0,
+          1866.666666666667
+        ],
+        "world_size": [
+          602,
+          525,
+          2599.2831541218648
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.2934131736526524,
+      "full_silhouette_on_canvas": true
+    },
+    {
+      "id": "west_station",
+      "front": [
+        [
+          72,
+          355
+        ],
+        [
+          273,
+          355
+        ],
+        [
+          273,
+          585
+        ],
+        [
+          72,
+          585
+        ]
+      ],
+      "side": [
+        [
+          273,
+          355
+        ],
+        [
+          410,
+          400
+        ],
+        [
+          410,
+          571
+        ],
+        [
+          273,
+          585
+        ]
+      ],
+      "side_type": "right",
+      "world_proposal": {
+        "ground_position": [
+          -2395.909090909091,
+          0,
+          381.81818181818176
+        ],
+        "world_size": [
+          767.4545454545454,
+          878.1818181818181,
+          625.9207459207461
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.4933586337760971,
+      "full_silhouette_on_canvas": true
+    },
+    {
+      "id": "east_market",
+      "front": [
+        [
+          1330,
+          370
+        ],
+        [
+          1532,
+          370
+        ],
+        [
+          1532,
+          585
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "side": [
+        [
+          1330,
+          370
+        ],
+        [
+          1200,
+          409
+        ],
+        [
+          1200,
+          572
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "side_type": "left",
+      "world_proposal": {
+        "ground_position": [
+          2409.272727272727,
+          0,
+          381.81818181818176
+        ],
+        "world_size": [
+          771.2727272727273,
+          820.9090909090909,
+          579.090909090909
+        ],
+        "status": "Derived authoring proposal only; not integrated or camera-motion validated."
+      },
+      "vanishing_point_rounding_error_px": 0.490566037735789,
+      "full_silhouette_on_canvas": true
+    }
+  ],
+  "assets": [
+    {
+      "name": "sky",
+      "source_layer": "sky",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "canvas_margins": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "opaque_pixel_count": 1536000,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 0,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "sky",
+      "face_type": "background_or_decoration",
+      "depth_band": "sky",
+      "pivot_canvas": [
+        800,
+        960
+      ],
+      "pivot_texture": [
+        800,
+        960
+      ],
+      "texture_path": "res://sprites/city_map/sky.png"
+    },
+    {
+      "name": "clouds",
+      "source_layer": "clouds",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        54,
+        98,
+        1429,
+        324
+      ],
+      "canvas_margins": [
+        54,
+        98,
+        117,
+        538
+      ],
+      "opaque_pixel_count": 17019,
+      "cel_position": [
+        54,
+        98
+      ],
+      "cel_image_size": [
+        1429,
+        562
+      ],
+      "layer_order_bottom_to_top": 1,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "clouds",
+      "face_type": "background_or_decoration",
+      "depth_band": "sky",
+      "pivot_canvas": [
+        768.5,
+        422
+      ],
+      "pivot_texture": [
+        768.5,
+        422
+      ],
+      "texture_path": "res://sprites/city_map/clouds.png"
+    },
+    {
+      "name": "far_skyline",
+      "source_layer": "far_skyline",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        0,
+        302,
+        1600,
+        239
+      ],
+      "canvas_margins": [
+        0,
+        302,
+        0,
+        419
+      ],
+      "opaque_pixel_count": 191630,
+      "cel_position": [
+        0,
+        300
+      ],
+      "cel_image_size": [
+        1600,
+        360
+      ],
+      "layer_order_bottom_to_top": 2,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "far_skyline",
+      "face_type": "background_or_decoration",
+      "depth_band": "far",
+      "pivot_canvas": [
+        800,
+        541
+      ],
+      "pivot_texture": [
+        800,
+        541
+      ],
+      "texture_path": "res://sprites/city_map/far_skyline.png"
+    },
+    {
+      "name": "distant_street",
+      "source_layer": "distant_street",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        648,
+        471,
+        300,
+        89
+      ],
+      "canvas_margins": [
+        648,
+        471,
+        652,
+        400
+      ],
+      "opaque_pixel_count": 13519,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 3,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "distant_street",
+      "face_type": "background_or_decoration",
+      "depth_band": "distant",
+      "pivot_canvas": [
+        798,
+        560
+      ],
+      "pivot_texture": [
+        798,
+        560
+      ],
+      "texture_path": "res://sprites/city_map/distant_street.png"
+    },
+    {
+      "name": "ground_behind_players",
+      "source_layer": "ground_behind_players",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        0,
+        529,
+        1600,
+        74
+      ],
+      "canvas_margins": [
+        0,
+        529,
+        0,
+        357
+      ],
+      "opaque_pixel_count": 116810,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 4,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "ground_behind_players",
+      "face_type": "ground",
+      "depth_band": "ground",
+      "reference_corners_canvas": [
+        [
+          0,
+          603
+        ],
+        [
+          0,
+          531
+        ],
+        [
+          1600,
+          531
+        ],
+        [
+          1600,
+          603
+        ]
+      ],
+      "corner_order": "near_left, far_left, far_right, near_right",
+      "world_footprint_xz": [
+        [
+          -2301.3698630136987,
+          -57.53424657534242
+        ],
+        [
+          -168000,
+          96600
+        ],
+        [
+          168000,
+          96600
+        ],
+        [
+          2301.3698630136987,
+          -57.53424657534242
+        ]
+      ],
+      "notes": "Both patches belong to one horizontal world plane. Exact horizon y=530 is an infinite-distance background limit, excluded from finite mapping. Ground is rendered by the projective plane mesh on Y=0.",
+      "pivot_canvas": [
+        800,
+        603
+      ],
+      "pivot_texture": [
+        800,
+        603
+      ],
+      "reference_corners_texture": [
+        [
+          0,
+          603
+        ],
+        [
+          0,
+          531
+        ],
+        [
+          1600,
+          531
+        ],
+        [
+          1600,
+          603
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/ground_behind_players.png"
+    },
+    {
+      "name": "west_station_side",
+      "source_layer": "west_station_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        272,
+        354,
+        140,
+        232
+      ],
+      "canvas_margins": [
+        272,
+        354,
+        1188,
+        374
+      ],
+      "opaque_pixel_count": 28005,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 5,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "west_station",
+      "face_type": "right",
+      "reference_corners_canvas": [
+        [
+          273,
+          355
+        ],
+        [
+          410,
+          400
+        ],
+        [
+          410,
+          571
+        ],
+        [
+          273,
+          585
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        172.5,
+        585
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 381.81818181818176,
+      "pivot_texture": [
+        172.5,
+        585
+      ],
+      "reference_corners_texture": [
+        [
+          273,
+          355
+        ],
+        [
+          410,
+          400
+        ],
+        [
+          410,
+          571
+        ],
+        [
+          273,
+          585
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/west_station_side.png"
+    },
+    {
+      "name": "west_station_front",
+      "source_layer": "west_station_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        66,
+        331,
+        214,
+        255
+      ],
+      "canvas_margins": [
+        66,
+        331,
+        1320,
+        374
+      ],
+      "opaque_pixel_count": 50939,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 6,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "west_station",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          72,
+          355
+        ],
+        [
+          273,
+          355
+        ],
+        [
+          273,
+          585
+        ],
+        [
+          72,
+          585
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        172.5,
+        585
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 381.81818181818176,
+      "pivot_texture": [
+        172.5,
+        585
+      ],
+      "reference_corners_texture": [
+        [
+          72,
+          355
+        ],
+        [
+          273,
+          355
+        ],
+        [
+          273,
+          585
+        ],
+        [
+          72,
+          585
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/west_station_front.png"
+    },
+    {
+      "name": "east_market_side",
+      "source_layer": "east_market_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        1199,
+        369,
+        133,
+        217
+      ],
+      "canvas_margins": [
+        1199,
+        369,
+        268,
+        374
+      ],
+      "opaque_pixel_count": 25078,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 7,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "east_market",
+      "face_type": "left",
+      "reference_corners_canvas": [
+        [
+          1330,
+          370
+        ],
+        [
+          1200,
+          409
+        ],
+        [
+          1200,
+          572
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        1431,
+        585
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 381.81818181818176,
+      "pivot_texture": [
+        1431,
+        585
+      ],
+      "reference_corners_texture": [
+        [
+          1330,
+          370
+        ],
+        [
+          1200,
+          409
+        ],
+        [
+          1200,
+          572
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/east_market_side.png"
+    },
+    {
+      "name": "east_market_front",
+      "source_layer": "east_market_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        1325,
+        346,
+        212,
+        240
+      ],
+      "canvas_margins": [
+        1325,
+        346,
+        63,
+        374
+      ],
+      "opaque_pixel_count": 47886,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 8,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "east_market",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          1330,
+          370
+        ],
+        [
+          1532,
+          370
+        ],
+        [
+          1532,
+          585
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        1431,
+        585
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 381.81818181818176,
+      "pivot_texture": [
+        1431,
+        585
+      ],
+      "reference_corners_texture": [
+        [
+          1330,
+          370
+        ],
+        [
+          1532,
+          370
+        ],
+        [
+          1532,
+          585
+        ],
+        [
+          1330,
+          585
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/east_market_front.png"
+    },
+    {
+      "name": "left_arcade_side",
+      "source_layer": "left_arcade_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        643,
+        429,
+        88,
+        133
+      ],
+      "canvas_margins": [
+        643,
+        429,
+        869,
+        398
+      ],
+      "opaque_pixel_count": 8442,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 9,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "left_arcade",
+      "face_type": "right",
+      "reference_corners_canvas": [
+        [
+          643,
+          429
+        ],
+        [
+          729,
+          484
+        ],
+        [
+          729,
+          544
+        ],
+        [
+          643,
+          561
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        605,
+        561
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1761.2903225806454,
+      "pivot_texture": [
+        605,
+        561
+      ],
+      "reference_corners_texture": [
+        [
+          643,
+          429
+        ],
+        [
+          729,
+          484
+        ],
+        [
+          729,
+          544
+        ],
+        [
+          643,
+          561
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/left_arcade_side.png"
+    },
+    {
+      "name": "left_arcade_front",
+      "source_layer": "left_arcade_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        564,
+        426,
+        83,
+        136
+      ],
+      "canvas_margins": [
+        564,
+        426,
+        953,
+        398
+      ],
+      "opaque_pixel_count": 10559,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 10,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "left_arcade",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          567,
+          429
+        ],
+        [
+          643,
+          429
+        ],
+        [
+          643,
+          561
+        ],
+        [
+          567,
+          561
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        605,
+        561
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1761.2903225806454,
+      "pivot_texture": [
+        605,
+        561
+      ],
+      "reference_corners_texture": [
+        [
+          567,
+          429
+        ],
+        [
+          643,
+          429
+        ],
+        [
+          643,
+          561
+        ],
+        [
+          567,
+          561
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/left_arcade_front.png"
+    },
+    {
+      "name": "left_tower_side",
+      "source_layer": "left_tower_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        570,
+        144,
+        129,
+        430
+      ],
+      "canvas_margins": [
+        570,
+        144,
+        901,
+        386
+      ],
+      "opaque_pixel_count": 39891,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 11,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "left_tower",
+      "face_type": "right",
+      "reference_corners_canvas": [
+        [
+          571,
+          145
+        ],
+        [
+          697,
+          357
+        ],
+        [
+          697,
+          549
+        ],
+        [
+          571,
+          573
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        435.5,
+        573
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 879.0697674418607,
+      "pivot_texture": [
+        435.5,
+        573
+      ],
+      "reference_corners_texture": [
+        [
+          571,
+          145
+        ],
+        [
+          697,
+          357
+        ],
+        [
+          697,
+          549
+        ],
+        [
+          571,
+          573
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/left_tower_side.png"
+    },
+    {
+      "name": "left_tower_front",
+      "source_layer": "left_tower_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        296,
+        90,
+        280,
+        484
+      ],
+      "canvas_margins": [
+        296,
+        90,
+        1024,
+        386
+      ],
+      "opaque_pixel_count": 121617,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 12,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "left_tower",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          300,
+          145
+        ],
+        [
+          571,
+          145
+        ],
+        [
+          571,
+          573
+        ],
+        [
+          300,
+          573
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        435.5,
+        573
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 879.0697674418607,
+      "pivot_texture": [
+        435.5,
+        573
+      ],
+      "reference_corners_texture": [
+        [
+          300,
+          145
+        ],
+        [
+          571,
+          145
+        ],
+        [
+          571,
+          573
+        ],
+        [
+          300,
+          573
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/left_tower_front.png"
+    },
+    {
+      "name": "right_office_side",
+      "source_layer": "right_office_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        894,
+        184,
+        119,
+        387
+      ],
+      "canvas_margins": [
+        894,
+        184,
+        587,
+        389
+      ],
+      "opaque_pixel_count": 33122,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 13,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "right_office",
+      "face_type": "left",
+      "reference_corners_canvas": [
+        [
+          1011,
+          185
+        ],
+        [
+          895,
+          375
+        ],
+        [
+          895,
+          548
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        1136,
+        570
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1050.0000000000005,
+      "pivot_texture": [
+        1136,
+        570
+      ],
+      "reference_corners_texture": [
+        [
+          1011,
+          185
+        ],
+        [
+          895,
+          375
+        ],
+        [
+          895,
+          548
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/right_office_side.png"
+    },
+    {
+      "name": "right_office_front",
+      "source_layer": "right_office_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        1007,
+        131,
+        258,
+        440
+      ],
+      "canvas_margins": [
+        1007,
+        131,
+        335,
+        389
+      ],
+      "opaque_pixel_count": 101260,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 14,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "right_office",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          1011,
+          185
+        ],
+        [
+          1261,
+          185
+        ],
+        [
+          1261,
+          570
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        1136,
+        570
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1050.0000000000005,
+      "pivot_texture": [
+        1136,
+        570
+      ],
+      "reference_corners_texture": [
+        [
+          1011,
+          185
+        ],
+        [
+          1261,
+          185
+        ],
+        [
+          1261,
+          570
+        ],
+        [
+          1011,
+          570
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/right_office_front.png"
+    },
+    {
+      "name": "right_shop_side",
+      "source_layer": "right_shop_side",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        891,
+        485,
+        78,
+        76
+      ],
+      "canvas_margins": [
+        891,
+        485,
+        631,
+        399
+      ],
+      "opaque_pixel_count": 4476,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 15,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "right_shop",
+      "face_type": "left",
+      "reference_corners_canvas": [
+        [
+          967,
+          485
+        ],
+        [
+          893,
+          505
+        ],
+        [
+          893,
+          547
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "corner_order": "near_top, far_top, far_bottom, near_bottom",
+      "pivot_canvas": [
+        1010,
+        560
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1866.666666666667,
+      "pivot_texture": [
+        1010,
+        560
+      ],
+      "reference_corners_texture": [
+        [
+          967,
+          485
+        ],
+        [
+          893,
+          505
+        ],
+        [
+          893,
+          547
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/right_shop_side.png"
+    },
+    {
+      "name": "right_shop_front",
+      "source_layer": "right_shop_front",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        965,
+        480,
+        90,
+        81
+      ],
+      "canvas_margins": [
+        965,
+        480,
+        545,
+        399
+      ],
+      "opaque_pixel_count": 7001,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 16,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "right_shop",
+      "face_type": "front",
+      "reference_corners_canvas": [
+        [
+          967,
+          485
+        ],
+        [
+          1053,
+          485
+        ],
+        [
+          1053,
+          560
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "corner_order": "top_left, top_right, bottom_right, bottom_left",
+      "pivot_canvas": [
+        1010,
+        560
+      ],
+      "depth_band": "midground",
+      "depth_z_proposal": 1866.666666666667,
+      "pivot_texture": [
+        1010,
+        560
+      ],
+      "reference_corners_texture": [
+        [
+          967,
+          485
+        ],
+        [
+          1053,
+          485
+        ],
+        [
+          1053,
+          560
+        ],
+        [
+          967,
+          560
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/right_shop_front.png"
+    },
+    {
+      "name": "billboard_left",
+      "source_layer": "billboard_left",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        512,
+        377,
+        133,
+        117
+      ],
+      "canvas_margins": [
+        512,
+        377,
+        955,
+        466
+      ],
+      "opaque_pixel_count": 9263,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 17,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "billboard_left",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        578.5,
+        494
+      ],
+      "pivot_texture": [
+        578.5,
+        494
+      ],
+      "texture_path": "res://sprites/city_map/billboard_left.png"
+    },
+    {
+      "name": "billboard_right",
+      "source_layer": "billboard_right",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        933,
+        373,
+        146,
+        110
+      ],
+      "canvas_margins": [
+        933,
+        373,
+        521,
+        477
+      ],
+      "opaque_pixel_count": 8763,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 18,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "billboard_right",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        1006,
+        483
+      ],
+      "pivot_texture": [
+        1006,
+        483
+      ],
+      "texture_path": "res://sprites/city_map/billboard_right.png"
+    },
+    {
+      "name": "street_furniture",
+      "source_layer": "street_furniture",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        480,
+        493,
+        595,
+        87
+      ],
+      "canvas_margins": [
+        480,
+        493,
+        525,
+        380
+      ],
+      "opaque_pixel_count": 1384,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 19,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "street_furniture",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        777.5,
+        580
+      ],
+      "pivot_texture": [
+        777.5,
+        580
+      ],
+      "texture_path": "res://sprites/city_map/street_furniture.png"
+    },
+    {
+      "name": "tree_left",
+      "source_layer": "tree_left",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        486,
+        445,
+        78,
+        136
+      ],
+      "canvas_margins": [
+        486,
+        445,
+        1036,
+        379
+      ],
+      "opaque_pixel_count": 5313,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 20,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "tree_left",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        525,
+        581
+      ],
+      "pivot_texture": [
+        525,
+        581
+      ],
+      "texture_path": "res://sprites/city_map/tree_left.png"
+    },
+    {
+      "name": "tree_right",
+      "source_layer": "tree_right",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        1051,
+        446,
+        92,
+        143
+      ],
+      "canvas_margins": [
+        1051,
+        446,
+        457,
+        371
+      ],
+      "opaque_pixel_count": 6416,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        663,
+        360
+      ],
+      "layer_order_bottom_to_top": 21,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "tree_right",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        1097,
+        589
+      ],
+      "pivot_texture": [
+        1097,
+        589
+      ],
+      "texture_path": "res://sprites/city_map/tree_right.png"
+    },
+    {
+      "name": "outer_street_props",
+      "source_layer": "outer_street_props",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        23,
+        409,
+        1555,
+        188
+      ],
+      "canvas_margins": [
+        23,
+        409,
+        22,
+        363
+      ],
+      "opaque_pixel_count": 6756,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 22,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "outer_street_props",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        800.5,
+        597
+      ],
+      "pivot_texture": [
+        800.5,
+        597
+      ],
+      "texture_path": "res://sprites/city_map/outer_street_props.png"
+    },
+    {
+      "name": "outer_trees",
+      "source_layer": "outer_trees",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        7,
+        420,
+        1579,
+        178
+      ],
+      "canvas_margins": [
+        7,
+        420,
+        14,
+        362
+      ],
+      "opaque_pixel_count": 17496,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 23,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "outer_trees",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        796.5,
+        598
+      ],
+      "pivot_texture": [
+        796.5,
+        598
+      ],
+      "texture_path": "res://sprites/city_map/outer_trees.png"
+    },
+    {
+      "name": "player_contact_shadows",
+      "source_layer": "REF_players/player_contact_shadows",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 1,
+      "frame": 1,
+      "content_bounds": [
+        650,
+        596,
+        300,
+        7
+      ],
+      "canvas_margins": [
+        650,
+        596,
+        650,
+        357
+      ],
+      "opaque_pixel_count": 1038,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 25,
+      "include_in_runtime_export": false,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "player_contact_shadows",
+      "face_type": "reference",
+      "depth_band": "reference",
+      "pivot_canvas": [
+        800,
+        603
+      ],
+      "pivot_texture": [
+        800,
+        603
+      ],
+      "texture_path": "res://sprites/city_map/player_contact_shadows.png"
+    },
+    {
+      "name": "player_left_reference",
+      "source_layer": "REF_players/player_left_reference",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 1,
+      "frame": 1,
+      "content_bounds": [
+        633,
+        492,
+        127,
+        108
+      ],
+      "canvas_margins": [
+        633,
+        492,
+        840,
+        360
+      ],
+      "opaque_pixel_count": 7458,
+      "cel_position": [
+        633,
+        492
+      ],
+      "cel_image_size": [
+        127,
+        108
+      ],
+      "layer_order_bottom_to_top": 26,
+      "include_in_runtime_export": false,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "player_left_reference",
+      "face_type": "reference",
+      "depth_band": "reference",
+      "pivot_canvas": [
+        696,
+        600
+      ],
+      "pivot_texture": [
+        696,
+        600
+      ],
+      "texture_path": "res://sprites/city_map/player_left_reference.png"
+    },
+    {
+      "name": "player_right_faces_left",
+      "source_layer": "REF_players/player_right_faces_left",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 1,
+      "frame": 1,
+      "content_bounds": [
+        840,
+        492,
+        127,
+        108
+      ],
+      "canvas_margins": [
+        840,
+        492,
+        633,
+        360
+      ],
+      "opaque_pixel_count": 7458,
+      "cel_position": [
+        480,
+        300
+      ],
+      "cel_image_size": [
+        640,
+        360
+      ],
+      "layer_order_bottom_to_top": 27,
+      "include_in_runtime_export": false,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "player_right_faces_left",
+      "face_type": "reference",
+      "depth_band": "reference",
+      "pivot_canvas": [
+        904,
+        600
+      ],
+      "pivot_texture": [
+        904,
+        600
+      ],
+      "texture_path": "res://sprites/city_map/player_right_faces_left.png"
+    },
+    {
+      "name": "ground_in_front_of_players",
+      "source_layer": "ground_in_front_of_players",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        0,
+        600,
+        1600,
+        360
+      ],
+      "canvas_margins": [
+        0,
+        600,
+        0,
+        0
+      ],
+      "opaque_pixel_count": 576000,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 28,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "ground_in_front_of_players",
+      "face_type": "ground",
+      "depth_band": "ground",
+      "reference_corners_canvas": [
+        [
+          0,
+          960
+        ],
+        [
+          0,
+          600
+        ],
+        [
+          1600,
+          600
+        ],
+        [
+          1600,
+          960
+        ]
+      ],
+      "corner_order": "near_left, far_left, far_right, near_right",
+      "world_footprint_xz": [
+        [
+          -390.69767441860466,
+          -1172.093023255814
+        ],
+        [
+          -2400,
+          0
+        ],
+        [
+          2400,
+          0
+        ],
+        [
+          390.69767441860466,
+          -1172.093023255814
+        ]
+      ],
+      "notes": "Both patches belong to one horizontal world plane. Exact horizon y=530 is an infinite-distance background limit, excluded from finite mapping. Ground is rendered by the projective plane mesh on Y=0.",
+      "pivot_canvas": [
+        800,
+        960
+      ],
+      "pivot_texture": [
+        800,
+        960
+      ],
+      "reference_corners_texture": [
+        [
+          0,
+          960
+        ],
+        [
+          0,
+          600
+        ],
+        [
+          1600,
+          600
+        ],
+        [
+          1600,
+          960
+        ]
+      ],
+      "texture_path": "res://sprites/city_map/ground_in_front_of_players.png"
+    },
+    {
+      "name": "foreground_details",
+      "source_layer": "foreground_details",
+      "group": false,
+      "visible": true,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        98,
+        610,
+        1353,
+        299
+      ],
+      "canvas_margins": [
+        98,
+        610,
+        149,
+        51
+      ],
+      "opaque_pixel_count": 5265,
+      "cel_position": [
+        98,
+        300
+      ],
+      "cel_image_size": [
+        1353,
+        609
+      ],
+      "layer_order_bottom_to_top": 29,
+      "include_in_runtime_export": true,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "foreground_details",
+      "face_type": "background_or_decoration",
+      "depth_band": "midground_or_foreground",
+      "pivot_canvas": [
+        774.5,
+        909
+      ],
+      "pivot_texture": [
+        774.5,
+        909
+      ],
+      "texture_path": "res://sprites/city_map/foreground_details.png"
+    },
+    {
+      "name": "REF_perspective",
+      "source_layer": "REF_perspective",
+      "group": false,
+      "visible": false,
+      "opacity": 255,
+      "depth": 0,
+      "frame": 1,
+      "content_bounds": [
+        0,
+        36,
+        1600,
+        924
+      ],
+      "canvas_margins": [
+        0,
+        36,
+        0,
+        0
+      ],
+      "opaque_pixel_count": 13539,
+      "cel_position": [
+        0,
+        0
+      ],
+      "cel_image_size": [
+        1600,
+        960
+      ],
+      "layer_order_bottom_to_top": 30,
+      "include_in_runtime_export": false,
+      "export_rect": [
+        0,
+        0,
+        1600,
+        960
+      ],
+      "export_size": [
+        1600,
+        960
+      ],
+      "export_scale": 1,
+      "export_padding": 0,
+      "export_trim": false,
+      "reference_view_id": "city_full_stage_1600x960",
+      "alpha": "Preserve alpha and silhouette gaps",
+      "shading": "Flat-color shading baked; avoid repeated darkening",
+      "object_id": "REF_perspective",
+      "face_type": "reference",
+      "depth_band": "reference",
+      "pivot_canvas": [
+        800,
+        960
+      ],
+      "pivot_texture": [
+        800,
+        960
+      ]
+    }
+  ],
+  "validation": {
+    "single_frame": true,
+    "ground_coverage_no_holes": true,
+    "ground_overlap_identical": true,
+    "full_canvas_background_opaque": true,
+    "exactly_two_character_layers": true,
+    "no_duplicate_layer_paths": true,
+    "building_corner_error_max_px": 0.4933586337760971,
+    "unseen_opposite_faces_or_interiors_complete": false
+  },
+  "runtime_paper_depths": {
+    "sky": 1000000,
+    "clouds": 50000,
+    "far_skyline": 12000,
+    "distant_street": 6500,
+    "billboard_left": 879.0697674418607,
+    "billboard_right": 1050,
+    "street_furniture": 1000,
+    "tree_left": 521.5686274509803,
+    "tree_right": 261.01694915254234,
+    "outer_street_props": 41.17647058823536,
+    "outer_trees": 41.17647058823536,
+    "player_left_reference": 0,
+    "player_right_faces_left": 0
+  },
+  "runtime_implementation": {
+    "scene": "res://scenes/city_map.tscn",
+    "slanted_wall_scene": "res://scenes/slanted_wall_demo.tscn",
+    "shader": "res://shaders/projective_mesh.gdshader",
+    "implementation": "16 local arbitrary-plane meshes with vertex homographies and projective UV; 13 cropped Parallax2D cards",
+    "plane_definition": "normal.dot(world - point) = 0; explicit reference-image polygon",
+    "sampling_modes": [
+      "shared_camera_grid_nearest",
+      "continuous_nearest",
+      "continuous_filtered_mipmap"
+    ],
+    "sorting": "Authored composition order, not a general 3D depth buffer",
+    "characters": "Two optional static preview cards and one separate ground shadow layer",
+    "limitations": [
+      "Fixed-Z, fixed-facing camera UI",
+      "No automatic roof/opposite-wall reconstruction",
+      "Grouped paper props share depth",
+      "Finite source ground constrains camera",
+      "Vertex projection alone does not eliminate temporal aliasing"
+    ]
+  }
+}

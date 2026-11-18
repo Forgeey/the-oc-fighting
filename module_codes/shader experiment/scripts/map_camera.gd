@@ -1,50 +1,55 @@
 extends Node
-
-## 相机地面 X/Z；WASD 不改变 Z，以保持角色显示尺度。
+## Shared observation camera for local projective meshes and parallax cards.
 @export var ground_position := Vector2(0.0, -1400.0)
-@export_range(1.0, 2000.0, 1.0, "or_greater") var height := 210.0
-## 1280×720 渲染像素；从旧画布同比例换算，保持视野与构图。
-@export var focal_length := 933.3333333334
-@export var horizon := 460.0
+@export var height := 210.0
 @export var speed := 320.0
-
-var initial_ground_position: Vector2
-var initial_height: float
-
-
-func _ready() -> void:
-	initial_ground_position = ground_position
-	initial_height = height
-
+@export_range(0.75, 3.0, 0.05) var art_scale := 2.0
+@export var horizontal_limits := Vector2(-700, 700)
+@export var height_limits := Vector2(80, 420)
+var focal_length := 933.333333
+var horizon := 460.0
+var effective_horizontal_limit := 700.0
+var effective_min_height := 80.0
+var render_eye := Vector3(0, 210, -1400)
+var snap_camera := true
 
 func move(delta: float) -> void:
 	var direction := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
-		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S))
-	).normalized()
-	ground_position.x = clampf(ground_position.x + direction.x * speed * delta, -700.0, 700.0)
-	height = clampf(height + direction.y * speed * delta, 80.0, 420.0)
+		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S))).normalized()
+	ground_position.x += direction.x * speed * delta
+	height += direction.y * speed * delta
 	if Input.is_physical_key_pressed(KEY_R):
-		ground_position = initial_ground_position
-		height = initial_height
+		reset_view()
 
+func configure_projection(screen: Vector2) -> void:
+	focal_length = (1400.0 / 3.0) * art_scale
+	horizon = screen.y * 0.5 + 50.0 * art_scale
+	var below := maxf(screen.y - horizon, 1.0)
+	effective_min_height = maxf(height_limits.x, 210.0 * below / (art_scale * 430.0))
+	height = clampf(height, effective_min_height, height_limits.y)
+	var half_width := minf(screen.x / (2.0 * art_scale), 800.0)
+	var footprint_limit := maxf(800.0 - half_width, 0.0) * art_scale * height / below
+	effective_horizontal_limit = minf(minf(absf(horizontal_limits.x), horizontal_limits.y), footprint_limit)
+	ground_position.x = clampf(ground_position.x, -effective_horizontal_limit, effective_horizontal_limit)
+	render_eye = Vector3(ground_position.x, height, ground_position.y)
+	if snap_camera:
+		# One shared source-pixel grid at battle Z=0. Never round adjacent vertices separately.
+		var step := 3.0
+		render_eye.x = snappedf(render_eye.x, step)
+		render_eye.y = 210.0 + snappedf(render_eye.y - 210.0, step)
+		# Snap inward at finite coverage limits, preserving the ground footprint guarantee.
+		var snapped_min := ceilf(effective_min_height / step) * step
+		render_eye.y = maxf(render_eye.y, snapped_min)
+		var safe_limit := minf(effective_horizontal_limit, maxf(800.0 - half_width, 0.0) * art_scale * render_eye.y / below)
+		var grid_limit := floorf(safe_limit / step) * step
+		render_eye.x = clampf(render_eye.x, -grid_limit, grid_limit)
 
-## CameraRuntime 是脚本输出；请在相机节点调整，而不是在材质中修改。
-func sync_shader_parameters(material: ShaderMaterial, screen_size: Vector2) -> void:
-	material.set_shader_parameter("screen_size", screen_size)
-	material.set_shader_parameter("camera_ground", ground_position)
-	material.set_shader_parameter("camera_height", height)
-	material.set_shader_parameter("focal_length", focal_length)
-	material.set_shader_parameter("horizon", horizon)
+func reset_view() -> void:
+	ground_position = Vector2(0, -1400)
+	height = 210.0
+	art_scale = 2.0
 
-
-func scale_at(world_z: float) -> float:
-	return focal_length / (world_z - ground_position.y)
-
-
-func project(point: Vector3, screen_width: float) -> Vector2:
-	var perspective := scale_at(point.z)
-	return Vector2(
-		screen_width * 0.5 + (point.x - ground_position.x) * perspective,
-		horizon + (height - point.y) * perspective
-	)
+func overview(screen: Vector2) -> void:
+	reset_view()
+	art_scale = minf(screen.x / 1600.0, screen.y / 960.0)

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FighterApprPartDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_part_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = &"09000101"
+slot_id = &"09"
+display_name = "正常左虹膜（暂用完整正常眼图集）"
+color_mappings = {"#EBA573": "#EBA573"}

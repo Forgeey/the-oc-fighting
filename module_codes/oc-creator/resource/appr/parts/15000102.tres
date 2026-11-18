@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FighterApprPartDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_part_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = &"15000102"
+slot_id = &"15"
+display_name = "长双色尾巴"
+color_mappings = {"#999999":"#999999","#694D21":"#694D21"}

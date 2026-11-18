@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FighterApprAnimLibrary" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/appr/appr_anim_library.gd" id="1"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0000010100000101.tres" id="a_00000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0100010100000101.tres" id="a_01000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0200010100000101.tres" id="a_02000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0300010100000101.tres" id="a_03000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0400010100000101.tres" id="a_04000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0500010100000101.tres" id="a_05000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0600010100000101.tres" id="a_06000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0700010100000101.tres" id="a_07000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/0700020100000101.tres" id="a_07000201"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1100010100000101.tres" id="a_11000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1100020200000101.tres" id="a_11000202"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1200010100000101.tres" id="a_12000101"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1200020100000101.tres" id="a_12000201"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1300010200000101.tres" id="a_13000102"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1300020200000101.tres" id="a_13000202"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1500010200000101.tres" id="a_15000102"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1500020200000101.tres" id="a_15000202"]
+[ext_resource type="Resource" path="res://resource/appr/anims/1600010100000101.tres" id="a_16000101"]
+
+[ext_resource type="Resource" path="res://resource/appr/anims/0900010100000101.tres" id="a_09000101"]
+
+[resource]
+script = ExtResource("1")
+anims = Array[Resource]([ExtResource("a_00000101"), ExtResource("a_01000101"), ExtResource("a_02000101"), ExtResource("a_03000101"), ExtResource("a_04000101"), ExtResource("a_05000101"), ExtResource("a_06000101"), ExtResource("a_07000101"), ExtResource("a_07000201"), ExtResource("a_09000101"), ExtResource("a_11000101"), ExtResource("a_11000202"), ExtResource("a_12000101"), ExtResource("a_12000201"), ExtResource("a_13000102"), ExtResource("a_13000202"), ExtResource("a_15000102"), ExtResource("a_15000202"), ExtResource("a_16000101")])
