@@ -8,8 +8,7 @@ var _slots_by_id: Dictionary = {}
 var _parts_by_id: Dictionary = {}
 
 
-## 清空并从slots／parts重建ID -> Resource查询表；初次加载或修改登记／ID后调用。
-## 只索引资源引用，不复制部件或扫描素材，也不在每帧调用。
+## 从slots和parts重建ID到资源的查询表；仅保存引用，不复制素材或校验配置。
 func rebuild_indexes() -> void:
 	_slots_by_id.clear()
 	_parts_by_id.clear()
@@ -19,17 +18,17 @@ func rebuild_indexes() -> void:
 		_parts_by_id[part.part_id] = part
 
 
-## 按已登记的完整ID取得部件。
+## 通过完整部件ID，从已建立的索引中取得部件定义。
 func get_part(id: StringName) -> FighterApprPartDefinition:
 	return _parts_by_id[id]
 
 
-## 按已登记的槽位ID取得槽位。
+## 通过两位槽位ID，从已建立的索引中取得槽位定义。
 func get_slot(id: StringName) -> FighterApprSlotDefinition:
 	return _slots_by_id[id]
 
 
-## 返回该槽位已有款式；胡子等无素材槽自然返回空数组。
+## 遍历部件列表，返回属于指定槽位的所有款式；没有素材时返回空数组。
 func get_parts_for_slot(id: StringName) -> Array[FighterApprPartDefinition]:
 	var result: Array[FighterApprPartDefinition] = []
 	for part: FighterApprPartDefinition in parts:

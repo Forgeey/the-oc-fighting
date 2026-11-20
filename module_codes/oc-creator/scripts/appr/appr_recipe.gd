@@ -5,14 +5,16 @@ extends Resource
 
 ## 制作的角色名字，可重名，不参与素材查询或唯一身份。
 @export var character_name: String
-## 玩家选择的各个部件的及其配色列表
+## 两位槽位ID -> 完整部件ID或null，记录角色选了哪些款式。
 @export var selected_appr_part_ids: Dictionary = {}
+## 各槽位的源色 -> 玩家目标色覆盖；身体部位省略主色键即跟随身体。
+## 躯干00首个源色保存全身主色；显式主色键表示独立颜色，即使值恰好相同。
 @export var appr_part_colors: Dictionary = {}
 ## 当前为空：20x20未定案，本里程碑不启用玩家标志或逆向映射。
 @export var cm: Dictionary = {}
 
 
-## 复制玩家草稿字典，避免两角色或预设间共享可变配色；不复制内容库。
+## 复制角色名字与嵌套字典，生成可独立编辑的外观草稿，不改公共预设。
 func make_draft() -> FighterApprRecipe:
 	var result := FighterApprRecipe.new()
 	result.character_name = character_name
@@ -22,7 +24,7 @@ func make_draft() -> FighterApprRecipe:
 	return result
 
 
-## 返回仅外观的独立数据副本；不进行文件读写或加载任意资源路径。
+## 返回可独立修改的配方字典；空CM输出null，此处不执行文件读写。
 func to_dictionary() -> Dictionary:
 	return {
 		"character_name": character_name,

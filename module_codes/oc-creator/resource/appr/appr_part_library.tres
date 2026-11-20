@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="FighterApprPartLibrary" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="FighterApprPartLibrary" format=3 uid="uid://b0ti6sgk5q7cv"]
 
-[ext_resource type="Script" path="res://scripts/appr/appr_part_library.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/appr/appr_slot_definition.gd" id="slot_script"]
+[ext_resource type="Script" uid="uid://ds0ohulmw5gfk" path="res://scripts/appr/appr_part_library.gd" id="1"]
 [ext_resource type="Resource" path="res://resource/appr/parts/00000101.tres" id="p_00000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/01000101.tres" id="p_01000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/02000101.tres" id="p_02000101"]
@@ -11,6 +10,7 @@
 [ext_resource type="Resource" path="res://resource/appr/parts/06000101.tres" id="p_06000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/07000101.tres" id="p_07000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/07000201.tres" id="p_07000201"]
+[ext_resource type="Resource" path="res://resource/appr/parts/09000101.tres" id="p_09000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/11000101.tres" id="p_11000101"]
 [ext_resource type="Resource" path="res://resource/appr/parts/11000202.tres" id="p_11000202"]
 [ext_resource type="Resource" path="res://resource/appr/parts/12000101.tres" id="p_12000101"]
@@ -20,7 +20,8 @@
 [ext_resource type="Resource" path="res://resource/appr/parts/15000102.tres" id="p_15000102"]
 [ext_resource type="Resource" path="res://resource/appr/parts/15000202.tres" id="p_15000202"]
 [ext_resource type="Resource" path="res://resource/appr/parts/16000101.tres" id="p_16000101"]
-[ext_resource type="Resource" path="res://resource/appr/parts/09000101.tres" id="p_09000101"]
+[ext_resource type="Script" uid="uid://bdmqd6plnbofu" path="res://scripts/appr/appr_slot_definition.gd" id="slot_script"]
+
 [sub_resource type="Resource" id="slot_00"]
 script = ExtResource("slot_script")
 slot_id = &"00"
@@ -40,7 +41,7 @@ script = ExtResource("slot_script")
 slot_id = &"02"
 slot_name = &"ears"
 display_name = "耳朵"
-allow_empty = true
+allow_empty = false
 
 [sub_resource type="Resource" id="slot_03"]
 script = ExtResource("slot_script")
@@ -82,175 +83,153 @@ script = ExtResource("slot_script")
 slot_id = &"08"
 slot_name = &"eye_right"
 display_name = "右眼"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_09"]
 script = ExtResource("slot_script")
 slot_id = &"09"
 slot_name = &"iris_left"
 display_name = "左虹膜"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_10"]
 script = ExtResource("slot_script")
 slot_id = &"10"
 slot_name = &"iris_right"
 display_name = "右虹膜"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_11"]
 script = ExtResource("slot_script")
 slot_id = &"11"
 slot_name = &"hair_front_main"
 display_name = "主前鬃毛"
-allow_empty = true
+allow_empty = false
 
 [sub_resource type="Resource" id="slot_12"]
 script = ExtResource("slot_script")
 slot_id = &"12"
 slot_name = &"hair_front_sub"
 display_name = "副前鬃毛"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_13"]
 script = ExtResource("slot_script")
 slot_id = &"13"
 slot_name = &"hair_back_main"
 display_name = "主后鬃毛"
-allow_empty = true
+allow_empty = false
 
 [sub_resource type="Resource" id="slot_14"]
 script = ExtResource("slot_script")
 slot_id = &"14"
 slot_name = &"hair_back_sub"
 display_name = "副后鬃毛"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_15"]
 script = ExtResource("slot_script")
 slot_id = &"15"
 slot_name = &"tail"
 display_name = "尾巴"
-allow_empty = true
+allow_empty = false
 
 [sub_resource type="Resource" id="slot_16"]
 script = ExtResource("slot_script")
 slot_id = &"16"
 slot_name = &"horn"
 display_name = "独角"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_17"]
 script = ExtResource("slot_script")
 slot_id = &"17"
 slot_name = &"wings"
 display_name = "翅膀"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_18"]
 script = ExtResource("slot_script")
 slot_id = &"18"
 slot_name = &"facial_hair_upper"
 display_name = "上嘴唇胡子"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_19"]
 script = ExtResource("slot_script")
 slot_id = &"19"
 slot_name = &"facial_hair_lower"
 display_name = "下嘴唇胡子"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_20"]
 script = ExtResource("slot_script")
 slot_id = &"20"
 slot_name = &"hat"
 display_name = "帽子"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_21"]
 script = ExtResource("slot_script")
 slot_id = &"21"
 slot_name = &"glasses"
 display_name = "眼镜"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_22"]
 script = ExtResource("slot_script")
 slot_id = &"22"
 slot_name = &"clothing_body"
 display_name = "上衣"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_23"]
 script = ExtResource("slot_script")
 slot_id = &"23"
 slot_name = &"neck_accessory"
 display_name = "颈部饰品"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_24"]
 script = ExtResource("slot_script")
 slot_id = &"24"
 slot_name = &"clothing_lower"
 display_name = "裤子／裙子"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_25"]
 script = ExtResource("slot_script")
 slot_id = &"25"
 slot_name = &"shoe_fore_left"
 display_name = "左前鞋"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_26"]
 script = ExtResource("slot_script")
 slot_id = &"26"
 slot_name = &"shoe_fore_right"
 display_name = "右前鞋"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_27"]
 script = ExtResource("slot_script")
 slot_id = &"27"
 slot_name = &"shoe_hind_left"
 display_name = "左后鞋"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_28"]
 script = ExtResource("slot_script")
 slot_id = &"28"
 slot_name = &"shoe_hind_right"
 display_name = "右后鞋"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_29"]
 script = ExtResource("slot_script")
 slot_id = &"29"
 slot_name = &"legwear_fore_left"
 display_name = "左前护腿"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_30"]
 script = ExtResource("slot_script")
 slot_id = &"30"
 slot_name = &"legwear_fore_right"
 display_name = "右前护腿"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_31"]
 script = ExtResource("slot_script")
 slot_id = &"31"
 slot_name = &"legwear_hind_left"
 display_name = "左后护腿"
-allow_empty = true
 
 [sub_resource type="Resource" id="slot_32"]
 script = ExtResource("slot_script")
 slot_id = &"32"
 slot_name = &"legwear_hind_right"
 display_name = "右后护腿"
-allow_empty = true
 
 [resource]
 script = ExtResource("1")

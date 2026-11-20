@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://3gt8rc4vkigq"]
+
+[ext_resource type="Script" uid="uid://dybo3flee5403" path="res://scripts/appr_sys/appr_preview.gd" id="1"]
+[ext_resource type="Script" uid="uid://fs3xm6c080v7" path="res://scripts/appr_sys/appr_player.gd" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Tile"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.91, 0.94, 0.88, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.49, 0.26, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.84, 0.9, 0.79, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.78, 0.87, 0.66, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.53, 0.27, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="SystemFont" id="Font"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC")
+subpixel_positioning = 0
+
+[sub_resource type="Theme" id="Theme"]
+default_font = SubResource("Font")
+default_font_size = 16
+Button/colors/font_color = Color(0.22, 0.3, 0.21, 1)
+Button/colors/font_hover_color = Color(0.22, 0.3, 0.21, 1)
+Button/colors/font_pressed_color = Color(0.18, 0.29, 0.14, 1)
+Button/styles/disabled = SubResource("Tile")
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/hover_pressed = SubResource("Selected")
+Button/styles/normal = SubResource("Tile")
+Button/styles/pressed = SubResource("Selected")
+Label/colors/font_color = Color(0.22, 0.3, 0.21, 1)
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 22.0
+content_margin_top = 22.0
+content_margin_right = 22.0
+content_margin_bottom = 22.0
+bg_color = Color(0.98, 0.985, 0.96, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="ApprPreview" type="Control" unique_id=310441389]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme")
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="." unique_id=786701270]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.92, 0.94, 0.9, 1)
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=63193573]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="HBoxContainer" parent="Margin" unique_id=673075492]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Preview" type="ColorRect" parent="Margin/Content" unique_id=189494584]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+mouse_filter = 2
+color = Color(0.53, 0.68, 0.52, 1)
+
+[node name="Ground" type="ColorRect" parent="Margin/Content/Preview" unique_id=1409545055]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.76
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.46, 0.61, 0.46, 1)
+
+[node name="Stage" type="SubViewportContainer" parent="Margin/Content/Preview" unique_id=607106060]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="World" type="SubViewport" parent="Margin/Content/Preview/Stage" unique_id=1435860053]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(745, 752)
+render_target_update_mode = 4
+
+[node name="Player" type="Node2D" parent="Margin/Content/Preview/Stage/World" unique_id=1875131974]
+unique_name_in_owner = true
+texture_filter = 1
+script = ExtResource("2")
+
+[node name="Editor" type="PanelContainer" parent="Margin/Content" unique_id=40930124]
+custom_minimum_size = Vector2(450, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("Card")
+
+[node name="EditorLayout" type="VBoxContainer" parent="Margin/Content/Editor" unique_id=424758908]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Tabs" type="HBoxContainer" parent="Margin/Content/Editor/EditorLayout" unique_id=1219050892]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PartScroll" type="ScrollContainer" parent="Margin/Content/Editor/EditorLayout" unique_id=1435944471]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PageList" type="VBoxContainer" parent="Margin/Content/Editor/EditorLayout/PartScroll" unique_id=1603993170]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3

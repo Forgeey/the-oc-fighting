@@ -13,6 +13,6 @@ const PLAYBACK_FPS: int = 34
 @export var frame_z_indices: PackedInt32Array = PackedInt32Array()
 
 
-## 外观ID在前、动作ID在后；供AnimLibrary直接建索引。
+## 将完整部件ID与动作ID按顺序拼接，作为动画库的查询键。
 func get_asset_key() -> StringName:
 	return StringName(String(part_id) + String(action_id))

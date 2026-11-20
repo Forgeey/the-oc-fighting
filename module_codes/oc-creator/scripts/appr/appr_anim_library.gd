@@ -6,13 +6,13 @@ extends Resource
 var _anims_by_key: Dictionary = {}
 
 
-## 配置时直接建立组合键索引。
+## 清空旧索引，再将已登记动画按组合键存入查询表；加载或修改登记后调用。
 func rebuild_indexes() -> void:
 	_anims_by_key.clear()
 	for anim: FighterApprAnimDefinition in anims:
 		_anims_by_key[anim.get_asset_key()] = anim
 
 
-## 按外观ID与动作ID直接查找，不遍历部件下的动作数组。
+## 按部件ID和动作ID直接取得动画资源，不遍历部件列表。
 func get_anim(part: StringName, action: StringName) -> FighterApprAnimDefinition:
 	return _anims_by_key[StringName(String(part) + String(action))]

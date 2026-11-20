@@ -2,10 +2,12 @@ extends SceneTree
 ## 仅覆盖正常数据用法；不测试非法输入、不扫描素材、不做配置预检。
 
 
+## 延后启动数据测试，让SceneTree完成初始化。
 func _initialize() -> void:
 	_run.call_deferred()
 
 
+## 测试资源查询、颜色字典、逐帧Z与配方复制等正常数据流程，完成后退出。
 func _run() -> void:
 	var library := load("res://resource/appr/appr_part_library.tres") as FighterApprPartLibrary
 	library.rebuild_indexes()
@@ -14,6 +16,10 @@ func _run() -> void:
 	var anim_library := load("res://resource/appr/appr_anim_library.tres") as FighterApprAnimLibrary
 	anim_library.rebuild_indexes()
 	assert(anim_library.anims.size() == 19)
+	for slot_id in [&"02", &"11", &"13", &"15"]:
+		assert(not library.get_slot(slot_id).allow_empty)
+	assert(library.get_slot(&"12").allow_empty)
+	assert(library.get_slot(&"14").allow_empty)
 	assert(library.get_slot(&"18").allow_empty)
 	assert(library.get_slot(&"19").allow_empty)
 	assert(library.get_parts_for_slot(&"18").is_empty())
@@ -116,6 +122,9 @@ func _run() -> void:
 	var first := load("res://resource/appr/presets/idle1.tres") as FighterApprRecipe
 	var second := load("res://resource/appr/presets/idle2.tres") as FighterApprRecipe
 	assert(first.selected_appr_part_ids.size() == 33)
+	for slot_id in ["02", "11", "13", "15"]:
+		assert(first.selected_appr_part_ids[slot_id] != null)
+		assert(second.selected_appr_part_ids[slot_id] != null)
 	assert(first.selected_appr_part_ids["18"] == null)
 	assert(second.selected_appr_part_ids["19"] == null)
 	assert(second.appr_part_colors["11"] == hair.color_mappings)
