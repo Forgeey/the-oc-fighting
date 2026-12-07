@@ -1,6 +1,6 @@
 class_name FighterMoveEnv
 extends Resource
-## 保存角色移动、重力和场地边界的物理参数。
+## 保存角色移动、重力和碰撞参数；地图边界由场景物理墙体定义。
 
 @export_group("Walk")
 ## 前进加速度。
@@ -72,12 +72,8 @@ extends Resource
 ## 最大下落速度。
 @export var fall_speed = 1150
 
-@export_group("Arena")
+@export_group("Collision")
 ## 设置角色贴地吸附的距离。
 @export var floor_snap_length = 8
 ## 设置碰撞恢复使用的安全距离。
 @export var safe_margin = 0.05
-## 地图左边界。
-@export var arena_left: float = 48.0
-## 地图右边界。
-@export var arena_right: float = 1232.0

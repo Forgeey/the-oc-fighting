@@ -11,7 +11,7 @@
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 resource_local_to_scene = true
-size = Vector2(128, 108)
+size = Vector2(101, 100)
 
 [node name="Fighter" type="CharacterBody2D" unique_id=1909154529]
 script = ExtResource("1_65vn2")
@@ -19,7 +19,7 @@ move_env = ExtResource("2_7p24r")
 loadout = ExtResource("9_loadout")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=314403210]
-position = Vector2(0, -54)
+position = Vector2(-0.5, -50)
 shape = SubResource("Shape_body")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=949825471]

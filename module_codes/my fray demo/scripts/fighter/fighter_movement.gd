@@ -8,8 +8,6 @@ var _grounded: bool = false
 var _moving: bool = false
 var _movement_locked: bool = false
 var _hit: bool = false
-var _arean_left: bool = false
-var _arean_right: bool = false
 var _input_axis: float = 0.0
 var _facing: int = 1
 var _landed: bool = false
@@ -34,8 +32,6 @@ func reset() -> void:
 	_movement_locked = false
 	_hit = false
 	_landed = false
-	_arean_left = false
-	_arean_right = false
 
 ## 预留统一移动更新接口，当前未实现。
 func step(delta: float, input_axis: float, grounded: bool) -> void:
@@ -116,13 +112,11 @@ func _apply_ground_friction(delta: float) -> void:
 func _apply_air_friction(input_axis: float, delta: float) -> void:
 	pass
 
-## 执行碰撞移动并更新接地和边界标记。
+## 由实体 Shape 与地图碰撞决定移动结果，并更新接地标记。
 func _apply_motion(_delta: float) -> void:
 	var was_grounded := _grounded
 	# 唯一一次真实运动。velocity 已是像素/秒，不要再乘 delta。
 	fighter.move_and_slide()
-	clamp_to_arena()
-	resolve_wall_collision()
 	_grounded = fighter.is_on_floor()
 	_landed = not was_grounded and _grounded
 	_moving = not is_zero_approx(fighter.velocity.x)
@@ -246,19 +240,6 @@ func step_landing(delta: float) -> void:
 func apply_floor_snap() -> void:
 	fighter.apply_floor_snap()
 
-## 将角色限制在场地水平边界内。
-func clamp_to_arena() -> void:
-	fighter.global_position.x = clampf(fighter.global_position.x, move_env.arena_left, move_env.arena_right)
-	_arean_left = fighter.global_position.x <= move_env.arena_left + 0.1
-	_arean_right = fighter.global_position.x >= move_env.arena_right - 0.1
-	if (_arean_left and fighter.velocity.x < 0.0) or (_arean_right and fighter.velocity.x > 0.0):
-		fighter.velocity.x = 0.0
-
-## 清除朝墙壁内部移动的水平速度。
-func resolve_wall_collision() -> void:
-	if fighter.is_on_wall() and fighter.velocity.x * fighter.get_wall_normal().x < 0.0:
-		fighter.velocity.x = 0.0
-
 #endregion
 
 
@@ -301,13 +282,5 @@ func is_movement_locked() -> bool:
 ## 返回当前受击标记。
 func is_hit() -> bool:
 	return _hit
-
-## 返回角色是否处于场地左边界。
-func is_at_left_boundary() -> bool:
-	return _arean_left
-
-## 返回角色是否处于场地右边界。
-func is_at_right_boundary() -> bool:
-	return _arean_right
 
 #endregion

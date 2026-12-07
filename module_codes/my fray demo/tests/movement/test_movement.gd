@@ -95,8 +95,7 @@ func _run() -> void:
 			_check(advanced == (source != target), "%s -> %s does not re-enter held state" % [source, target])
 			_check(fighter.sprite.animation == target, "%s selects its own animation" % target)
 			_check(is_equal_approx(fighter.body_shape.position.y + fighter.body_shape.shape.size.y * 0.5, feet), "feet stay aligned after %s -> %s" % [source, target])
-			var expected_height := standing_size.y * (0.5 if target == &"crouch" else 1.0)
-			_check(is_equal_approx(fighter.body_shape.shape.size.y, expected_height), "body height matches %s" % target)
+			_check(fighter.body_shape.shape.size == standing_size and fighter.body_shape.position == standing_pos, "map collision geometry stays authored in %s" % target)
 
 	for horizontal in [&"move_left", &"move_right"]:
 		_inputs([horizontal, &"move_down", &"crouch"])
@@ -197,7 +196,7 @@ func _run() -> void:
 	await _frames(20)
 	_expect(&"fwalk", "releasing crouch into forward moves directly to fwalk")
 	_check(is_equal_approx(fighter.velocity.x, float(fighter.move_env.fwalk_speed)), "forward speed is unchanged")
-	_check(fighter.body_shape.shape.size == standing_size and fighter.body_shape.position == standing_pos, "leaving crouch restores the standing shape exactly")
+	_check(fighter.body_shape.shape.size == standing_size and fighter.body_shape.position == standing_pos, "crouch and recovery preserve authored map collision geometry")
 	_inputs([])
 	await _frames(10)
 	_expect(&"idle", "releasing walk enters idle")
@@ -208,9 +207,11 @@ func _run() -> void:
 	await _frames(20)
 	_expect(&"bwalk", "live backward movement respects left facing")
 	_check(is_equal_approx(fighter.velocity.x, float(fighter.move_env.bwalk_speed)), "left-facing backward speed is positive world velocity")
-	fighter.position.x = fighter.move_env.arena_right - 1.0
+	var wall_x: float = arena.get_node("StaticBody2D3").global_position.x
+	var body_right: float = fighter.body_shape.position.x + fighter.body_shape.shape.size.x * 0.5
+	fighter.global_position.x = wall_x - body_right - 1.0
 	await _frames(5)
-	_check(fighter.position.x <= fighter.move_env.arena_right and is_zero_approx(fighter.velocity.x), "backward walking respects arena boundary")
+	_check(absf(fighter.global_position.x + body_right - wall_x) < 0.2 and fighter.is_on_wall() and is_zero_approx(fighter.velocity.x), "backward walking stops with the authored shape against the actual wall")
 	_inputs([])
 	arena.queue_free()
 	await get_tree().process_frame

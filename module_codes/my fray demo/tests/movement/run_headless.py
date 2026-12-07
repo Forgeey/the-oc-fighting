@@ -38,7 +38,7 @@ def run(godot: str, project: Path, args: list[str], label: str,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default="godot", help="Godot console executable")
-    parser.add_argument("--suite", choices=("movement", "moves", "resources", "hits", "sequence", "catalog", "registration", "directions", "advancer", "commands", "timing", "matcher", "flat", "compound", "lifecycle", "cleanup"), default="movement")
+    parser.add_argument("--suite", choices=("movement", "walls", "moves", "resources", "hits", "sequence", "catalog", "registration", "directions", "advancer", "commands", "timing", "matcher", "flat", "compound", "lifecycle", "cleanup"), default="movement")
     options = parser.parse_args()
     source = Path(__file__).resolve().parents[2]
     godot = shutil.which(options.godot) or str(Path(options.godot).resolve())
@@ -55,6 +55,7 @@ def main() -> None:
         settings.write_text(text, encoding="utf-8")
         test_source = source / {
             "movement": "tests/movement/test_movement.gd",
+            "walls": "tests/movement/test_map_collision.gd",
             "moves": "tests/moves/test_move_transitions.gd",
             "resources": "tests/movement/test_transition_resources.gd",
             "hits": "tests/hit/test_hit_assembly.gd",
@@ -131,6 +132,7 @@ def main() -> None:
                      expected_selection_errors=4 if options.suite == "catalog" else 0)
         summary = {
             "movement": "MOVEMENT TESTS",
+            "walls": "MAP COLLISION TESTS",
             "moves": "MOVE TRANSITION TESTS",
             "resources": "TRANSITION RESOURCE TESTS",
             "hits": "HIT ASSEMBLY TESTS",

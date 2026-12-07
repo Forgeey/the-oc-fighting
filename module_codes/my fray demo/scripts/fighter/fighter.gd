@@ -5,8 +5,6 @@ extends CharacterBody2D
 @export var move_env: FighterMoveEnv
 @export var loadout: FighterLoadout
 var _movement := FighterMovement.new()
-var _standing_body_size: Vector2
-var _standing_body_pos: Vector2
 ## 保存本角色全部已选转换，同组普通规则交给 Fray 推进。
 var _selected_transitions: Array[FighterTransitionDefinition] = []
 
@@ -38,9 +36,6 @@ func _init_fighter() -> void:
 	# Fray 原始采样先于每角色方向清洗；不修改插件源码。
 	FrayInput.process_physics_priority = -100
 	process_physics_priority = 50
-	# 场景通过 resource_local_to_scene 保证碰撞形状按角色独立持有。
-	_standing_body_size = body_shape.shape.size
-	_standing_body_pos = body_shape.position
 	# 运动模块初始化。
 	_movement.init_movement(move_env, self)
 	# 每个角色在战前仅解析一次当前选择，三套系统共用同一结果。
@@ -140,13 +135,6 @@ func publish_input_context() -> void:
 ## 返回角色是否接触地面。
 func grounded() -> bool:
 	return is_on_floor()
-
-
-## 切换实体碰撞体高度，并保持脚底位置。
-func set_crouching(crouching: bool) -> void:
-	var height := _standing_body_size.y * (0.5 if crouching else 1.0)
-	body_shape.shape.size = Vector2(_standing_body_size.x, height)
-	body_shape.position = _standing_body_pos + Vector2(0.0, (_standing_body_size.y - height) * 0.5)
 
 
 #endregion

@@ -4,6 +4,4 @@
 
 [resource]
 script = ExtResource("1_lvppg")
-arena_left = 64.0
-arena_right = 1216.0
 metadata/_custom_type_script = "uid://6jrfhyq3qqc"

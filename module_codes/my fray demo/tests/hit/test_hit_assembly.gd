@@ -187,6 +187,8 @@ func _test_builder_selections() -> void:
 func _test_mount_and_lifecycle() -> void:
 	var audit: Dictionary = {}
 	var actor := _spawn(null, audit)
+	var body_size: Vector2 = actor.body_shape.shape.size
+	var body_position := actor.body_shape.position
 	_check(audit.get("complete_before_ready", false), "all three poses were installed before manager entered the tree")
 	_check(audit.get("ready_all_disabled", false), "nothing enabled during native ready wiring")
 	_check(audit.get("ready_connected", false) and _connected(actor.hit_state_manager), "native signals connected once without manual hot registration")
@@ -204,7 +206,7 @@ func _test_mount_and_lifecycle() -> void:
 		_expect_pose(actor, _definition(actor, path), "enter " + String(path))
 	_check(_definition(actor, &"fwalk") == standing and _definition(actor, &"bwalk") == standing, "three movement behaviors share one standing definition")
 	root.goto(&"idle")
-	_check(is_equal_approx(actor.body_shape.shape.size.y, 108.0), "crouch exit still restores world body height")
+	_check(actor.body_shape.shape.size == body_size and actor.body_shape.position == body_position, "pose transitions preserve authored world collision geometry")
 	var move := actor.loadout.move_library.moves[0]
 	var attack_definition := _definition(actor, ATTACK)
 	root.goto(ATTACK, {"move": move})
@@ -247,8 +249,8 @@ func _test_independence_and_scene_contracts() -> void:
 	_check(definition == _definition(b, &"idle"), "fighters share immutable hit definitions")
 	_check(a.hit_state_manager != b.hit_state_manager and a._current_hit_state != b._current_hit_state, "fighters own separate manager and pose nodes")
 	var body_b_size: Vector2 = b.body_shape.shape.size
-	a.set_crouching(true)
-	_check(a.body_shape.shape != b.body_shape.shape and b.body_shape.shape.size == body_b_size, "scene-local world body shapes isolate crouching between fighters")
+	a.body_shape.shape.size = Vector2(32, 48)
+	_check(a.body_shape.shape != b.body_shape.shape and b.body_shape.shape.size == body_b_size, "scene-local world body shapes isolate geometry edits between fighters")
 	var shape_a := (a._current_hit_state.get_node("Hurtbox/CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
 	var shape_b := (b._current_hit_state.get_node("Hurtbox/CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
 	var size_b := shape_b.size
