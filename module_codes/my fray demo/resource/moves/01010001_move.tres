@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="Command_light"]
 script = ExtResource("2_command")
+command_id = &"l"
 resolve_delay_frames = 0
 
 [resource]

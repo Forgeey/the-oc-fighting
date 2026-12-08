@@ -96,7 +96,7 @@ to_state = &"idle"
 [sub_resource type="Resource" id="Rule_idle_to_light_attack"]
 script = ExtResource("2_47f6f")
 transition_id = &"idle_to_light_attack"
-command = &"light_attack"
+command = &"l"
 from_state = &"idle"
 to_state = &"light_attack"
 prereqs = PackedStringArray("grounded")
@@ -105,7 +105,7 @@ auto_advance = false
 [sub_resource type="Resource" id="Rule_fwalk_to_light_attack"]
 script = ExtResource("2_47f6f")
 transition_id = &"fwalk_to_light_attack"
-command = &"light_attack"
+command = &"l"
 from_state = &"fwalk"
 to_state = &"light_attack"
 prereqs = PackedStringArray("grounded")
@@ -114,7 +114,7 @@ auto_advance = false
 [sub_resource type="Resource" id="Rule_bwalk_to_light_attack"]
 script = ExtResource("2_47f6f")
 transition_id = &"bwalk_to_light_attack"
-command = &"light_attack"
+command = &"l"
 from_state = &"bwalk"
 to_state = &"light_attack"
 prereqs = PackedStringArray("grounded")

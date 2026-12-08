@@ -9,8 +9,9 @@ const BUTTONS: Array[StringName] = [
 	&"light_attack", &"medium_attack", &"heavy_attack", &"guard", &"jump", &"crouch",
 ]
 
-## 独立逻辑命令名；可被多个状态转换接受，不是 move_id。
-@export var command_id: StringName = &"light_attack"
+## 独立逻辑命令名，须显式填写：单键攻击用 l／m／h，方向序列如 46L／236L。
+## ID 不解析输入，也不是 move_id；序列须另配 input_kind 和 steps。
+@export var command_id: StringName = &""
 
 ## 选择单键、组合键或序列指令。
 @export var input_kind: InputKind = InputKind.SINGLE
