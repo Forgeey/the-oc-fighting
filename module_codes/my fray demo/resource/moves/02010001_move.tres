@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FighterMoveDefinition" format=3 uid="uid://cum3bw2yn4385"]
+
+[ext_resource type="Script" uid="uid://bebwpygwc3lkw" path="res://scripts/moves/fighter_move_definition.gd" id="1_move"]
+[ext_resource type="Resource" uid="uid://bv5ov8dy4s34" path="res://resource/input/commands/46l_command.tres" id="2_command"]
+[ext_resource type="Resource" path="res://resource/states/fireball_state.tres" id="3_state"]
+
+[resource]
+script = ExtResource("1_move")
+move_id = &"02010001"
+move_name = "能量波"
+command = ExtResource("2_command")
+state = ExtResource("3_state")
+prereqs = PackedStringArray("grounded")

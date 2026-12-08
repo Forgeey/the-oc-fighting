@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FighterCommandDefinition" format=3 uid="uid://bv5ov8dy4s34"]
+
+[ext_resource type="Script" uid="uid://b6jll876r8b0t" path="res://scripts/input/fighter_command_definition.gd" id="1_command"]
+
+[resource]
+script = ExtResource("1_command")
+command_id = &"46L"
+input_kind = 2
+steps = Array[StringName]([&"dir_4", &"dir_6", &"light_attack"])

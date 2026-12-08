@@ -6,6 +6,8 @@
 
 [sub_resource type="Resource" id="Attribute_Hurtbox"]
 script = ExtResource("3_attribute")
+start_frame = null
+end_frame = null
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i62i6"]
 resource_local_to_scene = true
@@ -18,6 +20,8 @@ size = Vector2(87, 70)
 [sub_resource type="Resource" id="Attribute_Pushbox"]
 script = ExtResource("3_attribute")
 kind = 2
+start_frame = null
+end_frame = null
 
 [sub_resource type="RectangleShape2D" id="Shape_Pushbox"]
 resource_local_to_scene = true
@@ -26,6 +30,8 @@ size = Vector2(76, 94)
 [sub_resource type="Resource" id="Attribute_Attackbox"]
 script = ExtResource("3_attribute")
 kind = 1
+start_frame = null
+end_frame = null
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_r1fbv"]
 resource_local_to_scene = true

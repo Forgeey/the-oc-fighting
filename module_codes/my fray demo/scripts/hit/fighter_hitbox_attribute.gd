@@ -7,20 +7,15 @@ enum Kind { HURT, ATTACK, PUSH }
 
 ## 指定本逻辑框的用途。
 @export var kind: Kind = Kind.HURT
-## 仅 ATTACK 使用；Hurt／Push 不参与动作时长或攻击窗口。
+## 仅角色动作的 ATTACK 窗口使用；索引从 0 开始，含起点不含终点。
 @export_group("Attack Timing")
-@export_range(0, 600) var startup_frames: int = 10
-@export_range(0, 600) var active_frames: int = 4
-@export_range(0, 600) var recovery_frames: int = 10
+@export_range(0, 600) var start_frame: int = 10
+@export_range(0, 600) var end_frame: int = 14
 
 
-func total_frames() -> int:
-	return startup_frames + active_frames + recovery_frames if kind == Kind.ATTACK else 0
-
-
-## 有效区间为 [startup, startup+active)，运行进度由各状态实例保存。
+## 使用状态传入的当前帧，不在共享 Attribute 内保存进度。
 func is_active_at(frame: int) -> bool:
-	return kind == Kind.ATTACK and frame >= startup_frames and frame < startup_frames + active_frames
+	return kind == Kind.ATTACK and frame >= start_frame and frame < end_frame
 
 
 ## 为判定调试显示用途对应的颜色。

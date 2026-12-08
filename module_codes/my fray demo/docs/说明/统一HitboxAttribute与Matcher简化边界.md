@@ -1,5 +1,7 @@
 # 统一 HitboxAttribute 与 Matcher 简化边界
 
+> 2026-12-08 时序迁移：框 Attribute 现仅保存 start_frame／end_frame，整招时长改为状态资源 total_frames；不再提供 Attribute.total_frames()，也不再按最长框窗口推导动作完成。以下三段时长描述为历史记录，当前配置与测试以[动作总帧数与判定窗口](动作总帧数与判定窗口.md)为准。Attribute 类型统一与输入 Matcher 的规则仍保留。
+
 > **2026-11-09 单 Matcher 已实施：**每角色仅一个 FraySequenceMatcher，由 Fighter 构建时调用 FighterInput.configure 配置并存于 FighterInput.matcher。三个指令辅助函数已合并为 create_branch(facing)，旧的兼容域分组已移除；前后条件输入转向不重注册，世界历史和完成朝向规则保留。旧描述以[单角色单 Matcher 接入记录](单角色单Matcher接入记录.md)为准。本轮不新增节点、不改插件、不添加配置兜底。
 
 > 2026-11-09。Attribute 合并已经实施；下述指令／Matcher 简化是架构说明，不表示本轮改变了跨转向输入规则。

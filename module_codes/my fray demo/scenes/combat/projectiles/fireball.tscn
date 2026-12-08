@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/projectile/fighter_projectile.gd" id="1_projectile"]
+[ext_resource type="Script" path="res://addons/fray/src/hit/2d/hitbox_2d.gd" id="2_hitbox"]
+[ext_resource type="Script" path="res://scripts/hit/fighter_hitbox_attribute.gd" id="3_attribute"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="4_icon"]
+
+[sub_resource type="Resource" id="Attribute_attack"]
+script = ExtResource("3_attribute")
+kind = 1
+
+[sub_resource type="RectangleShape2D" id="Shape_attack"]
+resource_local_to_scene = true
+size = Vector2(40, 32)
+
+[node name="Fireball" type="Node2D"]
+script = ExtResource("1_projectile")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_icon")
+
+[node name="Attackbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 3
+monitoring = true
+monitorable = true
+script = ExtResource("2_hitbox")
+attribute = SubResource("Attribute_attack")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Attackbox"]
+shape = SubResource("Shape_attack")
+debug_color = Color(1, 0.2, 0.15, 0.45)

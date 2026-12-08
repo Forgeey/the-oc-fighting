@@ -5,10 +5,11 @@
 [ext_resource type="Script" uid="uid://cobbicjisasmg" path="res://scripts/states/state_definition.gd" id="2_state"]
 [ext_resource type="Resource" uid="uid://d2y3hyytvupaf" path="res://resource/states/bwalk_state.tres" id="State_bwalk"]
 [ext_resource type="Resource" uid="uid://bttwpld8n1s1j" path="res://resource/states/crouch_state.tres" id="State_crouch"]
+[ext_resource type="Resource" path="res://resource/states/fireball_state.tres" id="State_fireball"]
 [ext_resource type="Resource" uid="uid://dbf101clp4bmo" path="res://resource/states/fwalk_state.tres" id="State_fwalk"]
 [ext_resource type="Resource" uid="uid://dp3jslrs7d1hl" path="res://resource/states/idle_state.tres" id="State_idle"]
 [ext_resource type="Resource" uid="uid://bd5c78o7tewpt" path="res://resource/states/light_attack_state.tres" id="State_light_attack"]
 
 [resource]
 script = ExtResource("1_definition")
-states = Array[ExtResource("2_state")]([ExtResource("State_idle"), ExtResource("State_fwalk"), ExtResource("State_bwalk"), ExtResource("State_crouch"), ExtResource("State_light_attack")])
+states = Array[ExtResource("2_state")]([ExtResource("State_idle"), ExtResource("State_fwalk"), ExtResource("State_bwalk"), ExtResource("State_crouch"), ExtResource("State_light_attack"), ExtResource("State_fireball")])

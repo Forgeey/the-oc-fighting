@@ -15,3 +15,8 @@ extends Resource
 
 ## 本状态必填的完整判定姿态；默认启用掩码必须非零。
 @export var hit_state_definition: FighterHitStateDefinition
+
+## 动作总帧数；0 表示不按时间限制状态，保持普通移动状态的转换行为。
+@export_range(0, 600) var total_frames: int = 0
+## 施放状态按各定义的生成帧实例化投射物；不发射的状态留空。
+@export var projectile_spawns: Array[FighterProjectileDefinition] = []

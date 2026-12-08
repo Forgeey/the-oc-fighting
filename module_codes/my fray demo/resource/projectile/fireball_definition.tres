@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="FighterProjectileDefinition" format=3 uid="uid://dnsxbbjfgpdko"]
+
+[ext_resource type="Script" uid="uid://bwpt6v8h2n4s" path="res://scripts/projectile/fighter_projectile_definition.gd" id="1_definition"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectiles/fireball.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_definition")
+projectile_scene = ExtResource("2_scene")
