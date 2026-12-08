@@ -1,16 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dor0qhaq5l2gq"]
 
-[ext_resource type="Script" path="res://addons/fray/src/hit/2d/hit_state_2d.gd" id="1_pose"]
-[ext_resource type="Script" path="res://addons/fray/src/hit/2d/hitbox_2d.gd" id="2_box"]
-[ext_resource type="Script" path="res://scripts/hit/fighter_hitbox_attribute.gd" id="3_attribute"]
+[ext_resource type="Script" uid="uid://48w71iuni1nn" path="res://addons/fray/src/hit/2d/hit_state_2d.gd" id="1_pose"]
+[ext_resource type="Script" uid="uid://bv5enjwdgyt6x" path="res://addons/fray/src/hit/2d/hitbox_2d.gd" id="2_box"]
+[ext_resource type="Script" uid="uid://1b7bmu1iijax" path="res://scripts/hit/fighter_hitbox_attribute.gd" id="3_attribute"]
 
 [sub_resource type="Resource" id="Attribute_Hurtbox"]
 script = ExtResource("3_attribute")
-kind = 0
 
-[sub_resource type="RectangleShape2D" id="Shape_Hurtbox"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i62i6"]
 resource_local_to_scene = true
-size = Vector2(100, 108)
+size = Vector2(41, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5gs6e"]
+resource_local_to_scene = true
+size = Vector2(87, 70)
 
 [sub_resource type="Resource" id="Attribute_Pushbox"]
 script = ExtResource("3_attribute")
@@ -22,23 +25,29 @@ size = Vector2(76, 94)
 
 [sub_resource type="Resource" id="Attribute_Attackbox"]
 script = ExtResource("3_attribute")
-startup_frames = 10
-active_frames = 4
-recovery_frames = 10
 kind = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r1fbv"]
+resource_local_to_scene = true
+size = Vector2(131, 42)
 
 [sub_resource type="RectangleShape2D" id="Shape_Attackbox"]
 resource_local_to_scene = true
-size = Vector2(80, 44)
+size = Vector2(94, 53)
 
-[node name="LightAttack" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_so2gl"]
+resource_local_to_scene = true
+size = Vector2(105, 36)
+
+[node name="LightAttack" type="Node2D" unique_id=840616776]
 visible = false
 script = ExtResource("1_pose")
 active_hitboxes = 0
+metadata/_editor_prop_ptr_source = NodePath("")
 
-[node name="Hurtbox" type="Area2D" parent="."]
-position = Vector2(0, -54)
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1430407063]
 visible = false
+position = Vector2(0, -54)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -46,13 +55,19 @@ monitorable = false
 script = ExtResource("2_box")
 attribute = SubResource("Attribute_Hurtbox")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-shape = SubResource("Shape_Hurtbox")
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Hurtbox" unique_id=1779652243]
+position = Vector2(30.5, -21)
+shape = SubResource("RectangleShape2D_i62i6")
 debug_color = Color(0.15, 0.85, 0.3, 0.4)
 
-[node name="Pushbox" type="Area2D" parent="."]
-position = Vector2(0, -47)
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Hurtbox" unique_id=1212698155]
+position = Vector2(-5.5, 19)
+shape = SubResource("RectangleShape2D_5gs6e")
+debug_color = Color(0.15, 0.85, 0.3, 0.4)
+
+[node name="Pushbox" type="Area2D" parent="." unique_id=666212808]
 visible = false
+position = Vector2(0, -47)
 collision_layer = 8
 collision_mask = 8
 monitoring = false
@@ -60,13 +75,13 @@ monitorable = false
 script = ExtResource("2_box")
 attribute = SubResource("Attribute_Pushbox")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Pushbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pushbox" unique_id=1096421067]
 shape = SubResource("Shape_Pushbox")
 debug_color = Color(0.2, 0.45, 1, 0.4)
 
-[node name="Attackbox" type="Area2D" parent="."]
-position = Vector2(78, -65)
+[node name="Attackbox" type="Area2D" parent="." unique_id=394232316]
 visible = false
+position = Vector2(78, -65)
 collision_layer = 4
 collision_mask = 2
 monitoring = false
@@ -74,6 +89,17 @@ monitorable = false
 script = ExtResource("2_box")
 attribute = SubResource("Attribute_Attackbox")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Attackbox"]
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Attackbox" unique_id=1159127532]
+position = Vector2(-46.5, -33)
+shape = SubResource("RectangleShape2D_r1fbv")
+debug_color = Color(1, 0.2, 0.15, 0.45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Attackbox" unique_id=1786523758]
+position = Vector2(-18, 5.5)
 shape = SubResource("Shape_Attackbox")
+debug_color = Color(1, 0.2, 0.15, 0.45)
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Attackbox" unique_id=437860475]
+position = Vector2(-34.5, 41)
+shape = SubResource("RectangleShape2D_so2gl")
 debug_color = Color(1, 0.2, 0.15, 0.45)
