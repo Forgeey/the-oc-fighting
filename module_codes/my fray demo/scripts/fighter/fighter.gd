@@ -15,7 +15,6 @@ var hit_state_manager: FrayHitStateManager2D
 var hit_states: Dictionary[FighterHitStateDefinition, FrayHitState2D] = {}
 var _current_hit_state: FrayHitState2D
 var _requested_facing: int = 1
-var _last_transition_frame: int = -1
 
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 
@@ -74,10 +73,7 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 		"movement": _movement,
 		"hit_state_manager": hit_state_manager,
 	}, root, target_path)
-	state_machine.get_root().transitioned.connect(_on_transitioned)
 	state_machine.active = true
-	advancer.process_physics_priority = 25
-	advancer.advance_mode = FrayBufferedInputAdvancer.AdvanceMode.PHYSICS
 	publish_input_context()
 
 
@@ -86,17 +82,16 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 
 #region 状态推进与查询
 
-## 尝试普通状态推进，并在帧末发布输入上下文。
+## 集中处理命令和普通转换，再发布输入上下文。
 func _physics_process(_delta: float) -> void:
 	advance_commands()
 	publish_input_context()
 
 
-## 本帧尚未转换时，尝试推进当前状态。
-# 没有缓冲命令时，检查普通状态的转换。
+## 每次调度先尝试缓冲命令，未发生转换时再尝试普通推进。
 func advance_commands() -> bool:
-	if _last_transition_frame == Engine.get_physics_frames():
-		return false
+	if advancer.advance():
+		return true
 	return state_machine.advance()
 
 
@@ -106,11 +101,6 @@ func _route_command_to_buffer(command: StringName) -> void:
 		advancer.buffer_sequence(command)
 	else:
 		input_buffer.buffer_command(command, current_state.elapsed_frames)
-
-
-## 记录转换帧，避免同帧再次推进。
-func _on_transitioned(_from: StringName, _to: StringName) -> void:
-	_last_transition_frame = Engine.get_physics_frames()
 
 
 #endregion

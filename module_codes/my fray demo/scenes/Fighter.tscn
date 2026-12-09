@@ -45,4 +45,4 @@ advance_mode = 2
 
 [node name="FrayBufferedInputAdvancer" type="Node" parent="FrayStateMachine" unique_id=1006423525]
 script = ExtResource("3_7p24r")
-advance_mode = 1
+advance_mode = 2

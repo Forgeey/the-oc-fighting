@@ -4,8 +4,8 @@ class_name FrayBufferedInputAdvancer
 extends Node
 ## A node designed to advance a specified state machine using buffered inputs.
 ##
-## This node automatically feeds buffered inputs to the designated state machine to trigger state transitions.
-## When an input is accepted by the state machine, the advancer stops processing new inputs for the current frame.
+## This node feeds buffered inputs automatically or through a manual [method advance] call.
+## When the state machine transitions, the advancer stops processing inputs for that call.
 ## The advancer can be paused to control the timing of input feeding, but note that pausing doesn't affect the input buffer.
 ## Inputs can still be buffered during pauses, and they will expire if they exceed the maximum buffer time.
 ## This behavior allows you to define the timeframe during which user inputs can trigger state transitions.
@@ -13,6 +13,7 @@ extends Node
 enum AdvanceMode {
 	IDLE,  ## Advance during the idle process
 	PHYSICS,  ## Advance during the physics process
+	MANUAL,  ## Advance only through an explicit call
 }
 
 ## If [code]true[/code], the buffer does not attempt to advance by feeding inputs to the state machine.
@@ -43,7 +44,7 @@ func _process(delta: float) -> void:
 		return
 
 	if advance_mode == AdvanceMode.IDLE:
-		_advance()
+		advance()
 
 
 func _physics_process(delta: float) -> void:
@@ -51,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if advance_mode == AdvanceMode.PHYSICS:
-		_advance()
+		advance()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -95,7 +96,9 @@ func get_state_machine() -> FrayStateMachine:
 	return get_parent() as FrayStateMachine
 
 
-func _advance() -> void:
+## Tries queued inputs in order; returns true on the first state transition.
+## Failed or expired inputs are discarded. Pausing leaves the queue untouched.
+func advance() -> bool:
 	while not _input_buffer.is_empty() and not paused:
 		var buffered_input: BufferedInput = _input_buffer.pop_front()
 		var is_input_within_buffer := (
@@ -110,7 +113,8 @@ func _advance() -> void:
 
 		if is_input_within_buffer and _state_machine.advance(state_machine_input):
 			_accepted_input_time_stamp = Time.get_ticks_msec()
-			break
+			return true
+	return false
 
 
 func _create_state_machine_input(
