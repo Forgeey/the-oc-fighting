@@ -117,7 +117,7 @@ func _bind_conditions(group: FrayCompoundState, expressions: PackedStringArray,
 			var intent := StringName(String(name).trim_prefix("inputed_"))
 			group.set_condition(name, fighter.fighter_input.has_intent.bind(intent))
 		elif name == &"can_cancel":
-			group.set_condition(name, func() -> bool: return fighter.get_active_leaf().can_cancel())
+			group.set_condition(name, func() -> bool: return fighter.current_state.can_cancel())
 		else:
 			group.set_condition(name, Callable(fighter, library.condition_methods[name]))
 

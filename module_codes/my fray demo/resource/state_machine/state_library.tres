@@ -3,14 +3,14 @@
 [ext_resource type="Script" uid="uid://ct88vrxc63fix" path="res://scripts/states/state_library.gd" id="1_definition"]
 [ext_resource type="Script" uid="uid://bxj7rioyp8pef" path="res://scripts/states/compound_state_definition.gd" id="1_th74d"]
 [ext_resource type="Script" uid="uid://cobbicjisasmg" path="res://scripts/states/state_definition.gd" id="2_state"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm.tres" id="Combo_lm"]
 [ext_resource type="Resource" uid="uid://d2y3hyytvupaf" path="res://resource/states/bwalk_state.tres" id="State_bwalk"]
 [ext_resource type="Resource" uid="uid://bttwpld8n1s1j" path="res://resource/states/crouch_state.tres" id="State_crouch"]
-[ext_resource type="Resource" path="res://resource/states/fireball_state.tres" id="State_fireball"]
+[ext_resource type="Resource" uid="uid://b1vpa5b02m1ou" path="res://resource/states/fireball_state.tres" id="State_fireball"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm_followup_state.tres" id="State_followup"]
 [ext_resource type="Resource" uid="uid://dbf101clp4bmo" path="res://resource/states/fwalk_state.tres" id="State_fwalk"]
 [ext_resource type="Resource" uid="uid://dp3jslrs7d1hl" path="res://resource/states/idle_state.tres" id="State_idle"]
 [ext_resource type="Resource" uid="uid://bd5c78o7tewpt" path="res://resource/states/light_attack_state.tres" id="State_light_attack"]
-[ext_resource type="Resource" path="res://resource/states/combo_lm_followup_state.tres" id="State_followup"]
-[ext_resource type="Resource" path="res://resource/states/combo_lm.tres" id="Combo_lm"]
 
 [resource]
 script = ExtResource("1_definition")

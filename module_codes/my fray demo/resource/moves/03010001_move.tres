@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="FighterMoveDefinition" format=3]
+[gd_resource type="Resource" script_class="FighterMoveDefinition" format=3 uid="uid://b6ypsopn6p4bk"]
 
-[ext_resource type="Script" path="res://scripts/moves/fighter_move_definition.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/input/fighter_command_definition.gd" id="2"]
+[ext_resource type="Script" uid="uid://bebwpygwc3lkw" path="res://scripts/moves/fighter_move_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://b6jll876r8b0t" path="res://scripts/input/fighter_command_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://resource/states/combo_lm.tres" id="3"]
 
 [sub_resource type="Resource" id="Command_medium"]

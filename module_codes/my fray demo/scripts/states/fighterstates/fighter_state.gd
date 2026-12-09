@@ -26,8 +26,9 @@ func play_state_animation() -> void:
 	fighter.play_animation(state_definition.animation_key)
 
 
-## 每次进入状态都选择其判定姿态并切换到定义的动画。
+## 登记当前叶子，再选择判定姿态和动画；子类覆盖时须先调用父方法。
 func _enter_impl(_args: Dictionary) -> void:
+	fighter.current_state = self
 	elapsed_frames = 0
 	fighter.input_buffer.start_command_window(state_definition.cancel_window)
 	if state_definition.total_frames > 0:
@@ -85,6 +86,7 @@ func _exit_impl() -> void:
 		fighter.advancer.clear_buffer()
 	fighter.input_buffer.clear_command_window()
 	fighter.clear_hit_state()
+	fighter.current_state = null
 
 ## 基础移动可转向，具体动作可覆盖权限；本方法不自行寻找对手。
 func can_update_facing() -> bool:

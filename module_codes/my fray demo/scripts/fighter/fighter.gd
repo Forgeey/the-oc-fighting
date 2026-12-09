@@ -7,6 +7,8 @@ extends CharacterBody2D
 var _movement := FighterMovement.new()
 ## 保存本角色全部已选转换，同组普通规则交给 Fray 推进。
 var _selected_transitions: Array[FighterTransitionDefinition] = []
+## 当前执行动作的叶子尚未进入时为null。
+var current_state: FighterState
 
 ## 由判定 Builder 离树组装后整体挂载，不预置在 Fighter 场景中。
 var hit_state_manager: FrayHitStateManager2D
@@ -39,7 +41,7 @@ func _init_fighter() -> void:
 	process_physics_priority = 50
 	# 运动模块初始化。
 	_movement.init_movement(move_env, self)
-	# 每个角色在战前仅解析一次当前选择，三套系统共用同一结果。
+	# 每个角色在解析一次选择的动作配置，状态机、判定系统等共用同一结果。
 	var selection := loadout.resolve_selection()
 	# 判定系统初始化。
 	var hit_builder := FighterHitStateBuilder.new()
@@ -50,19 +52,20 @@ func _init_fighter() -> void:
 	# 初始朝向先存请求；输入与状态就绪后统一发布。
 	_requested_facing = 1
 	# 推进器和状态机初始化。
-	advancer.paused = true
-	fighter_input.command_recognized.connect(_route_command_to_buffer)
 	_initialize_state_machine(loadout.entry_state, selection)
+	# 输入检测节点初始化
+	fighter_input.command_recognized.connect(_route_command_to_buffer)
 	fighter_input.history_cleared.connect(func() -> void:
-		input_buffer.start_command_window(get_active_leaf().state_definition.cancel_window))
+		input_buffer.start_command_window(current_state.state_definition.cancel_window))
 
 
 ## 配置输入与状态树，并启用原生状态机和缓冲推进器。
 func _initialize_state_machine(target_path: StringName, selection: Dictionary) -> void:
+	# 通过状态机构建器和自定义配置构建角色状态树，然后根据已有状态选取需要的转换
 	var builder := FighterSMBuilder.new()
 	var root := builder.build(self, loadout, selection)
 	_selected_transitions = builder.selected_transitions
-	# 在角色构建时配置一棵序列树和唯一 Matcher；普通转向不重配。
+	# 根据选择的招式配置一棵指令序列树和唯一Matcher。普通转向不重配。
 	fighter_input.configure(controller, selection.moves, advancer)
 	state_machine.initialize({
 		"fighter": self,
@@ -72,12 +75,10 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 		"hit_state_manager": hit_state_manager,
 	}, root, target_path)
 	state_machine.get_root().transitioned.connect(_on_transitioned)
-	state_machine.advance_mode = FrayStateMachine.AdvanceMode.MANUAL
 	state_machine.active = true
 	advancer.process_physics_priority = 25
 	advancer.advance_mode = FrayBufferedInputAdvancer.AdvanceMode.PHYSICS
 	publish_input_context()
-	advancer.paused = false
 
 
 #endregion
@@ -92,29 +93,22 @@ func _physics_process(_delta: float) -> void:
 
 
 ## 本帧尚未转换时，尝试推进当前状态。
+# 没有缓冲命令时，检查普通状态的转换。
 func advance_commands() -> bool:
 	if _last_transition_frame == Engine.get_physics_frames():
 		return false
 	return state_machine.advance()
 
 
-## 将识别结果分发到缓冲：当前动作先处理取消命令，其余交给原生推进队列。
+## 将识别结果分发到缓冲器：当前动作先处理取消命令，其余交给原生推进队列。
 func _route_command_to_buffer(command: StringName) -> void:
-	if not get_active_leaf().buffer_cancel_command(command):
+	if not current_state.buffer_cancel_command(command):
 		advancer.buffer_sequence(command)
 
 
 ## 记录转换帧，避免同帧再次推进。
 func _on_transitioned(_from: StringName, _to: StringName) -> void:
 	_last_transition_frame = Engine.get_physics_frames()
-
-
-## 沿当前状态分支找到实际执行动作的叶子。
-func get_active_leaf() -> FighterState:
-	var state := state_machine.get_root().get_current_state()
-	while state is FrayCompoundState:
-		state = state.get_current_state()
-	return state as FighterState
 
 
 #endregion
@@ -129,8 +123,7 @@ func set_facing(direction: int) -> void:
 
 ## 按当前动作的转向权限，同步输入、运动、画面和判定朝向。
 func publish_input_context() -> void:
-	var state := get_active_leaf()
-	var direction := _requested_facing if state.can_update_facing() else fighter_input.facing_dir
+	var direction := _requested_facing if current_state.can_update_facing() else fighter_input.facing_dir
 	fighter_input.publish_context(direction)
 	_movement.set_facing(direction)
 	sprite.flip_h = direction == 1

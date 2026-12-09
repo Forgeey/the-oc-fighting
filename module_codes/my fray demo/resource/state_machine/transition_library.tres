@@ -165,9 +165,9 @@ command = &"m"
 from_state = &"light_attack"
 to_state = &"combo_lm"
 prereqs = PackedStringArray("grounded")
+advance_conditions = PackedStringArray("can_cancel")
 switch_mode = 0
 priority = -10
-advance_conditions = PackedStringArray("can_cancel")
 
 [sub_resource type="Resource" id="Rule_light_attack_to_fireball"]
 script = ExtResource("2_47f6f")
@@ -175,9 +175,9 @@ transition_id = &"light_attack_to_fireball"
 command = &"46L"
 from_state = &"light_attack"
 to_state = &"fireball"
+advance_conditions = PackedStringArray("can_cancel")
 switch_mode = 0
 priority = -20
-advance_conditions = PackedStringArray("can_cancel")
 
 [sub_resource type="Resource" id="Rule_combo_lm_to_idle"]
 script = ExtResource("2_47f6f")
