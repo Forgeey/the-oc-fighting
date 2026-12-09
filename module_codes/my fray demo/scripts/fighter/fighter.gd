@@ -100,10 +100,12 @@ func advance_commands() -> bool:
 	return state_machine.advance()
 
 
-## 将识别结果分发到缓冲器：当前动作先处理取消命令，其余交给原生推进队列。
+## 普通状态直接提交；有限动作的全部指令由取消窗口决定是否保存。
 func _route_command_to_buffer(command: StringName) -> void:
-	if not current_state.buffer_cancel_command(command):
+	if current_state.state_definition.total_frames == 0:
 		advancer.buffer_sequence(command)
+	else:
+		input_buffer.buffer_command(command, current_state.elapsed_frames)
 
 
 ## 记录转换帧，避免同帧再次推进。

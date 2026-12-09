@@ -1,7 +1,7 @@
 class_name FighterInputBuffer
 extends FrayInputBuffer
 ## 当前角色的已识别指令缓冲；动作状态提供接收区间和帧数。
-## 调用方负责取消边筛选、输入顺序和动作帧数；执行条件交给状态机检查。
+## 窗口内按顺序保存全部候选，不查询转换边；能否执行交给状态机检查。
 
 var _command_window: Vector2i = Vector2i.ZERO
 var _pending_commands: Array[StringName] = []

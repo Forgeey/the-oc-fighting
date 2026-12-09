@@ -22,7 +22,7 @@
   <title
      id="figure-title">指令识别与取消流程</title>
   <desc
-     id="figure-description">识别后的指令按当前叶子的直接父容器转换边分流，执行时检查条件。</desc>
+     id="figure-description">识别后的全部候选按当前动作类型分流，有限动作由取消窗口缓冲，执行时由状态机检查转换边和条件。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -182,7 +182,7 @@
        fill="#233344"
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">取消边</text>
+       text-anchor="end">有限动作</text>
     <g
        id="cancel-buffer"
        transform="translate(765,215)">
@@ -298,7 +298,7 @@
        fill="#233344"
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">其他指令</text>
+       text-anchor="end">普通状态</text>
     <path
        id="cancel-submit"
        d="M 1045 315 V 450 H 713"

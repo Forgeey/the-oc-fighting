@@ -64,21 +64,6 @@ func can_cancel() -> bool:
 	return window.y > window.x and elapsed_frames == window.y
 
 
-## 当前动作只筛选取消边，窗口内按序缓冲；执行条件由 Fray 在提交帧检查。
-## 返回 true 表示属于取消命令并已接管，不代表成功写入缓冲。
-func buffer_cancel_command(command: StringName) -> bool:
-	var owner := get_parent()
-	for edge in owner.get_next_transitions(owner.get_current_state_name()):
-		var transition := edge.transition as FrayInputTransitionSequence
-		if transition == null or transition.sequence != command \
-				or transition.switch_mode != FrayStateMachineTransition.SwitchMode.IMMEDIATE \
-				or not "can_cancel" in transition.advance_conditions:
-			continue
-		fighter.input_buffer.buffer_command(command, elapsed_frames)
-		return true
-	return false
-
-
 ## 退出状态时完全关闭旧姿态，防止中断或重入残留判定。
 func _exit_impl() -> void:
 	# 提交帧退出时丢弃原生队列的剩余候选，避免下一状态继续消费。
