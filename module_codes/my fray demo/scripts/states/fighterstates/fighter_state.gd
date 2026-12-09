@@ -29,6 +29,7 @@ func play_state_animation() -> void:
 ## 每次进入状态都选择其判定姿态并切换到定义的动画。
 func _enter_impl(_args: Dictionary) -> void:
 	elapsed_frames = 0
+	fighter.input_buffer.start_command_window(state_definition.cancel_window)
 	if state_definition.total_frames > 0:
 		movement.stop_horizontal()
 	fighter.select_hit_state(state_definition.hit_state_definition)
@@ -42,6 +43,8 @@ func _physics_process_impl(delta: float) -> void:
 		return
 	elapsed_frames += 1
 	_apply_frame()
+	for command in fighter.input_buffer.consume_buffered_commands(elapsed_frames):
+		fighter.advancer.buffer_sequence(command)
 
 
 ## 第 0 帧由动作子类在完成进入初始化后应用。
@@ -54,8 +57,33 @@ func _is_done_processing_impl() -> bool:
 	return elapsed_frames >= state_definition.total_frames
 
 
+## 接收区间结束的这一帧允许提交，独立于完整收招。
+func can_cancel() -> bool:
+	var window := state_definition.cancel_window
+	return window.y > window.x and elapsed_frames == window.y
+
+
+## 当前动作只筛选取消边，窗口内按序缓冲；执行条件由 Fray 在提交帧检查。
+## 返回 true 表示属于取消命令并已接管，不代表成功写入缓冲。
+func buffer_cancel_command(command: StringName) -> bool:
+	var owner := get_parent()
+	for edge in owner.get_next_transitions(owner.get_current_state_name()):
+		var transition := edge.transition as FrayInputTransitionSequence
+		if transition == null or transition.sequence != command \
+				or transition.switch_mode != FrayStateMachineTransition.SwitchMode.IMMEDIATE \
+				or not "can_cancel" in transition.advance_conditions:
+			continue
+		fighter.input_buffer.buffer_command(command, elapsed_frames)
+		return true
+	return false
+
+
 ## 退出状态时完全关闭旧姿态，防止中断或重入残留判定。
 func _exit_impl() -> void:
+	# 提交帧退出时丢弃原生队列的剩余候选，避免下一状态继续消费。
+	if can_cancel():
+		fighter.advancer.clear_buffer()
+	fighter.input_buffer.clear_command_window()
 	fighter.clear_hit_state()
 
 ## 基础移动可转向，具体动作可覆盖权限；本方法不自行寻找对手。

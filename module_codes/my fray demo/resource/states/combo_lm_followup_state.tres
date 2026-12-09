@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FighterStateDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/states/state_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/states/fighterstates/basic_attack_state.gd" id="2"]
+[ext_resource type="Resource" path="res://resource/combat/hit_states/01010001_hit_state.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+state_id = &"0301000100"
+state_name = &"combo_lm_followup"
+state_script = ExtResource("2")
+animation_key = &"light_attack"
+hit_state_definition = ExtResource("3")
+total_frames = 24

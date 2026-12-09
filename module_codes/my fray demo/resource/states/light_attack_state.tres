@@ -13,3 +13,4 @@ state_script = ExtResource("7_attack")
 animation_key = &"light_attack"
 hit_state_definition = ExtResource("10_attack_hit")
 total_frames = 24
+cancel_window = Vector2i(1, 15)

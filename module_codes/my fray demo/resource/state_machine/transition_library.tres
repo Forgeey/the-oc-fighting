@@ -158,9 +158,36 @@ transition_id = &"fireball_to_idle"
 from_state = &"fireball"
 to_state = &"idle"
 
+[sub_resource type="Resource" id="Rule_light_attack_to_combo_lm"]
+script = ExtResource("2_47f6f")
+transition_id = &"light_attack_to_combo_lm"
+command = &"m"
+from_state = &"light_attack"
+to_state = &"combo_lm"
+prereqs = PackedStringArray("grounded")
+switch_mode = 0
+priority = -10
+advance_conditions = PackedStringArray("can_cancel")
+
+[sub_resource type="Resource" id="Rule_light_attack_to_fireball"]
+script = ExtResource("2_47f6f")
+transition_id = &"light_attack_to_fireball"
+command = &"46L"
+from_state = &"light_attack"
+to_state = &"fireball"
+switch_mode = 0
+priority = -20
+advance_conditions = PackedStringArray("can_cancel")
+
+[sub_resource type="Resource" id="Rule_combo_lm_to_idle"]
+script = ExtResource("2_47f6f")
+transition_id = &"combo_lm_to_idle"
+from_state = &"combo_lm"
+to_state = &"idle"
+
 [resource]
 script = ExtResource("1_f82ra")
-transitions = Array[ExtResource("2_47f6f")]([SubResource("Rule_idle_to_crouch"), SubResource("Rule_idle_to_fwalk"), SubResource("Rule_idle_to_bwalk"), SubResource("Rule_fwalk_to_crouch"), SubResource("Rule_fwalk_to_bwalk"), SubResource("Rule_fwalk_to_idle"), SubResource("Rule_bwalk_to_crouch"), SubResource("Rule_bwalk_to_fwalk"), SubResource("Rule_bwalk_to_idle"), SubResource("Rule_crouch_to_fwalk"), SubResource("Rule_crouch_to_bwalk"), SubResource("Rule_crouch_to_idle"), SubResource("Rule_light_attack_to_idle"), SubResource("Rule_idle_to_light_attack"), SubResource("Rule_fwalk_to_light_attack"), SubResource("Rule_bwalk_to_light_attack"), SubResource("Rule_idle_to_fireball"), SubResource("Rule_fwalk_to_fireball"), SubResource("Rule_bwalk_to_fireball"), SubResource("Rule_crouch_to_fireball"), SubResource("Rule_fireball_to_idle")])
+transitions = Array[ExtResource("2_47f6f")]([SubResource("Rule_idle_to_crouch"), SubResource("Rule_idle_to_fwalk"), SubResource("Rule_idle_to_bwalk"), SubResource("Rule_fwalk_to_crouch"), SubResource("Rule_fwalk_to_bwalk"), SubResource("Rule_fwalk_to_idle"), SubResource("Rule_bwalk_to_crouch"), SubResource("Rule_bwalk_to_fwalk"), SubResource("Rule_bwalk_to_idle"), SubResource("Rule_crouch_to_fwalk"), SubResource("Rule_crouch_to_bwalk"), SubResource("Rule_crouch_to_idle"), SubResource("Rule_light_attack_to_idle"), SubResource("Rule_idle_to_light_attack"), SubResource("Rule_fwalk_to_light_attack"), SubResource("Rule_bwalk_to_light_attack"), SubResource("Rule_idle_to_fireball"), SubResource("Rule_fwalk_to_fireball"), SubResource("Rule_bwalk_to_fireball"), SubResource("Rule_crouch_to_fireball"), SubResource("Rule_fireball_to_idle"), SubResource("Rule_light_attack_to_combo_lm"), SubResource("Rule_light_attack_to_fireball"), SubResource("Rule_combo_lm_to_idle")])
 condition_methods = Dictionary[StringName, StringName]({
 &"grounded": &"grounded"
 })

@@ -18,5 +18,7 @@ extends Resource
 
 ## 动作总帧数；0 表示不按时间限制状态，保持普通移动状态的转换行为。
 @export_range(0, 600) var total_frames: int = 0
+## 取消指令接收区间 [x,y)，第 y 帧按序提交候选；空区间禁止取消。
+@export var cancel_window: Vector2i = Vector2i.ZERO
 ## 施放状态按各定义的生成帧实例化投射物；不发射的状态留空。
 @export var projectile_spawns: Array[FighterProjectileDefinition] = []

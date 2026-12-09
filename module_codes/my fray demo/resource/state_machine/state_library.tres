@@ -9,7 +9,10 @@
 [ext_resource type="Resource" uid="uid://dbf101clp4bmo" path="res://resource/states/fwalk_state.tres" id="State_fwalk"]
 [ext_resource type="Resource" uid="uid://dp3jslrs7d1hl" path="res://resource/states/idle_state.tres" id="State_idle"]
 [ext_resource type="Resource" uid="uid://bd5c78o7tewpt" path="res://resource/states/light_attack_state.tres" id="State_light_attack"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm_followup_state.tres" id="State_followup"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm.tres" id="Combo_lm"]
 
 [resource]
 script = ExtResource("1_definition")
-states = Array[ExtResource("2_state")]([ExtResource("State_idle"), ExtResource("State_fwalk"), ExtResource("State_bwalk"), ExtResource("State_crouch"), ExtResource("State_light_attack"), ExtResource("State_fireball")])
+states = Array[ExtResource("2_state")]([ExtResource("State_idle"), ExtResource("State_fwalk"), ExtResource("State_bwalk"), ExtResource("State_crouch"), ExtResource("State_light_attack"), ExtResource("State_fireball"), ExtResource("State_followup")])
+compound_states = Array[ExtResource("1_th74d")]([ExtResource("Combo_lm")])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FighterMoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/moves/fighter_move_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/input/fighter_command_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm.tres" id="3"]
+
+[sub_resource type="Resource" id="Command_medium"]
+script = ExtResource("2")
+command_id = &"m"
+buttons = Array[StringName]([&"medium_attack"])
+resolve_delay_frames = 0
+
+[resource]
+script = ExtResource("1")
+move_id = &"03010001"
+move_name = "轻中组合技"
+command = SubResource("Command_medium")
+state = ExtResource("3")

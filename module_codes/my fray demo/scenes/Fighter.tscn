@@ -8,6 +8,7 @@
 [ext_resource type="SpriteFrames" uid="uid://dl0ar2lydioww" path="res://resource/animation/fighter_frames.tres" id="7_frames"]
 [ext_resource type="Resource" uid="uid://bcovg644nray1" path="res://resource/characters/demo_loadout.tres" id="9_loadout"]
 [ext_resource type="Script" uid="uid://chgve6pm2pgn2" path="res://scripts/input/fighter_input.gd" id="10_input"]
+[ext_resource type="Script" path="res://scripts/input/fighter_input_buffer.gd" id="11_buffer"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 resource_local_to_scene = true
@@ -34,6 +35,9 @@ script = ExtResource("1_w2163")
 
 [node name="FighterInput" type="Node" parent="." unique_id=585231490]
 script = ExtResource("10_input")
+
+[node name="FighterInputBuffer" type="Node" parent="."]
+script = ExtResource("11_buffer")
 
 [node name="FrayStateMachine" type="Node" parent="." unique_id=820798234]
 script = ExtResource("2_65vn2")

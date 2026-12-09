@@ -20,6 +20,7 @@ var _last_transition_frame: int = -1
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var controller: FrayController = $FrayController
 @onready var fighter_input: FighterInput = $FighterInput
+@onready var input_buffer: FighterInputBuffer = $FighterInputBuffer
 @onready var state_machine: FrayStateMachine = $FrayStateMachine
 @onready var advancer: FrayBufferedInputAdvancer = $FrayStateMachine/FrayBufferedInputAdvancer
 
@@ -50,7 +51,10 @@ func _init_fighter() -> void:
 	_requested_facing = 1
 	# 推进器和状态机初始化。
 	advancer.paused = true
+	fighter_input.command_recognized.connect(_route_command_to_buffer)
 	_initialize_state_machine(loadout.entry_state, selection)
+	fighter_input.history_cleared.connect(func() -> void:
+		input_buffer.start_command_window(get_active_leaf().state_definition.cancel_window))
 
 
 ## 配置输入与状态树，并启用原生状态机和缓冲推进器。
@@ -92,6 +96,12 @@ func advance_commands() -> bool:
 	if _last_transition_frame == Engine.get_physics_frames():
 		return false
 	return state_machine.advance()
+
+
+## 将识别结果分发到缓冲：当前动作先处理取消命令，其余交给原生推进队列。
+func _route_command_to_buffer(command: StringName) -> void:
+	if not get_active_leaf().buffer_cancel_command(command):
+		advancer.buffer_sequence(command)
 
 
 ## 记录转换帧，避免同帧再次推进。

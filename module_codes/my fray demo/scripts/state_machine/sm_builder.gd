@@ -47,6 +47,7 @@ func _register_owner(owner: FrayCompoundState, rules: Array[FighterTransitionDef
 		moves: Array[FighterMoveDefinition], library: FighterTransitionLibrary, fighter: Fighter) -> void:
 	var selected: Array[FighterTransitionDefinition] = []
 	for rule in rules:
+		# rules 是候选连接；在这里按已装配的端点选择转换。
 		if not owner.has_state(rule.from_state) or not owner.has_state(rule.to_state):
 			continue
 		if not rule.command.is_empty():
@@ -107,7 +108,7 @@ func register_transitions(owner: FrayCompoundState, rules: Array[FighterTransiti
 
 #region 条件绑定
 
-## 将移动意图和角色方法绑定到当前容器的条件。
+## 将移动意图、当前动作窗口和角色方法绑定到当前容器的条件。
 func _bind_conditions(group: FrayCompoundState, expressions: PackedStringArray,
 		library: FighterTransitionLibrary, fighter: Fighter) -> void:
 	for expression in expressions:
@@ -115,6 +116,8 @@ func _bind_conditions(group: FrayCompoundState, expressions: PackedStringArray,
 		if String(name).begins_with("inputed_"):
 			var intent := StringName(String(name).trim_prefix("inputed_"))
 			group.set_condition(name, fighter.fighter_input.has_intent.bind(intent))
+		elif name == &"can_cancel":
+			group.set_condition(name, func() -> bool: return fighter.get_active_leaf().can_cancel())
 		else:
 			group.set_condition(name, Callable(fighter, library.condition_methods[name]))
 

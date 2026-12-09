@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FighterCompoundStateDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/states/compound_state_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/states/state_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resource/states/combo_lm_followup_state.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+state_name = &"combo_lm"
+start_state = &"combo_lm_followup"
+states = Array[ExtResource("2")]([ExtResource("3")])

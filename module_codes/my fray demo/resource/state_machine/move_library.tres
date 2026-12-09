@@ -4,7 +4,8 @@
 [ext_resource type="Script" uid="uid://bebwpygwc3lkw" path="res://scripts/moves/fighter_move_definition.gd" id="2_move_type"]
 [ext_resource type="Resource" uid="uid://gndqaj38moc7" path="res://resource/moves/01010001_move.tres" id="3_light"]
 [ext_resource type="Resource" path="res://resource/moves/02010001_move.tres" id="4_fireball"]
+[ext_resource type="Resource" path="res://resource/moves/03010001_move.tres" id="5_combo"]
 
 [resource]
 script = ExtResource("1_library")
-moves = Array[ExtResource("2_move_type")]([ExtResource("3_light"), ExtResource("4_fireball")])
+moves = Array[ExtResource("2_move_type")]([ExtResource("3_light"), ExtResource("4_fireball"), ExtResource("5_combo")])

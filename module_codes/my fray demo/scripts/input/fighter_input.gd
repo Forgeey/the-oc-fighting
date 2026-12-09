@@ -1,6 +1,9 @@
 class_name FighterInput
 extends Node
 ## 将设备输入解释为移动意图和逻辑命令，交给 Fray 推进状态机。
+## 仅通知识别完成；由 Fighter 分发到取消缓冲或原生推进队列，不表示已成功缓冲。
+signal command_recognized(command: StringName)
+signal history_cleared
 
 @export_range(0, 60) var buffer_frames: int = 6
 var controller: FrayController
@@ -26,6 +29,8 @@ var _event_sources: Dictionary = {}
 var _event_serial := 0
 ## 暂存等待组合判定的单键，不保存失败重试命令。
 var _pending_singles: Array[Dictionary] = []
+## 仅整理本次采样的提交顺序，不跨帧保留或重试。
+var _recognized_commands: Array[Dictionary] = []
 var _horizontal_axis := 0.0
 var _crouch_pressed := false
 var _forward_pressed := false
@@ -164,6 +169,10 @@ func sample() -> void:
 		else:
 			_enqueue(pending.command, pending.ids)
 	_pending_singles = waiting
+	_recognized_commands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
+	for entry in _recognized_commands:
+		command_recognized.emit(entry.command)
+	_recognized_commands.clear()
 	_prune_sources()
 
 
@@ -373,13 +382,13 @@ func _is_claimed(ids: Array) -> bool:
 	return false
 
 
-## 认领未消费的按键，并将逻辑命令交给 Fray 推进器。
+## 认领未消费的按键，按终结按键顺序提交本次采样识别的命令。
 func _enqueue(command: FighterCommandDefinition, ids: Array) -> void:
 	if ids.is_empty() or _is_claimed(ids):
 		return
 	for id in ids:
 		_claimed_ids[id] = true
-	advancer.buffer_sequence(command.command_id)
+	_recognized_commands.append({command = command.command_id, order = ids.max()})
 
 
 ## 回收失效事件及不再使用的按键认领记录。
@@ -405,6 +414,7 @@ func _prune_sources() -> void:
 func clear_history() -> void:
 	_events.clear()
 	_pending_singles.clear()
+	_recognized_commands.clear()
 	_held.clear()
 	_press_ids.clear()
 	_press_frames.clear()
@@ -421,6 +431,7 @@ func clear_history() -> void:
 	_vertical_input = &""
 	matcher.clear_history()
 	advancer.clear_buffer()
+	history_cleared.emit()
 
 
 ## 失焦时暂停收集输入，焦点变化时清理历史。
