@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1120"
+   height="575"
+   viewBox="0 0 1120 575"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="action_timing_draft.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="figure-title">Action frames and independent projectile lifetime</title>
+  <desc
+     id="figure-description">Intervals are half-open. Light attack: 24 total, attack [10,14), cancel reception [1,15). Fireball: 32 total, spawn at 12.</desc>
+  <defs
+     id="shared-definitions">
+    <marker
+       id="arrow-tip"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="7"
+       markerHeight="7"
+       orient="auto-start-reverse">
+      <path
+         id="arrow-shape"
+         d="M 0 0 L 10 5 L 0 10 Z"
+         fill="#718296" />
+    </marker>
+  </defs>
+  <rect
+     id="paper"
+     x="0"
+     y="0"
+     width="1120"
+     height="575"
+     fill="#ffffff"
+     stroke="none"
+     stroke-width="2"
+     rx="0" />
+  <g
+     id="diagram"
+     inkscape:groupmode="layer"
+     inkscape:label="Action frames and independent projectile lifetime">
+    <path
+       id="grid-0"
+       d="M 265 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-0"
+       x="265"
+       y="61"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">0</text>
+    <path
+       id="grid-1"
+       d="M 289 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-1"
+       x="289"
+       y="36"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">1</text>
+    <path
+       id="grid-10"
+       d="M 505 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-10"
+       x="505"
+       y="61"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">10</text>
+    <path
+       id="grid-12"
+       d="M 553 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-12"
+       x="553"
+       y="36"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">12</text>
+    <path
+       id="grid-14"
+       d="M 601 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-14"
+       x="601"
+       y="61"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">14</text>
+    <path
+       id="grid-15"
+       d="M 625 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-15"
+       x="625"
+       y="36"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">15</text>
+    <path
+       id="grid-24"
+       d="M 841 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-24"
+       x="841"
+       y="61"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">24</text>
+    <path
+       id="grid-32"
+       d="M 1033 77 V 405"
+       fill="none"
+       stroke="#d8e0e8"
+       stroke-width="1"
+       stroke-dasharray="3 6" />
+    <text
+       id="frame-32"
+       x="1033"
+       y="61"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle">32</text>
+    <text
+       id="frame-unit"
+       x="55"
+       y="59"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="19"
+       text-anchor="start"
+       font-weight="bold">Action frame</text>
+    <text
+       id="light-label"
+       x="55"
+       y="126"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="21"
+       text-anchor="start"
+       font-weight="bold">light_attack</text>
+    <rect
+       id="light-duration"
+       x="265"
+       y="98"
+       width="576"
+       height="48"
+       fill="#f3f6fa"
+       stroke="#718296"
+       stroke-width="2"
+       rx="0" />
+    <rect
+       id="light-active"
+       x="505"
+       y="98"
+       width="96"
+       height="48"
+       fill="#fae7d2"
+       stroke="#b45238"
+       stroke-width="2"
+       rx="0" />
+    <text
+       id="attack-window"
+       x="553"
+       y="126"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="middle"
+       font-weight="bold">ATTACK</text>
+    <text
+       id="light-end"
+       x="853"
+       y="128"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="start">Done: 24</text>
+    <text
+       id="cancel-row"
+       x="55"
+       y="204"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="20"
+       text-anchor="start">Cancel reception</text>
+    <rect
+       id="cancel-window"
+       x="289"
+       y="177"
+       width="336"
+       height="44"
+       fill="#dfeef9"
+       stroke="#2b7975"
+       stroke-width="2"
+       rx="0"
+       stroke-dasharray="7 4" />
+    <text
+       id="receive-range"
+       x="457"
+       y="205"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="middle">Receive [1, 15)</text>
+    <path
+       id="commit-tick"
+       d="M 625 167 V 233"
+       fill="none"
+       stroke="#2b7975"
+       stroke-width="3" />
+    <text
+       id="commit-label"
+       x="640"
+       y="202"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="start"
+       font-weight="bold">Submit once</text>
+    <text
+       id="commit-detail"
+       x="640"
+       y="231"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="start">Success → next action starts at 0</text>
+    <text
+       id="light-no-cancel"
+       x="55"
+       y="275"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="start">No successful cancel: the light attack completes at frame 24.</text>
+    <text
+       id="fireball-label"
+       x="55"
+       y="344"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="21"
+       text-anchor="start"
+       font-weight="bold">fireball</text>
+    <rect
+       id="fireball-duration"
+       x="265"
+       y="315"
+       width="768"
+       height="48"
+       fill="#f3f6fa"
+       stroke="#718296"
+       stroke-width="2"
+       rx="0" />
+    <path
+       id="spawn-tick"
+       d="M 553 303 V 373"
+       fill="none"
+       stroke="#2b7975"
+       stroke-width="3" />
+    <text
+       id="spawn-label"
+       x="568"
+       y="344"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="start"
+       font-weight="bold">Spawn: 12</text>
+    <text
+       id="fireball-end"
+       x="1033"
+       y="393"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="end">Done: 32</text>
+    <path
+       id="spawn-to-wave"
+       d="M 553 373 V 456"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <g
+       id="projectile"
+       transform="translate(0,0)">
+      <ellipse
+         id="wave-shape"
+         cx="553"
+         cy="482"
+         rx="36"
+         ry="19"
+         fill="#e3f0e7"
+         stroke="#2b7975"
+         stroke-width="2" />
+      <path
+         id="wave-trail"
+         d="M 473 482 H 508"
+         fill="none"
+         stroke="#718296"
+         stroke-width="2"
+         stroke-dasharray="8 6" />
+    </g>
+    <path
+       id="wave-flight"
+       d="M 595 482 H 1035"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <text
+       id="wave-label"
+       x="55"
+       y="480"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="21"
+       text-anchor="start"
+       font-weight="bold">Independent projectile</text>
+    <text
+       id="wave-lifetime"
+       x="680"
+       y="460"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="18"
+       text-anchor="start">Own lifetime clock</text>
+    <text
+       id="wave-scale"
+       x="680"
+       y="520"
+       fill="#233344"
+       font-family="Arial, sans-serif"
+       font-size="17"
+       text-anchor="start">Flight arrow is not to scale</text>
+  </g>
+</svg>
