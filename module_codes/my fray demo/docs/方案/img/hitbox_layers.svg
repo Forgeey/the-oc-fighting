@@ -5,7 +5,7 @@
    viewBox="0 0 1120 650"
    version="1.1"
    id="svg1"
-   sodipodi:docname="hitbox_layers_draft.svg"
+   sodipodi:docname="hitbox_layers.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -20,9 +20,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
   <title
-     id="figure-title">Collision roles and hit-state masks</title>
+     id="figure-title">碰撞职责与判定启用掩码</title>
   <desc
-     id="figure-description">Illustrative geometry only. Physics collision and combat hitboxes use different systems. Active mask bits follow direct FrayHitbox2D children.</desc>
+     id="figure-description">形状仅作示意。实体碰撞与战斗判定使用不同系统，启用掩码按FrayHitbox2D直接子节点的顺序取位。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -52,13 +52,13 @@
   <g
      id="diagram"
      inkscape:groupmode="layer"
-     inkscape:label="Collision roles and hit-state masks">
+     inkscape:label="碰撞职责与判定启用掩码">
     <text
        id="panel-a"
        x="40"
        y="44"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="25"
        text-anchor="start"
        font-weight="bold">a.</text>
@@ -67,16 +67,16 @@
        x="83"
        y="44"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="23"
        text-anchor="start"
-       font-weight="bold">Collision roles</text>
+       font-weight="bold">碰撞职责</text>
     <text
        id="panel-b"
        x="590"
        y="44"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="25"
        text-anchor="start"
        font-weight="bold">b.</text>
@@ -85,10 +85,10 @@
        x="633"
        y="44"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="23"
        text-anchor="start"
-       font-weight="bold">Resources and active bits</text>
+       font-weight="bold">资源与启用位</text>
     <rect
        id="entity-body"
        x="85"
@@ -117,18 +117,18 @@
        x="140"
        y="350"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="20"
        text-anchor="middle"
-       font-weight="bold">Body shape</text>
+       font-weight="bold">实体碰撞形状</text>
     <text
        id="entity-detail"
        x="140"
        y="378"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Map / walls</text>
+       text-anchor="middle">地图／墙体</text>
     <rect
        id="hurt-shape"
        x="335"
@@ -166,26 +166,26 @@
        x="387"
        y="94"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="20"
        text-anchor="middle"
-       font-weight="bold">Hurt</text>
+       font-weight="bold">受击框</text>
     <text
        id="push-label"
        x="388"
        y="255"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Push</text>
+       text-anchor="middle">推挤框</text>
     <text
        id="attack-label"
        x="468"
        y="150"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Attack</text>
+       text-anchor="middle">攻击框</text>
     <circle
        id="foot-origin"
        cx="387"
@@ -204,51 +204,51 @@
        x="480"
        y="341"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="middle">+X / front</text>
+       text-anchor="middle">+X／前方</text>
     <text
        id="origin-label"
        x="388"
        y="378"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Foot origin (0, 0)</text>
+       text-anchor="middle">脚底原点 (0, 0)</text>
     <text
        id="hurt-detect"
        x="55"
        y="442"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">Attack → Hurt</text>
+       font-weight="bold">攻击框 → 受击框</text>
     <text
        id="push-detect"
        x="300"
        y="442"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">Push ↔ Push</text>
+       font-weight="bold">推挤框 ↔ 推挤框</text>
     <text
        id="shape-note"
        x="55"
        y="481"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="start">Combat areas report contact;</text>
+       text-anchor="start">战斗判定区域报告接触；</text>
     <text
        id="shape-note-two"
        x="55"
        y="509"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="start">Push areas do not move bodies automatically.</text>
+       text-anchor="start">推挤框不会自动推动角色。</text>
     <g
        id="state-resource"
        transform="translate(640,80)">
@@ -267,7 +267,7 @@
          x="200.0"
          y="40.5"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">State.hit_state_definition</text>
@@ -297,7 +297,7 @@
          x="200.0"
          y="40.5"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">HitStateDefinition.hit_state_scene</text>
@@ -327,20 +327,20 @@
          x="200.0"
          y="40.5"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Hit-state scene (.tscn)</text>
+         font-weight="bold">判定姿态场景 (.tscn)</text>
     </g>
     <text
        id="mask-order"
        x="640"
        y="387"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="20"
        text-anchor="start"
-       font-weight="bold">Direct child order → bit value</text>
+       font-weight="bold">直接子节点顺序 → 位值</text>
     <g
        id="bit-0"
        transform="translate(640,410)">
@@ -359,18 +359,18 @@
          x="60.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Hurt</text>
+         font-weight="bold">受击</text>
       <text
          id="bit-0-detail"
          x="60.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">bit 0 = 1</text>
+         text-anchor="middle">第0位 = 1</text>
     </g>
     <g
        id="bit-1"
@@ -390,18 +390,18 @@
          x="60.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Push</text>
+         font-weight="bold">推挤</text>
       <text
          id="bit-1-detail"
          x="60.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">bit 1 = 2</text>
+         text-anchor="middle">第1位 = 2</text>
     </g>
     <g
        id="bit-2"
@@ -421,43 +421,43 @@
          x="60.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Attack</text>
+         font-weight="bold">攻击</text>
       <text
          id="bit-2-detail"
          x="60.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">bit 2 = 4</text>
+         text-anchor="middle">第2位 = 4</text>
     </g>
     <text
        id="default-mask"
        x="640"
        y="539"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">Default mask: 1 + 2 = 3</text>
+       font-weight="bold">默认掩码：1 + 2 = 3</text>
     <text
        id="attack-mask"
        x="640"
        y="572"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="start">Attack adds bit 4 only in its active window.</text>
+       text-anchor="start">攻击窗口内才追加位值4。</text>
     <text
        id="different-masks"
        x="640"
        y="603"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="start">Active bits ≠ Godot collision layers</text>
+       text-anchor="start">启用位 ≠ Godot碰撞层</text>
   </g>
 </svg>

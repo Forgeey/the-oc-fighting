@@ -20,9 +20,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
   <title
-     id="figure-title">Command recognition and cancellation</title>
+     id="figure-title">指令识别与取消流程</title>
   <desc
-     id="figure-description">Recognized commands are routed using the current direct-parent transition; conditions are checked at execution.</desc>
+     id="figure-description">识别后的指令按当前叶子的直接父容器转换边分流，执行时检查条件。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -52,7 +52,7 @@
   <g
      id="diagram"
      inkscape:groupmode="layer"
-     inkscape:label="Command recognition and cancellation">
+     inkscape:label="指令识别与取消流程">
     <g
        id="fray-sample"
        transform="translate(45,35)">
@@ -71,18 +71,18 @@
          x="145.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Fray input</text>
+         font-weight="bold">Fray输入采样</text>
       <text
          id="fray-sample-detail"
          x="145.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">Facts / device events</text>
+         text-anchor="middle">输入事实／设备事件</text>
     </g>
     <g
        id="fighter-input"
@@ -102,7 +102,7 @@
          x="145"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21px"
          text-anchor="middle"
          font-weight="bold">FighterInput</text>
@@ -111,9 +111,9 @@
          x="145"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
-         text-anchor="middle">Direction + one Matcher</text>
+         text-anchor="middle">方向处理＋单个Matcher</text>
     </g>
     <g
        id="command-route"
@@ -133,16 +133,16 @@
          x="145"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21px"
          text-anchor="middle"
-         font-weight="bold">Fighter + active leaf</text>
+         font-weight="bold">Fighter＋当前叶子</text>
       <text
          id="command-route-detail"
          x="145"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
          text-anchor="middle">command_recognized</text>
     </g>
@@ -165,9 +165,9 @@
        x="380"
        y="159"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Sequence first; shared key sources are claimed once</text>
+       text-anchor="middle">序列优先；同一按键来源只认领一次</text>
     <path
        id="route-cancel"
        d="M 930 120 V 207"
@@ -180,9 +180,9 @@
        x="914"
        y="190"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">Cancel edge</text>
+       text-anchor="end">取消边</text>
     <g
        id="cancel-buffer"
        transform="translate(765,215)">
@@ -201,7 +201,7 @@
          x="155.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">FighterInputBuffer</text>
@@ -210,18 +210,18 @@
          x="155.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">Accept only inside [1, 15)</text>
+         text-anchor="middle">仅在 [1, 15) 内接收</text>
     </g>
     <text
        id="outside-dropped"
        x="920"
        y="343"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="middle">Outside window: discard</text>
+       text-anchor="middle">窗口外丢弃</text>
     <g
        id="native-advancer"
        transform="translate(415,405)">
@@ -240,18 +240,18 @@
          x="145.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Fray buffered advancer</text>
+         font-weight="bold">Fray缓冲推进器</text>
       <text
          id="native-advancer-detail"
          x="145.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">FIFO: try until success</text>
+         text-anchor="middle">FIFO：依次尝试至成功</text>
     </g>
     <g
        id="state-machine"
@@ -271,18 +271,18 @@
          x="145.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">Fray state machine</text>
+         font-weight="bold">Fray状态机</text>
       <text
          id="state-machine-detail"
          x="145.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">Check conditions; transition</text>
+         text-anchor="middle">检查条件，执行转换</text>
     </g>
     <path
        id="route-normal"
@@ -296,9 +296,9 @@
        x="730"
        y="275"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">Other commands</text>
+       text-anchor="end">其他指令</text>
     <path
        id="cancel-submit"
        d="M 1045 315 V 450 H 713"
@@ -311,9 +311,9 @@
        x="913"
        y="390"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">Submit at frame 15</text>
+       text-anchor="end">第15帧提交</text>
     <path
        id="advancer-to-state"
        d="M 415 450 H 343"
@@ -326,16 +326,16 @@
        x="560"
        y="550"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="20"
-       text-anchor="middle">Example: m then 46L → try m; try 46L only if m fails</text>
+       text-anchor="middle">例：先m后46L → 先尝试m，失败后才尝试46L</text>
     <text
        id="queue-clear"
        x="560"
        y="582"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">First success clears the rest. Failed attempts are not retried.</text>
+       text-anchor="middle">首次成功清空余项；失败候选出队，不重试。</text>
   </g>
 </svg>

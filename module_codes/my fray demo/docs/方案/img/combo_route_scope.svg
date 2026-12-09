@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1120"
+   height="860"
+   viewBox="0 0 1120 860"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="combo_route_scope.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="figure-title">当前取消与规划中的路线授权</title>
+  <desc
+     id="figure-description">a为当前实现：FIFO列表提供一次取消的备选命令。b为后续规划：各段可自然收招，C、D及独立路线连接授权尚未接入默认演示。</desc>
+  <defs
+     id="shared-definitions">
+    <marker
+       id="arrow-tip"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="7"
+       markerHeight="7"
+       orient="auto-start-reverse">
+      <path
+         id="arrowhead"
+         d="M 0 0 L 10 5 L 0 10 Z"
+         fill="#718296" />
+    </marker>
+  </defs>
+  <rect
+     id="paper"
+     x="0"
+     y="0"
+     width="1120"
+     height="860"
+     fill="#ffffff"
+     stroke="none"
+     stroke-width="2"
+     rx="0" />
+  <g
+     id="diagram"
+     inkscape:groupmode="layer"
+     inkscape:label="当前取消与规划中的路线授权">
+    <text
+       id="panel-a"
+       x="40"
+       y="43"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="25"
+       text-anchor="start"
+       font-weight="bold">a.</text>
+    <text
+       id="current-heading"
+       x="83"
+       y="43"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="24"
+       text-anchor="start"
+       font-weight="bold">已实现：一次取消决策</text>
+    <text
+       id="candidate-heading"
+       x="60"
+       y="88"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">FIFO备选命令</text>
+    <g
+       id="candidate-m"
+       transform="translate(85,104)">
+      <rect
+         id="candidate-m-shape"
+         x="0"
+         y="0"
+         width="120"
+         height="55"
+         fill="#dfeef9"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="candidate-m-label"
+         x="60.0"
+         y="34.5"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20"
+         text-anchor="middle"
+         font-weight="bold">m</text>
+    </g>
+    <g
+       id="candidate-fireball"
+       transform="translate(85,183)">
+      <rect
+         id="candidate-fireball-shape"
+         x="0"
+         y="0"
+         width="120"
+         height="55"
+         fill="#dfeef9"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="candidate-fireball-label"
+         x="60.0"
+         y="34.5"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20"
+         text-anchor="middle"
+         font-weight="bold">46L</text>
+    </g>
+    <text
+       id="candidate-one"
+       x="58"
+       y="139"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">1</text>
+    <text
+       id="candidate-two"
+       x="58"
+       y="218"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">2</text>
+    <g
+       id="fray-check"
+       transform="translate(335,132)">
+      <rect
+         id="fray-check-shape"
+         x="0"
+         y="0"
+         width="265"
+         height="90"
+         fill="#e3f0e7"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="fray-check-label"
+         x="132.5"
+         y="34"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20"
+         text-anchor="middle"
+         font-weight="bold">Fray条件检查</text>
+      <text
+         id="fray-check-detail"
+         x="132.5"
+         y="64"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="18"
+         text-anchor="middle">依次尝试，成功即停</text>
+    </g>
+    <g
+       id="one-transition"
+       transform="translate(720,132)">
+      <rect
+         id="one-transition-shape"
+         x="0"
+         y="0"
+         width="340"
+         height="90"
+         fill="#fae7d2"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="one-transition-label"
+         x="170"
+         y="34"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20px"
+         text-anchor="middle"
+         font-weight="bold">一次成功转换</text>
+      <text
+         id="one-transition-detail"
+         x="170"
+         y="64"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="18px"
+         text-anchor="middle">B或能量波</text>
+    </g>
+    <path
+       id="first-candidate"
+       d="M 205 132 H 270 V 177 H 327"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <path
+       id="second-candidate"
+       d="M 205 211 H 270 V 177"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2" />
+    <path
+       id="transition-result"
+       d="M 600 177 H 712"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <text
+       id="clear-rest"
+       x="335"
+       y="273"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="20"
+       text-anchor="start">成功后清空所有剩余候选。</text>
+    <text
+       id="candidate-lifetime"
+       x="335"
+       y="304"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">候选仅对本次取消有效</text>
+    <text
+       id="panel-b"
+       x="40"
+       y="367"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="25"
+       text-anchor="start"
+       font-weight="bold">b.</text>
+    <text
+       id="planned-heading"
+       x="83"
+       y="367"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="24"
+       text-anchor="start"
+       font-weight="bold">后续规划：长路线与连接授权</text>
+    <rect
+       id="planned-group"
+       x="325"
+       y="405"
+       width="725"
+       height="218"
+       fill="#f8fafc"
+       stroke="#718296"
+       stroke-width="2"
+       rx="10"
+       stroke-dasharray="8 5" />
+    <text
+       id="group-label"
+       x="350"
+       y="441"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="21"
+       text-anchor="start"
+       font-weight="bold">规划中的连段组 · 入口为B</text>
+    <g
+       id="stage-a"
+       transform="translate(100,486)">
+      <rect
+         id="stage-a-shape"
+         x="0"
+         y="0"
+         width="120"
+         height="70"
+         fill="#fae7d2"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="stage-a-label"
+         x="60.0"
+         y="42.0"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20"
+         text-anchor="middle"
+         font-weight="bold">A</text>
+    </g>
+    <g
+       id="stage-b"
+       transform="translate(380,486)">
+      <rect
+         id="stage-b-shape"
+         x="0"
+         y="0"
+         width="110"
+         height="70"
+         fill="#e3f0e7"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5" />
+      <text
+         id="stage-b-label"
+         x="55.0"
+         y="42.0"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20"
+         text-anchor="middle"
+         font-weight="bold">B</text>
+    </g>
+    <g
+       id="stage-c"
+       transform="translate(619.99754,486)">
+      <rect
+         id="stage-c-shape"
+         x="0"
+         y="0"
+         width="110"
+         height="70"
+         fill="#ffffff"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5"
+         stroke-dasharray="8, 5" />
+      <text
+         id="stage-c-label"
+         x="55"
+         y="42"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20px"
+         text-anchor="middle"
+         font-weight="bold">C</text>
+    </g>
+    <g
+       id="stage-d"
+       transform="translate(860,486)">
+      <rect
+         id="stage-d-shape"
+         x="0"
+         y="0"
+         width="110"
+         height="70"
+         fill="#ffffff"
+         stroke="#718296"
+         stroke-width="2"
+         rx="5"
+         stroke-dasharray="8, 5" />
+      <text
+         id="stage-d-label"
+         x="55"
+         y="42"
+         fill="#233344"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+         font-size="20px"
+         text-anchor="middle"
+         font-weight="bold">D</text>
+    </g>
+    <path
+       id="enter-at-b"
+       d="M 220 521 H 372"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <text
+       id="entry-label"
+       x="234"
+       y="479"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="17"
+       text-anchor="start">从B进入</text>
+    <path
+       id="future-b-c"
+       d="M 490 521 H 612"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)"
+       stroke-dasharray="8 5" />
+    <path
+       id="future-c-d"
+       d="M 730 521 H 852"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)"
+       stroke-dasharray="8 5" />
+    <text
+       id="permission-b-c"
+       x="555"
+       y="479"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="17"
+       text-anchor="middle">B → C</text>
+    <text
+       id="permission-c-d"
+       x="795"
+       y="479"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="17"
+       text-anchor="middle">C → D</text>
+    <path
+       id="b-completion"
+       d="M 435 556 V 590 H 675"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2" />
+    <path
+       id="c-completion"
+       d="M 675 556 V 590"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       stroke-dasharray="8 5" />
+    <path
+       id="d-completion"
+       d="M 915 556 V 590 H 675"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       stroke-dasharray="8 5" />
+    <path
+       id="group-natural-exit"
+       d="M 675 590 V 670 H 600 V 688"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <text
+       id="group-exit-label"
+       x="710"
+       y="655"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">AT_END：当前叶子完成</text>
+    <ellipse
+       id="idle-shape"
+       cx="600"
+       cy="725"
+       rx="70"
+       ry="32"
+       fill="#dfeef9"
+       stroke="#718296"
+       stroke-width="2" />
+    <text
+       id="idle-label"
+       x="600"
+       y="732"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="22"
+       text-anchor="middle"
+       font-weight="bold">待机</text>
+    <path
+       id="a-natural-exit"
+       d="M 160 556 V 725 H 522"
+       fill="none"
+       stroke="#718296"
+       stroke-width="2"
+       marker-end="url(#arrow-tip)" />
+    <text
+       id="a-exit-label"
+       x="182"
+       y="690"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="18"
+       text-anchor="start">无后续时，A完成后收招</text>
+    <text
+       id="permission-caption"
+       x="40"
+       y="794"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="19"
+       text-anchor="start"
+       font-weight="bold">规划中的授权集合</text>
+    <text
+       id="permissions"
+       x="40"
+       y="829"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="20"
+       text-anchor="start">AB: A → B   |   ABC: + B → C   |   ABCD: + C → D</text>
+    <text
+       id="future-legend"
+       x="1080"
+       y="829"
+       fill="#233344"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
+       font-size="17"
+       text-anchor="end">虚线＝尚未实现</text>
+  </g>
+</svg>

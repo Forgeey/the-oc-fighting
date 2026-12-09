@@ -5,7 +5,7 @@
    viewBox="0 0 1120 575"
    version="1.1"
    id="svg1"
-   sodipodi:docname="action_timing_draft.svg"
+   sodipodi:docname="action_timing.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -20,9 +20,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
   <title
-     id="figure-title">Action frames and independent projectile lifetime</title>
+     id="figure-title">动作帧与投射物的独立生命周期</title>
   <desc
-     id="figure-description">Intervals are half-open. Light attack: 24 total, attack [10,14), cancel reception [1,15). Fireball: 32 total, spawn at 12.</desc>
+     id="figure-description">区间左闭右开。轻攻击共24帧，攻击区间[10,14)，取消接收区间[1,15)。能量波施放共32帧，第12帧生成投射物。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -52,7 +52,7 @@
   <g
      id="diagram"
      inkscape:groupmode="layer"
-     inkscape:label="Action frames and independent projectile lifetime">
+     inkscape:label="动作帧与投射物的独立生命周期">
     <path
        id="grid-0"
        d="M 265 77 V 405"
@@ -65,7 +65,7 @@
        x="265"
        y="61"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">0</text>
     <path
@@ -80,7 +80,7 @@
        x="289"
        y="36"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">1</text>
     <path
@@ -95,7 +95,7 @@
        x="505"
        y="61"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">10</text>
     <path
@@ -110,7 +110,7 @@
        x="553"
        y="36"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">12</text>
     <path
@@ -125,7 +125,7 @@
        x="601"
        y="61"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">14</text>
     <path
@@ -140,7 +140,7 @@
        x="625"
        y="36"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">15</text>
     <path
@@ -155,7 +155,7 @@
        x="841"
        y="61"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">24</text>
     <path
@@ -170,7 +170,7 @@
        x="1033"
        y="61"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle">32</text>
     <text
@@ -178,19 +178,19 @@
        x="55"
        y="59"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="19"
        text-anchor="start"
-       font-weight="bold">Action frame</text>
+       font-weight="bold">动作帧</text>
     <text
        id="light-label"
        x="55"
        y="126"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">light_attack</text>
+       font-weight="bold">轻攻击</text>
     <rect
        id="light-duration"
        x="265"
@@ -216,26 +216,26 @@
        x="553"
        y="126"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
        text-anchor="middle"
-       font-weight="bold">ATTACK</text>
+       font-weight="bold">攻击</text>
     <text
        id="light-end"
        x="853"
        y="128"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="start">Done: 24</text>
+       text-anchor="start">结束：24</text>
     <text
        id="cancel-row"
        x="55"
        y="204"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="20"
-       text-anchor="start">Cancel reception</text>
+       text-anchor="start">取消接收</text>
     <rect
        id="cancel-window"
        x="289"
@@ -252,9 +252,9 @@
        x="457"
        y="205"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">Receive [1, 15)</text>
+       text-anchor="middle">接收 [1, 15)</text>
     <path
        id="commit-tick"
        d="M 625 167 V 233"
@@ -266,35 +266,35 @@
        x="640"
        y="202"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
        text-anchor="start"
-       font-weight="bold">Submit once</text>
+       font-weight="bold">提交一次</text>
     <text
        id="commit-detail"
        x="640"
        y="231"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="start">Success → next action starts at 0</text>
+       text-anchor="start">成功 → 后续动作从第0帧开始</text>
     <text
        id="light-no-cancel"
        x="55"
        y="275"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="start">No successful cancel: the light attack completes at frame 24.</text>
+       text-anchor="start">取消未成功：轻攻击在第24帧结束。</text>
     <text
        id="fireball-label"
        x="55"
        y="344"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">fireball</text>
+       font-weight="bold">能量波施放</text>
     <rect
        id="fireball-duration"
        x="265"
@@ -316,18 +316,18 @@
        x="568"
        y="344"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
        text-anchor="start"
-       font-weight="bold">Spawn: 12</text>
+       font-weight="bold">生成：12</text>
     <text
        id="fireball-end"
        x="1033"
        y="393"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">Done: 32</text>
+       text-anchor="end">结束：32</text>
     <path
        id="spawn-to-wave"
        d="M 553 373 V 456"
@@ -367,25 +367,25 @@
        x="55"
        y="480"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="21"
        text-anchor="start"
-       font-weight="bold">Independent projectile</text>
+       font-weight="bold">独立投射物</text>
     <text
        id="wave-lifetime"
        x="680"
        y="460"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="start">Own lifetime clock</text>
+       text-anchor="start">独立生命周期计时</text>
     <text
        id="wave-scale"
        x="680"
        y="520"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="start">Flight arrow is not to scale</text>
+       text-anchor="start">飞行箭头不按比例绘制</text>
   </g>
 </svg>

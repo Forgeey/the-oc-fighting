@@ -5,7 +5,7 @@
    viewBox="0 0 1120 640"
    version="1.1"
    id="svg1"
-   sodipodi:docname="loadout_state_tree_draft.svg"
+   sodipodi:docname="loadout_state_tree.svg"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -20,9 +20,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1" />
   <title
-     id="figure-title">Loadout and state ownership</title>
+     id="figure-title">角色装配与状态归属</title>
   <desc
-     id="figure-description">Selection is resolved once; each state-tree placement has its own runtime instance.</desc>
+     id="figure-description">选择结果只解析一次；状态树中的每个放置位置创建独立运行实例。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -52,7 +52,7 @@
   <g
      id="diagram"
      inkscape:groupmode="layer"
-     inkscape:label="Loadout and state ownership">
+     inkscape:label="角色装配与状态归属">
     <g
        id="loadout"
        transform="translate(350,25)">
@@ -71,7 +71,7 @@
          x="210.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">Loadout.resolve_selection()</text>
@@ -80,9 +80,9 @@
          x="210.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">Shared static definitions</text>
+         text-anchor="middle">共享静态定义</text>
     </g>
     <g
        id="state-builder"
@@ -102,7 +102,7 @@
          x="140.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">SMBuilder</text>
@@ -111,7 +111,7 @@
          x="140.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
          text-anchor="middle">root_states + compound_states</text>
     </g>
@@ -133,7 +133,7 @@
          x="140"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21px"
          text-anchor="middle"
          font-weight="bold">HitStateBuilder</text>
@@ -142,9 +142,9 @@
          x="140"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
-         text-anchor="middle">states: unique dependencies</text>
+         text-anchor="middle">states：去重后的依赖</text>
     </g>
     <g
        id="input-builder"
@@ -164,7 +164,7 @@
          x="140"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21px"
          text-anchor="middle"
          font-weight="bold">FighterInput.configure</text>
@@ -173,9 +173,9 @@
          x="140"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
-         text-anchor="middle">moves: equipped commands</text>
+         text-anchor="middle">moves：已装备指令</text>
     </g>
     <path
        id="selection-split"
@@ -210,17 +210,17 @@
        x="560"
        y="310"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="middle">Per-fighter hit-state manager</text>
+       text-anchor="middle">每个角色独立的判定姿态管理器</text>
     <text
        id="input-result"
        x="920"
        y="310"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="middle">One matcher per fighter</text>
+       text-anchor="middle">每个角色一个Matcher</text>
     <rect
        id="root-container"
        x="60"
@@ -236,10 +236,10 @@
        x="82"
        y="374"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="22"
        text-anchor="start"
-       font-weight="bold">root : FrayCompoundState</text>
+       font-weight="bold">根：FrayCompoundState</text>
     <g
        id="base-states"
        transform="translate(90,403)">
@@ -258,7 +258,7 @@
          x="205.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
          font-weight="bold">idle / fwalk / bwalk / crouch</text>
@@ -267,9 +267,9 @@
          x="205.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">Root leaves</text>
+         text-anchor="middle">根级叶子：待机／前走／后走／蹲下</text>
     </g>
     <g
        id="light-state"
@@ -289,10 +289,10 @@
          x="95.0"
          y="37.0"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">light_attack</text>
+         font-weight="bold">轻攻击</text>
     </g>
     <g
        id="fireball-state"
@@ -312,10 +312,10 @@
          x="95.0"
          y="37.0"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">fireball</text>
+         font-weight="bold">能量波施放</text>
     </g>
     <rect
        id="combo-container"
@@ -332,18 +332,18 @@
        x="664"
        y="431"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="22"
        text-anchor="start"
-       font-weight="bold">combo_lm</text>
+       font-weight="bold">轻中连段组 combo_lm</text>
     <text
        id="combo-start"
        x="664"
        y="458"
        fill="#233344"
-       font-family="Arial, sans-serif"
+       font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="17"
-       text-anchor="start">start_state</text>
+       text-anchor="start">入口</text>
     <g
        id="combo-child"
        transform="translate(664,480)">
@@ -362,18 +362,18 @@
          x="165.0"
          y="32"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="21"
          text-anchor="middle"
-         font-weight="bold">combo_lm_followup</text>
+         font-weight="bold">连段第二击</text>
       <text
          id="combo-child-detail"
          x="165.0"
          y="61"
          fill="#233344"
-         font-family="Arial, sans-serif"
+         font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">A separate runtime leaf</text>
+         text-anchor="middle">独立的运行叶子实例</text>
     </g>
     <path
        id="combo-entry"
