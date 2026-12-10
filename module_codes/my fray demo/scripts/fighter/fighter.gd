@@ -43,9 +43,9 @@ func _init_fighter() -> void:
 	# 每个角色在解析一次选择的动作配置，状态机、判定系统等共用同一结果。
 	var selection := loadout.resolve_selection()
 	# 判定系统初始化。
-	var hit_builder := FighterHitStateBuilder.new()
-	hit_state_manager = hit_builder.build(selection.states)
-	hit_states = hit_builder.hit_states
+	var hit_result := FighterHitStateBuilder.new().build(selection.states)
+	hit_state_manager = hit_result.manager
+	hit_states = hit_result.hit_states
 	add_child(hit_state_manager)
 	hit_state_manager.source = self
 	# 初始朝向先存请求；输入与状态就绪后统一发布。
