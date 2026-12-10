@@ -144,7 +144,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
-         text-anchor="middle">states：去重后的依赖</text>
+         text-anchor="middle">states：全部已选叶子</text>
     </g>
     <g
        id="input-builder"

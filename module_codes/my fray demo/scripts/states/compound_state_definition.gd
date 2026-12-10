@@ -1,15 +1,17 @@
 class_name FighterCompoundStateDefinition
 extends Resource
-## 根下的局部流程组配置；运行时仍创建原生 FrayCompoundState，不是 Node 或组子类。
+## 根下复合状态的静态定义；运行时创建原生 FrayCompoundState。
 
-## 根下唯一的组名，不与根的动作重名。
+## 与叶子共用唯一编号空间的稳定十位 ID；改运行名称不改 ID。
+@export var state_id: StringName
+## 唯一运行名称，不与叶子重名；用于运行注册和转换端点。
 @export var state_name: StringName
-## 本组直接子动作的默认入口。
+## 本复合状态直接子动作的默认入口名称。
 @export var start_state: StringName
 
 
-## 本组直接子状态的静态引用；装配时按 state_id 解析到角色状态库，运行实例独立。
+## 直接引用状态库中的同一份子状态资源；成员的 parent_state_id 必须等于本定义的 state_id。
 @export var states: Array[FighterStateDefinition] = []
 
-## 仅属于本组的内部转换；from/to 是本组直接孩子，条件也只注册在本组。
+## 内部转换；from/to 是本复合状态的直接孩子，条件也只注册在本容器。
 @export var transitions: Array[FighterTransitionDefinition] = []

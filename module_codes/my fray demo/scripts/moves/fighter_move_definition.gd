@@ -10,7 +10,8 @@ extends Resource
 @export var command: FighterCommandDefinition
 
 ## 单段引用 FighterStateDefinition，多段引用 FighterCompoundStateDefinition。
-## 这里只引用静态定义；运行对象由 Builder 创建，组定义直接持有成员与内部转换。
+## 直接引用状态库中的同一份静态资源；运行对象由 Builder 创建，叶子归属由 parent_state_id 决定。
+## 各招式独占执行状态；复合状态成员不再作为其他招式的执行入口，也不属于基础选择。
 @export_custom(PROPERTY_HINT_RESOURCE_TYPE, "FighterStateDefinition,FighterCompoundStateDefinition")
 var state: Resource
 ## 声明战斗中发动本招时检查的公共条件，不用于解锁或递归装配。

@@ -6,6 +6,8 @@ extends Resource
 @export var state_id: StringName
 ## 状态库内全局唯一的运行名称，不包含层级路径；用于状态注册、初始入口与转换端点，基础选择使用 state_id。
 @export var state_name: StringName
+## 唯一父复合状态的稳定 ID；空值表示根，TC 成员只放到所属复合状态下。
+@export var parent_state_id: StringName = &""
 
 ## 状态挂载的可无参创建的 FighterState 执行脚本。
 @export var state_script: Script

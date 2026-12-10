@@ -7,27 +7,26 @@ var selected_transitions: Array[FighterTransitionDefinition] = []
 
 #region 状态树构建
 
-## 创建根状态和局部组，并注册各容器的转换。
+## 创建根状态和复合状态，并注册各容器的转换。
 func build(fighter: Fighter, loadout: FighterLoadout, selection: Dictionary) -> FrayCompoundState:
 	selected_transitions.clear()
 	var root := FrayCompoundState.new()
-	var definitions: Dictionary[StringName, FighterStateDefinition] = {}
-	for item: FighterStateDefinition in selection.states:
-		definitions[item.state_id] = item
-	for item: FighterStateDefinition in selection.root_states:
-		_add_leaf(root, item)
+	# 空 ID 对应根，其余 ID 对应本角色新建的复合状态实例。
+	var parents: Dictionary[StringName, FrayCompoundState] = {&"": root}
 	for definition: FighterCompoundStateDefinition in selection.compound_states:
-		var group := FrayCompoundState.new()
-		for reference in definition.states:
-			_add_leaf(group, definitions[reference.state_id])
-		group.start_state = definition.start_state
-		root.add_state(definition.state_name, group)
+		var compound_state := FrayCompoundState.new()
+		parents[definition.state_id] = compound_state
+		root.add_state(definition.state_name, compound_state)
+	for definition: FighterStateDefinition in selection.states:
+		_add_leaf(parents[definition.parent_state_id], definition)
 	# 所有角色统一从根下的 idle 开始，选择配置保证该叶子已装配。
 	root.start_state = &"idle"
-	_register_owner(root, loadout.transition_library.transitions, selection.moves, loadout.transition_library, fighter)
+	_register_owner(root, loadout.transition_library.transitions, selection.moves, loadout.transition_library, fighter, selection.compound_states)
 	for definition: FighterCompoundStateDefinition in selection.compound_states:
-		var group := root.get_state(definition.state_name) as FrayCompoundState
-		_register_owner(group, definition.transitions, selection.moves, loadout.transition_library, fighter)
+		var compound_state := parents[definition.state_id]
+		# 成员安装完成后再设置入口；成员数组顺序不决定初始状态。
+		compound_state.start_state = definition.start_state
+		_register_owner(compound_state, definition.transitions, selection.moves, loadout.transition_library, fighter, selection.compound_states)
 	return root
 
 
@@ -45,7 +44,8 @@ func _add_leaf(owner: FrayCompoundState, definition: FighterStateDefinition) -> 
 
 ## 筛选当前容器的有效转换，并合入招式入口条件。
 func _register_owner(owner: FrayCompoundState, rules: Array[FighterTransitionDefinition],
-		moves: Array[FighterMoveDefinition], library: FighterTransitionLibrary, fighter: Fighter) -> void:
+		moves: Array[FighterMoveDefinition], library: FighterTransitionLibrary, fighter: Fighter,
+		compound_states: Array[FighterCompoundStateDefinition]) -> void:
 	var selected: Array[FighterTransitionDefinition] = []
 	for rule in rules:
 		# rules 是候选连接；在这里按已装配的端点选择转换。
@@ -54,13 +54,17 @@ func _register_owner(owner: FrayCompoundState, rules: Array[FighterTransitionDef
 		if not rule.command.is_empty():
 			var extra := PackedStringArray()
 			var target := owner.get_state(rule.to_state)
+			var target_state_id: StringName
+			if target is FighterState:
+				target_state_id = target.state_definition.state_id
+			else:
+				# 转换按运行名称定位，招式身份按库中复合状态的稳定 ID 匹配。
+				for compound_state in compound_states:
+					if compound_state.state_name == rule.to_state:
+						target_state_id = compound_state.state_id
+						break
 			for move: FighterMoveDefinition in moves:
-				var is_entry := false
-				if move.state is FighterCompoundStateDefinition and target is FrayCompoundState:
-					is_entry = (move.state as FighterCompoundStateDefinition).state_name == rule.to_state
-				elif move.state is FighterStateDefinition and target is FighterState:
-					is_entry = (move.state as FighterStateDefinition).state_id == target.state_definition.state_id
-				if is_entry:
+				if move.state.state_id == target_state_id:
 					extra.append_array(move.prereqs)
 			if not extra.is_empty():
 				var prereqs := rule.prereqs.duplicate()
@@ -110,17 +114,17 @@ func register_transitions(owner: FrayCompoundState, rules: Array[FighterTransiti
 #region 条件绑定
 
 ## 将移动意图、当前动作窗口和角色方法绑定到当前容器的条件。
-func _bind_conditions(group: FrayCompoundState, expressions: PackedStringArray,
+func _bind_conditions(compound_state: FrayCompoundState, expressions: PackedStringArray,
 		library: FighterTransitionLibrary, fighter: Fighter) -> void:
 	for expression in expressions:
 		var name := StringName(expression.trim_prefix("!"))
 		if String(name).begins_with("inputed_"):
 			var intent := StringName(String(name).trim_prefix("inputed_"))
-			group.set_condition(name, fighter.fighter_input.has_intent.bind(intent))
+			compound_state.set_condition(name, fighter.fighter_input.has_intent.bind(intent))
 		elif name == &"can_cancel":
-			group.set_condition(name, func() -> bool: return fighter.current_state.can_cancel())
+			compound_state.set_condition(name, func() -> bool: return fighter.current_state.can_cancel())
 		else:
-			group.set_condition(name, Callable(fighter, library.condition_methods[name]))
+			compound_state.set_condition(name, Callable(fighter, library.condition_methods[name]))
 
 
 #endregion

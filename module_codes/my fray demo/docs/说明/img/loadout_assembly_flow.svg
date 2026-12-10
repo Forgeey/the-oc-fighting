@@ -40,7 +40,7 @@
     <path id="moves-to-results" class="flow" d="M500 507 V548"/>
     <rect id="results-box" x="295" y="554" width="665" height="88" rx="8" fill="#f5f7fa" stroke="#516174" stroke-width="2"/>
     <text id="results-label" class="label" x="315" y="588">moves / states / compound_states</text>
-    <text id="results-rule" class="small" x="315" y="622">基础状态在前，依赖按首次遇到顺序加入；按资源引用去重</text>
+    <text id="results-rule" class="small" x="315" y="622">基础状态在前，招式状态按库顺序直接追加；各招式独占状态</text>
   </g>
   <g id="runtime-components">
     <path id="results-to-input" class="flow" d="M410 642 V665 H180 V691"/>
@@ -49,7 +49,7 @@
     <rect id="input-box" x="40" y="698" width="280" height="122" rx="8" fill="#edf7f2" stroke="#48816b" stroke-width="2"/>
     <text id="input-label" class="label" x="60" y="735">FighterInput</text>
     <text id="input-source" x="60" y="770">moves → 已装备命令</text>
-    <text id="input-rule" class="small" x="60" y="801">收集成员不自动装备成员招式</text>
+    <text id="input-rule" class="small" x="60" y="801">成员只随所属招式收集</text>
     <rect id="builder-box" x="350" y="698" width="300" height="122" rx="8" fill="#edf7f2" stroke="#48816b" stroke-width="2"/>
     <text id="builder-label" class="label" x="370" y="735">SMBuilder</text>
     <text id="builder-source" class="small" x="370" y="770">states + compound_states</text>
