@@ -22,7 +22,7 @@
   <title
      id="figure-title">角色装配与状态归属</title>
   <desc
-     id="figure-description">选择结果只解析一次；状态树中的每个放置位置创建独立运行实例。</desc>
+     id="figure-description">选择结果只解析一次；每个叶子按parent_state_id放置一次，各角色创建独立运行实例。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -113,7 +113,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">root_states + compound_states</text>
+         text-anchor="middle">states + compound_states</text>
     </g>
     <g
        id="hit-builder"
@@ -269,7 +269,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">根级叶子：待机／前走／后走／蹲下</text>
+         text-anchor="middle">根级叶子：parent_state_id 为空</text>
     </g>
     <g
        id="light-state"
@@ -335,7 +335,7 @@
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="22"
        text-anchor="start"
-       font-weight="bold">轻中连段组 combo_lm</text>
+       font-weight="bold">复合状态 combo_lm</text>
     <text
        id="combo-start"
        x="664"
@@ -373,7 +373,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">独立的运行叶子实例</text>
+         text-anchor="middle">parent_state_id: 0301000101</text>
     </g>
     <path
        id="combo-entry"

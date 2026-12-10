@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1120" viewBox="0 0 1000 1120" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">Loadout选择与父ID装配</title>
+  <desc id="figure-desc">两次外层循环按ID选择基础状态和招式，直接收集共享资源引用，输出moves、states和compound_states。Builder先创建复合状态，再按parent_state_id将叶子放入唯一父容器。</desc>
+  <metadata id="figure-source">依据fighter_loadout.gd和sm_builder.gd绘制。原创可编辑矢量图，无外部资产。2026-12-10。</metadata>
+  <defs>
+    <marker id="arrow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path id="arrow-shape" d="M0 0 L10 5 L0 10 Z" fill="#516174"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #203044; font-size: 20px; }
+      .label { font-weight: 700; font-size: 23px; }
+      .small { font-size: 18px; }
+      .flow { fill: none; stroke: #516174; stroke-width: 2; marker-end: url(#arrow-tip); }
+      .reference { fill: none; stroke: #516174; stroke-width: 2; stroke-dasharray: 7 5; marker-end: url(#arrow-tip); }
+    </style>
+  </defs>
+  <rect id="paper" width="1000" height="1120" fill="#ffffff"/>
+  <g id="basic-selection">
+    <text id="basic-input" x="40" y="40">selected_state_ids　例：0001000100（idle）</text>
+    <path id="basic-input-arrow" class="flow" d="M230 55 V81"/>
+    <rect id="basic-box" x="40" y="88" width="920" height="110" rx="8" fill="#edf4fb" stroke="#4d79a5" stroke-width="2"/>
+    <text id="basic-label" class="label" x="62" y="128">① 遍历 state_library.states · 按 state_id 选择基础状态</text>
+    <text id="basic-result" x="62" y="168">取得库中资源 → 加入统一的 states 数组</text>
+  </g>
+  <g id="move-selection">
+    <text id="move-input" x="40" y="250">selected_move_ids　例：03010001（轻中组合技）</text>
+    <path id="move-input-arrow" class="flow" d="M230 264 V290"/>
+    <rect id="move-box" x="40" y="297" width="920" height="210" rx="8" fill="#fff4e8" stroke="#a16c30" stroke-width="2"/>
+    <text id="move-label" class="label" x="62" y="338">② 遍历 move_library.moves · 按 move_id 选择招式</text>
+    <text id="move-result" x="62" y="377">加入 moves，直接读取 Move.state 共享引用</text>
+    <path id="leaf-branch" class="flow" d="M300 391 V417 H105 V438"/>
+    <path id="compound-branch" class="flow" d="M300 417 H570 V438"/>
+    <text id="leaf-result" x="62" y="465">叶子 → 加入 states</text>
+    <text id="compound-result" x="440" y="465">复合状态 → 加入 compound_states</text>
+    <text id="member-result" class="small" x="440" y="493">遍历其 states 成员 → 加入统一的 states</text>
+  </g>
+  <g id="selection-results">
+    <path id="basic-to-results" class="flow" d="M40 165 H18 V560 H290"/>
+    <path id="moves-to-results" class="flow" d="M500 507 V548"/>
+    <rect id="results-box" x="295" y="554" width="665" height="88" rx="8" fill="#f5f7fa" stroke="#516174" stroke-width="2"/>
+    <text id="results-label" class="label" x="315" y="588">moves / states / compound_states</text>
+    <text id="results-rule" class="small" x="315" y="622">基础状态在前，依赖按首次遇到顺序加入；按资源引用去重</text>
+  </g>
+  <g id="runtime-components">
+    <path id="results-to-input" class="flow" d="M410 642 V665 H180 V691"/>
+    <path id="results-to-builder" class="flow" d="M500 642 V691"/>
+    <path id="results-to-hits" class="flow" d="M820 642 V691"/>
+    <rect id="input-box" x="40" y="698" width="280" height="122" rx="8" fill="#edf7f2" stroke="#48816b" stroke-width="2"/>
+    <text id="input-label" class="label" x="60" y="735">FighterInput</text>
+    <text id="input-source" x="60" y="770">moves → 已装备命令</text>
+    <text id="input-rule" class="small" x="60" y="801">收集成员不自动装备成员招式</text>
+    <rect id="builder-box" x="350" y="698" width="300" height="122" rx="8" fill="#edf7f2" stroke="#48816b" stroke-width="2"/>
+    <text id="builder-label" class="label" x="370" y="735">SMBuilder</text>
+    <text id="builder-source" class="small" x="370" y="770">states + compound_states</text>
+    <text id="builder-rule" class="small" x="370" y="801">先建容器，再按父ID安装叶子</text>
+    <rect id="hit-box" x="680" y="698" width="280" height="122" rx="8" fill="#edf7f2" stroke="#48816b" stroke-width="2"/>
+    <text id="hit-label" class="label" x="700" y="735">HitStateBuilder</text>
+    <text id="hit-source" x="700" y="770">states → 判定姿态</text>
+    <text id="hit-rule" class="small" x="700" y="801">按判定定义去重创建</text>
+  </g>
+  <g id="parent-placement">
+    <path id="builder-to-placement" class="flow" d="M500 820 V848"/>
+    <rect id="root-box" x="40" y="855" width="920" height="179" rx="8" fill="#ffffff" stroke="#516174" stroke-width="2"/>
+    <text id="root-label" class="label" x="62" y="890">根 · 默认入口 idle</text>
+    <text id="root-parent" class="small" x="62" y="930">parent_state_id 为空</text>
+    <text id="root-leaves" x="62" y="967">idle / fwalk / bwalk / crouch</text>
+    <text id="root-attacks" x="62" y="1003">light_attack / fireball</text>
+    <rect id="compound-box" x="480" y="879" width="455" height="134" rx="6" fill="#fff4e8" stroke="#a16c30" stroke-width="2"/>
+    <text id="compound-label" x="500" y="912">combo_lm · ID: 0301000101</text>
+    <text id="member-parent" class="small" x="500" y="951">parent_state_id = 0301000101</text>
+    <text id="member-leaf" x="500" y="987">↳ combo_lm_followup（仅在此处）</text>
+  </g>
+  <g id="transition-input">
+    <path id="rules-to-tree" class="reference" d="M500 1060 V1040"/>
+    <text id="rules-label" class="small" x="500" y="1085" text-anchor="middle">转换库 + 内部转换：按运行名称筛选端点，按目标ID合入 Move.prereqs</text>
+    <text id="instance-rule" class="small" x="500" y="1112" text-anchor="middle">成员安装后设置复合状态入口；各角色共享静态定义，运行实例独立</text>
+  </g>
+</svg>
