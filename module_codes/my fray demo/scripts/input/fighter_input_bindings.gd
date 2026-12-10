@@ -1,13 +1,13 @@
 class_name FighterInputBindings
 extends RefCounted
-## selection 解析后统一注册；全局复合定义不捕获某个 Fighter。
+## 基础相对输入独立于 selection；全局复合定义不捕获某个 Fighter。
 
 const ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down",
 	&"jump", &"crouch", &"light_attack", &"medium_attack", &"heavy_attack", &"guard",
 ]
-const FORWARD := &"game_forward"
-const BACKWARD := &"game_backward"
+const FORWARD := &"dir_6"
+const BACKWARD := &"dir_4"
 ## device ID → FighterInput 的弱引用；负责设备归属，不保存序列历史或组合技进度。
 static var _device_bindings: Dictionary = {}
 
@@ -18,20 +18,41 @@ static func register_actions(input_map: _FrayInputMap) -> void:
 			input_map.add_bind_action(action, action)
 
 
-## 基础 bind → 相对移动输入 → 当前装备的多按钮组合定义。
-static func register_inputs(input_map: _FrayInputMap, commands: Array[FighterCommandDefinition]) -> Dictionary:
-	# 基础移动、基础攻击的输入注册
+## 注册基础按键和八个相对方向；斜向由独立的前后条件组件与上下组件组成。
+static func register_base_inputs(input_map: _FrayInputMap) -> void:
 	register_actions(input_map)
-	# 前后注册为条件输入，实现镜像
-	for name in [FORWARD, BACKWARD]:
-		if not input_map.has_input(name):
-			var normal := &"move_right" if name == FORWARD else &"move_left"
-			var mirrored := &"move_left" if name == FORWARD else &"move_right"
-			var conditional := FrayConditionalInput.builder()
-			conditional.add_component_simple(normal)
-			conditional.add_component_simple(mirrored)
-			conditional.use_condition(_faces_left)
-			input_map.add_composite_input(name, conditional.build())
+	for direction in [1, 2, 3, 4, 6, 7, 8, 9]:
+		var name := StringName("dir_%d" % direction)
+		if input_map.has_input(name):
+			continue
+		var horizontal: int = (direction - 1) % 3 - 1
+		var vertical: int = int((direction - 1) / 3.0) - 1
+		var vertical_bind := &"move_down" if vertical < 0 else &"move_up"
+		var composite: FrayCompositeInput
+		if horizontal == 0:
+			composite = FraySimpleInput.from_bind(vertical_bind)
+		elif vertical == 0:
+			composite = _create_horizontal(horizontal > 0)
+		else:
+			var diagonal := FrayCombinationInput.builder().mode_async()
+			diagonal.add_component(_create_horizontal(horizontal > 0))
+			diagonal.add_component_simple(vertical_bind)
+			composite = diagonal.build()
+		input_map.add_composite_input(name, composite)
+
+
+## 每次创建独立组件，避免将已注册的复合名称误当 bind 或共享组件所有权。
+static func _create_horizontal(forward: bool) -> FrayConditionalInput:
+	var conditional := FrayConditionalInput.builder()
+	conditional.add_component_simple(&"move_right" if forward else &"move_left")
+	conditional.add_component_simple(&"move_left" if forward else &"move_right")
+	conditional.use_condition(_faces_left)
+	return conditional.build()
+
+
+## 基础输入可重复确保；仅多按钮组合定义依赖当前装备的指令。
+static func register_inputs(input_map: _FrayInputMap, commands: Array[FighterCommandDefinition]) -> Dictionary:
+	register_base_inputs(input_map)
 	# 注册指令组合输入，未来可能设计多攻击键组合输入的招式
 	var combinations := {}
 	for command in commands:

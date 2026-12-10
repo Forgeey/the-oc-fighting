@@ -38,18 +38,13 @@ const BUTTONS: Array[StringName] = [
 @export_range(0, 10) var resolve_delay_frames: int = 2
 
 
-## 配置角色时调用一次：相对步骤→世界步骤→原生分支；转向不重新编译。
-## 不注册 InputMap，不创建 Matcher。两个朝向的路径放进同一棵树。
-func create_branch(facing: int) -> FraySequenceBranch:
+## 将相对步骤构建为原生分支；方向由输入注册层解释，转向不重新编译。
+## 不注册 InputMap，不创建 Matcher，每条指令仅需一条相对路径。
+func create_branch() -> FraySequenceBranch:
 	var branch := FraySequenceBranch.builder()
 	for index in steps.size():
-		var input := steps[index]
-		if String(input).begins_with("dir_"):
-			var direction := int(String(input).trim_prefix("dir_"))
-			if facing < 0:
-				direction += 2 - 2 * ((direction - 1) % 3)
-			input = StringName("world_%d" % direction)
-		branch.then(input, max_step_delay_ms, min_charge_ms if index == 0 else 0)
+		branch.then(steps[index], max_step_delay_ms, min_charge_ms if index == 0 else 0)
+	# 判断是否启用负边沿
 	if negative_edge:
 		branch.enable_negative_edge()
 	return branch.build()

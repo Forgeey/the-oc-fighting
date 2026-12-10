@@ -47,7 +47,7 @@ var _vertical_input: StringName = &""
 func _ready() -> void:
 	process_physics_priority = -50
 	FrayInput.input_detected.connect(_collect_input_event)
-	matcher.match_found.connect(_on_world_route_match)
+	matcher.match_found.connect(_on_route_match)
 
 
 ## 绑定设备和依赖，并按已选招式编译输入指令。
@@ -207,9 +207,8 @@ func get_movement_axis(intent: StringName) -> float:
 
 #region 方向规范化
 
-## 合成统一方向，同帧上下输入按“下→上”处理。
+## 从已注册的相对方向合成统一事件，同帧上下输入按“下→上”处理。
 func _sample_direction(events: Array[FrayInputEvent]) -> void:
-	var horizontal := int(signf(_horizontal_axis))
 	var vertical_presses: Array[FrayInputEvent] = []
 	for event in events:
 		if event.is_pressed() and event.input in [&"move_down", &"move_up"]:
@@ -221,7 +220,7 @@ func _sample_direction(events: Array[FrayInputEvent]) -> void:
 	for event in vertical_presses:
 		_vertical_input = event.input
 		var vertical := -1 if event.input == &"move_down" else 1
-		_change_direction(5 + horizontal + vertical * 3)
+		_change_direction(_read_relative_direction(vertical))
 	# 松开当前垂直方向后，回到仍按住的一侧；这不会新建物理来源周期。
 	if not _held.get(_vertical_input, false):
 		_vertical_input = &""
@@ -231,7 +230,18 @@ func _sample_direction(events: Array[FrayInputEvent]) -> void:
 	var vertical := 0
 	if _vertical_input == &"move_down": vertical = -1
 	elif _vertical_input == &"move_up": vertical = 1
-	_change_direction(5 + horizontal + vertical * 3)
+	_change_direction(_read_relative_direction(vertical))
+
+
+## 左右抵消后，按选定的上下分量读取前后或斜向复合输入。
+func _read_relative_direction(vertical: int) -> int:
+	var center := 5 + vertical * 3
+	if _forward_pressed == _backward_pressed:
+		return center
+	for direction in [center - 1, center + 1]:
+		if controller.is_pressed(StringName("dir_%d" % direction)):
+			return direction
+	return center
 
 
 ## 方向变化时结束旧方向，并记录新方向及其按键来源。
@@ -242,22 +252,20 @@ func _change_direction(direction: int) -> void:
 	_direction = direction
 	_direction_pressed_ms = Time.get_ticks_msec()
 	_direction_sources.clear()
-	var horizontal := (direction - 1) % 3 - 1
-	var vertical := int((direction - 1) / 3.0) - 1
 	var components: Array[StringName] = []
-	if horizontal != 0: components.append(&"move_left" if horizontal < 0 else &"move_right")
-	if vertical != 0: components.append(&"move_down" if vertical < 0 else &"move_up")
+	if direction != 5:
+		components = FrayInputMap.get_composite_input(StringName("dir_%d" % direction)).decompose(_device)
 	for input in components:
 		if _press_ids.has(input): _direction_sources.append(_press_ids[input])
 	_feed_motion(_direction, true)
 
 
-## 生成世界方向事件并交给序列匹配器。
+## 生成相对方向事件并交给序列匹配器。
 func _feed_motion(direction: int, pressed: bool) -> void:
 	if direction == 5:
 		return
 	var event := FrayInputEvent.new()
-	event.input = StringName("world_%d" % direction)
+	event.input = StringName("dir_%d" % direction)
 	event.device = _device
 	event.physics_frame = Engine.get_physics_frames()
 	event.time_pressed = _direction_pressed_ms
@@ -273,7 +281,7 @@ func _feed_motion(direction: int, pressed: bool) -> void:
 
 #region 指令识别
 
-## 将左右序列合入一棵树，共享路径保留各指令的精确条件。
+## 每条指令只编译一条相对路径，共享路径保留各指令的精确条件。
 func _compile_sequences() -> void:
 	_sequence_tree = FraySequenceTree.new()
 	_routes.clear()
@@ -285,33 +293,32 @@ func _compile_sequences() -> void:
 		for alias in [&"jump", &"crouch"]:
 			if alias in command.steps and not alias in _sequence_aliases:
 				_sequence_aliases.append(alias)
-		for facing in [1, -1]:
-			# 相同路径在原生树只注册一次；精确分支与共享包络独立持有。
-			var branch := command.create_branch(facing)
-			var path: Array[String] = []
-			for requirement in branch.input_requirements:
-				path.append("%s:%s" % [requirement.input, requirement.is_charge_input()])
-			var key := ",".join(path)
-			if not routes_by_path.has(key):
-				var route := StringName("route_%d" % routes_by_path.size())
-				routes_by_path[key] = route
-				var shared := command.create_branch(facing)  # 独立包络，不能修改精确校验分支。
-				_routes[route] = {branch = shared, entries = []}
-				_sequence_tree.add(route, shared)
-			var metadata: Dictionary = _routes[routes_by_path[key]]
-			# 同一原生终点只注册一次：识别用宽包络，命中后用原生 is_match
-			# 复核各命令的真实时限／蓄力，不因时间参数不同而创建第二 Matcher。
-			for index in branch.input_requirements.size():
-				var shared: FrayInputRequirement = metadata.branch.input_requirements[index]
-				var exact: FrayInputRequirement = branch.input_requirements[index]
-				shared.max_delay = maxi(shared.max_delay, exact.max_delay)
-				shared.min_time_held = mini(shared.min_time_held, exact.min_time_held)
-			metadata.branch.is_negative_edge_enabled = metadata.branch.is_negative_edge_enabled or branch.is_negative_edge_enabled
-			metadata.entries.append({command = command, facing = facing, branch = branch})
+		# 相同路径在原生树只注册一次；精确分支与共享包络独立持有。
+		var branch := command.create_branch()
+		var path: Array[String] = []
+		for requirement in branch.input_requirements:
+			path.append("%s:%s" % [requirement.input, requirement.is_charge_input()])
+		var key := ",".join(path)
+		if not routes_by_path.has(key):
+			var route := StringName("route_%d" % routes_by_path.size())
+			routes_by_path[key] = route
+			var shared := command.create_branch()  # 独立包络，不能修改精确校验分支。
+			_routes[route] = {branch = shared, entries = []}
+			_sequence_tree.add(route, shared)
+		var metadata: Dictionary = _routes[routes_by_path[key]]
+		# 同一原生终点只注册一次：识别用宽包络，命中后用原生 is_match
+		# 复核各命令的真实时限／蓄力，不因时间参数不同而创建第二 Matcher。
+		for index in branch.input_requirements.size():
+			var shared: FrayInputRequirement = metadata.branch.input_requirements[index]
+			var exact: FrayInputRequirement = branch.input_requirements[index]
+			shared.max_delay = maxi(shared.max_delay, exact.max_delay)
+			shared.min_time_held = mini(shared.min_time_held, exact.min_time_held)
+		metadata.branch.is_negative_edge_enabled = metadata.branch.is_negative_edge_enabled or branch.is_negative_edge_enabled
+		metadata.entries.append({command = command, branch = branch})
 
 
-## 按当前朝向和精确时限复核序列命中，再提交对应命令。
-func _on_world_route_match(route: StringName) -> void:
+## 按精确时限复核相对序列命中，再提交对应命令。
+func _on_route_match(route: StringName) -> void:
 	var events := matcher.get_match_branch().duplicate()
 	var ids: Array[int] = []
 	for event in events:
@@ -319,8 +326,6 @@ func _on_world_route_match(route: StringName) -> void:
 			if not id in ids:
 				ids.append(id)
 	for entry in _routes[route].entries:
-		if entry.facing != facing_dir:
-			continue
 		if not events.back().is_pressed() and not entry.branch.is_negative_edge_enabled and not entry.branch.input_requirements.back().is_charge_input():
 			continue
 		if FraySequenceMatcher.is_match(events, entry.branch.input_requirements):
@@ -352,10 +357,7 @@ func _sample_combinations() -> void:
 func _matches_direction(command: FighterCommandDefinition) -> bool:
 	if command.required_direction == 0:
 		return true
-	var relative := _direction
-	if facing_dir < 0:
-		relative += 2 - 2 * ((relative - 1) % 3)
-	return relative == command.required_direction
+	return _direction == command.required_direction
 
 
 #endregion
