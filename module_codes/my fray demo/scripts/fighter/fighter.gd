@@ -74,7 +74,7 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 		"hit_state_manager": hit_state_manager,
 	}, root, target_path)
 	state_machine.active = true
-	publish_input_context()
+	update_facing()
 
 
 #endregion
@@ -85,7 +85,7 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 ## 集中处理命令和普通转换，再发布输入上下文。
 func _physics_process(_delta: float) -> void:
 	advance_commands()
-	publish_input_context()
+	update_facing()
 
 
 ## 每次调度先尝试缓冲命令，未发生转换时再尝试普通推进。
@@ -114,7 +114,7 @@ func set_facing(direction: int) -> void:
 
 
 ## 按当前动作的转向权限，同步输入、运动、画面和判定朝向。
-func publish_input_context() -> void:
+func update_facing() -> void:
 	var direction := _requested_facing if current_state.can_update_facing() else fighter_input.facing_dir
 	fighter_input.publish_context(direction)
 	_movement.set_facing(direction)

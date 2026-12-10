@@ -2,9 +2,9 @@ class_name FighterStateDefinition
 extends Resource
 ## 保存角色状态的静态定义。
 
-## 状态库内唯一的十位数字字符串；招式状态为八位 move_id 加两位序号。
+## 状态库内唯一且稳定的十位数字字符串，保留前导零；招式状态为八位 move_id 加两位序号。
 @export var state_id: StringName
-## 状态库内全局唯一的运行名称，不包含层级路径；selected_state_names 仍按此名称选择。
+## 状态库内全局唯一的运行名称，不包含层级路径；用于状态注册、初始入口与转换端点，基础选择使用 state_id。
 @export var state_name: StringName
 
 ## 状态挂载的可无参创建的 FighterState 执行脚本。

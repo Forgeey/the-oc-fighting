@@ -2,17 +2,17 @@ class_name FighterLoadout
 extends Resource
 ## 从公共库选择角色的基础状态和招式。
 
-## 提供全游戏状态定义。
-@export var state_library: FighterStateLibrary
 ## 提供全游戏招式定义。
 @export var move_library: FighterMoveLibrary
+## 提供全游戏状态定义。
+@export var state_library: FighterStateLibrary
 ## 提供全游戏转换规则。
 @export var transition_library: FighterTransitionLibrary
 
-## 选择直接装配到根的基础叶子状态名称。
-@export var selected_state_names: Array[StringName] = []
 ## 选择本角色装备的招式 ID。
 @export var selected_move_ids: Array[StringName] = []
+## 按稳定 ID 选择直接装配到根的基础叶子状态，保留前导零。
+@export var selected_state_ids: Array[StringName] = []
 
 ## 根的唯一初始状态；必须是已装配的根动作或局部组。
 @export var entry_state: StringName = &"idle"
@@ -23,10 +23,8 @@ extends Resource
 func resolve_selection() -> Dictionary:
 	# 当前直接信任内容作者的 ID 非空、唯一及运行名称全局唯一约定，不做定义预检。
 	var state_by_id: Dictionary[StringName, FighterStateDefinition] = {}
-	var state_by_name: Dictionary[StringName, FighterStateDefinition] = {}
 	for state in state_library.states:
 		state_by_id[state.state_id] = state
-		state_by_name[state.state_name] = state
 	var compounds_by_name: Dictionary[StringName, FighterCompoundStateDefinition] = {}
 	for definition in state_library.compound_states:
 		compounds_by_name[definition.state_name] = definition
@@ -36,12 +34,11 @@ func resolve_selection() -> Dictionary:
 		move_by_id[move.move_id] = move
 	var moves: Array[FighterMoveDefinition] = []
 	var selected_states: Dictionary[StringName, FighterStateDefinition] = {}
-	for name in selected_state_names:
-		if not state_by_name.has(name):
-			push_error("State selection rejected: unknown selected state name '%s'." % name)
+	for id in selected_state_ids:
+		if not state_by_id.has(id):
+			push_error("State selection rejected: unknown selected state ID '%s'." % id)
 			return {}
-		var state: FighterStateDefinition = state_by_name[name]
-		selected_states[state.state_id] = state
+		selected_states[id] = state_by_id[id]
 	for id in selected_move_ids:
 		if not move_by_id.has(id):
 			push_error("State selection rejected: unknown selected move ID '%s'." % id)
