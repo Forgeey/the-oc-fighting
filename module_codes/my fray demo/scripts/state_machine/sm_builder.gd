@@ -22,7 +22,8 @@ func build(fighter: Fighter, loadout: FighterLoadout, selection: Dictionary) -> 
 			_add_leaf(group, definitions[reference.state_id])
 		group.start_state = definition.start_state
 		root.add_state(definition.state_name, group)
-	root.start_state = loadout.entry_state
+	# 所有角色统一从根下的 idle 开始，选择配置保证该叶子已装配。
+	root.start_state = &"idle"
 	_register_owner(root, loadout.transition_library.transitions, selection.moves, loadout.transition_library, fighter)
 	for definition: FighterCompoundStateDefinition in selection.compound_states:
 		var group := root.get_state(definition.state_name) as FrayCompoundState

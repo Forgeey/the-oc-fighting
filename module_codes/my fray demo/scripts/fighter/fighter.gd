@@ -51,7 +51,7 @@ func _init_fighter() -> void:
 	# 初始朝向先存请求；输入与状态就绪后统一发布。
 	_requested_facing = 1
 	# 推进器和状态机初始化。
-	_initialize_state_machine(loadout.entry_state, selection)
+	_initialize_state_machine(selection)
 	# 输入检测节点初始化
 	fighter_input.command_recognized.connect(_route_command_to_buffer)
 	fighter_input.history_cleared.connect(func() -> void:
@@ -59,7 +59,7 @@ func _init_fighter() -> void:
 
 
 ## 配置输入与状态树，并启用原生状态机和缓冲推进器。
-func _initialize_state_machine(target_path: StringName, selection: Dictionary) -> void:
+func _initialize_state_machine(selection: Dictionary) -> void:
 	# 通过状态机构建器和自定义配置构建角色状态树，然后根据已有状态选取需要的转换
 	var builder := FighterSMBuilder.new()
 	var root := builder.build(self, loadout, selection)
@@ -72,7 +72,7 @@ func _initialize_state_machine(target_path: StringName, selection: Dictionary) -
 		"fighter_input": fighter_input,
 		"movement": _movement,
 		"hit_state_manager": hit_state_manager,
-	}, root, target_path)
+	}, root)
 	state_machine.active = true
 	update_facing()
 

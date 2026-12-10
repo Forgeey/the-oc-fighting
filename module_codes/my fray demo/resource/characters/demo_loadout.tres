@@ -7,8 +7,8 @@
 
 [resource]
 script = ExtResource("1_loadout")
-state_library = ExtResource("2_states")
 move_library = ExtResource("4_moves")
+state_library = ExtResource("2_states")
 transition_library = ExtResource("3_transitions")
-selected_state_ids = Array[StringName]([&"0001000100", &"0001000200", &"0001000300", &"0001000400"])
 selected_move_ids = Array[StringName]([&"01010001", &"02010001", &"03010001"])
+selected_state_ids = Array[StringName]([&"0001000100", &"0001000200", &"0001000300", &"0001000400"])
