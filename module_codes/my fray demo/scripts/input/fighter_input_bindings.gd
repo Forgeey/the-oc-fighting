@@ -1,26 +1,26 @@
 class_name FighterInputBindings
 extends RefCounted
-## 基础相对输入独立于 selection；全局复合定义不捕获某个 Fighter。
+## 输入方案与设备归属的静态注册表。
+## 向 FrayInputMap 注册动作绑定/复合输入/组合输入，并维护设备→FighterInput弱引用。
 
+## 列出需要接入Fray的Godot InputMap基础动作。
 const ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down",
 	&"jump", &"crouch", &"light_attack", &"medium_attack", &"heavy_attack", &"guard",
 ]
+## 为相对角色朝向的移动提供可读名称。
 const FORWARD := &"dir_6"
 const BACKWARD := &"dir_4"
 ## device ID → FighterInput 的弱引用；负责设备归属，不保存序列历史或组合技进度。
 static var _device_bindings: Dictionary = {}
 
 
-static func register_actions(input_map: _FrayInputMap) -> void:
+## 将项目已配置的基础动作绑定到 Fray，并注册八个相对方向。
+## Godot InputMap 的动作和键位由项目设置维护；斜向由前后条件组件与上下组件组成。
+static func register_base_inputs(input_map: _FrayInputMap) -> void:
 	for action in ACTIONS:
 		if not input_map.has_input(action):
 			input_map.add_bind_action(action, action)
-
-
-## 注册基础按键和八个相对方向；斜向由独立的前后条件组件与上下组件组成。
-static func register_base_inputs(input_map: _FrayInputMap) -> void:
-	register_actions(input_map)
 	for direction in [1, 2, 3, 4, 6, 7, 8, 9]:
 		var name := StringName("dir_%d" % direction)
 		if input_map.has_input(name):
