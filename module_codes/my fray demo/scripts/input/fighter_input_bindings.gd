@@ -15,16 +15,19 @@ const BACKWARD := &"dir_4"
 static var _device_bindings: Dictionary = {}
 
 
-## 将项目已配置的基础动作绑定到 Fray，并注册八个相对方向。
-## Godot InputMap 的动作和键位由项目设置维护；斜向由前后条件组件与上下组件组成。
-static func register_base_inputs(input_map: _FrayInputMap) -> void:
+## 将Godot项目已配置的基础动作绑定到Fray，并注册八个相对方向。
+## 斜向由前后条件组件与上下组件组成。
+static func register_base_inputs() -> void:
+	# 为FrayInputMap绑定Godot动作。
 	for action in ACTIONS:
-		if not input_map.has_input(action):
-			input_map.add_bind_action(action, action)
+		if not FrayInputMap.has_input(action):
+			FrayInputMap.add_bind_action(action, action)
+	# 为8个方向绑定动作（前、后、前下等）。
 	for direction in [1, 2, 3, 4, 6, 7, 8, 9]:
 		var name := StringName("dir_%d" % direction)
-		if input_map.has_input(name):
+		if FrayInputMap.has_input(name):
 			continue
+		# 将数字方向转化为Fray输入对象，统一进行注册。
 		var horizontal: int = (direction - 1) % 3 - 1
 		var vertical: int = int((direction - 1) / 3.0) - 1
 		var vertical_bind := &"move_down" if vertical < 0 else &"move_up"
@@ -38,7 +41,7 @@ static func register_base_inputs(input_map: _FrayInputMap) -> void:
 			diagonal.add_component(_create_horizontal(horizontal > 0))
 			diagonal.add_component_simple(vertical_bind)
 			composite = diagonal.build()
-		input_map.add_composite_input(name, composite)
+		FrayInputMap.add_composite_input(name, composite)
 
 
 ## 每次创建独立组件，避免将已注册的复合名称误当 bind 或共享组件所有权。
@@ -51,8 +54,8 @@ static func _create_horizontal(forward: bool) -> FrayConditionalInput:
 
 
 ## 基础输入可重复确保；仅多按钮组合定义依赖当前装备的指令。
-static func register_inputs(input_map: _FrayInputMap, commands: Array[FighterCommandDefinition]) -> Dictionary:
-	register_base_inputs(input_map)
+static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictionary:
+	register_base_inputs()
 	# 注册指令组合输入，未来可能设计多攻击键组合输入的招式
 	var combinations := {}
 	for command in commands:
@@ -62,11 +65,11 @@ static func register_inputs(input_map: _FrayInputMap, commands: Array[FighterCom
 		buttons.sort()
 		# ASYNC 定义仅由按钮决定；帧容错仍由各 command 在游戏薄层检查。
 		var name := StringName("game_combo_" + "_".join(buttons))
-		if not input_map.has_input(name):
+		if not FrayInputMap.has_input(name):
 			var combination := FrayCombinationInput.builder().mode_async()
 			for button in buttons:
 				combination.add_component_simple(button)
-			input_map.add_composite_input(name, combination.build())
+			FrayInputMap.add_composite_input(name, combination.build())
 		combinations[command.command_id] = name
 	return combinations
 

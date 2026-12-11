@@ -63,7 +63,7 @@ func configure(input_controller: FrayController, moves: Array[FighterMoveDefinit
 		if not command_ids.has(command.command_id):
 			command_ids[command.command_id] = true
 			_commands.append(command)
-	_combination_names = FighterInputBindings.register_inputs(FrayInputMap, _commands)
+	_combination_names = FighterInputBindings.register_inputs(_commands)
 	_compile_sequences()
 	matcher.can_ignore_indistinct_inputs = false
 	matcher.initialize(_sequence_tree)
