@@ -1,9 +1,9 @@
 class_name FighterInputBindings
 extends RefCounted
 ## 输入方案与设备归属的静态注册表。
-## 向 FrayInputMap 注册动作绑定/复合输入/组合输入，并维护设备→FighterInput弱引用。
+## 向FrayInputMap注册动作绑定/复合输入/组合输入，并维护设备→FighterInput弱引用。
 
-## 列出需要接入Fray的Godot InputMap基础动作。
+## Fray基础输入名，对应Godot InputMap中带combat_前缀的动作。
 const ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_up", &"move_down",
 	&"jump", &"crouch", &"light_attack", &"medium_attack", &"heavy_attack", &"guard",
@@ -11,18 +11,18 @@ const ACTIONS: Array[StringName] = [
 ## 为相对角色朝向的移动提供可读名称。
 const FORWARD := &"dir_6"
 const BACKWARD := &"dir_4"
-## device ID → FighterInput 的弱引用；负责设备归属，不保存序列历史或组合技进度。
+## device ID → FighterInput的弱引用；负责设备归属，不保存序列历史或组合技进度。
 static var _device_bindings: Dictionary = {}
 
 
-## 将Godot项目已配置的基础动作绑定到Fray，并注册八个相对方向。
-## 斜向由前后条件组件与上下组件组成。
-static func register_base_inputs() -> void:
+## 在角色输入配置时统一注册基础输入、相对方向和已装备的同时键指令。
+## 多个角色共用FrayInputMap，已有定义直接复用；空指令列表仍注册基础输入。
+static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictionary:
 	# 为FrayInputMap绑定Godot动作。
 	for action in ACTIONS:
 		if not FrayInputMap.has_input(action):
-			FrayInputMap.add_bind_action(action, action)
-	# 为8个方向绑定动作（前、后、前下等）。
+			FrayInputMap.add_bind_action(action, get_godot_action(action))
+	# 从基础输入构建八个相对方向，斜向由前后条件组件与上下组件组成。
 	for direction in [1, 2, 3, 4, 6, 7, 8, 9]:
 		var name := StringName("dir_%d" % direction)
 		if FrayInputMap.has_input(name):
@@ -42,6 +42,21 @@ static func register_base_inputs() -> void:
 			diagonal.add_component_simple(vertical_bind)
 			composite = diagonal.build()
 		FrayInputMap.add_composite_input(name, composite)
+	var combinations := {}
+	for command in commands:
+		if command.input_kind != FighterCommandDefinition.InputKind.COMBINATION:
+			continue
+		var buttons := command.buttons.duplicate()
+		buttons.sort()
+		# 相同按钮集合共用定义；各指令的帧容错由FighterInput检查。
+		var name := StringName("game_combo_" + "_".join(buttons))
+		if not FrayInputMap.has_input(name):
+			var combination := FrayCombinationInput.builder().mode_async()
+			for button in buttons:
+				combination.add_component_simple(button)
+			FrayInputMap.add_composite_input(name, combination.build())
+		combinations[command.command_id] = name
+	return combinations
 
 
 ## 每次创建独立组件，避免将已注册的复合名称误当 bind 或共享组件所有权。
@@ -53,25 +68,10 @@ static func _create_horizontal(forward: bool) -> FrayConditionalInput:
 	return conditional.build()
 
 
-## 基础输入可重复确保；仅多按钮组合定义依赖当前装备的指令。
-static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictionary:
-	register_base_inputs()
-	# 注册指令组合输入，未来可能设计多攻击键组合输入的招式
-	var combinations := {}
-	for command in commands:
-		if command.input_kind != FighterCommandDefinition.InputKind.COMBINATION:
-			continue
-		var buttons := command.buttons.duplicate()
-		buttons.sort()
-		# ASYNC 定义仅由按钮决定；帧容错仍由各 command 在游戏薄层检查。
-		var name := StringName("game_combo_" + "_".join(buttons))
-		if not FrayInputMap.has_input(name):
-			var combination := FrayCombinationInput.builder().mode_async()
-			for button in buttons:
-				combination.add_component_simple(button)
-			FrayInputMap.add_composite_input(name, combination.build())
-		combinations[command.command_id] = name
-	return combinations
+## 将 Fray 基础输入名转换为 Godot 战斗动作名；UI 动作不接入 Fray。
+static func get_godot_action(action: StringName) -> StringName:
+	return StringName("combat_%s" % action)
+
 
 ## 将输入设备绑定到角色 FighterInput，并检查活动设备占用。
 static func bind_device(device: int, fighter_input: Node) -> bool:

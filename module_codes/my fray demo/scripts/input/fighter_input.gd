@@ -12,6 +12,8 @@ var advancer: FrayBufferedInputAdvancer
 var facing_dir: int = 1
 var _device := 0
 var _suspended := false
+## 模式切换后先等待战斗按键全部松开，避免把 UI 持键或松键带进战斗。
+var _waiting_for_release := false
 var _commands: Array[FighterCommandDefinition] = []
 var _combination_names: Dictionary = {}
 var _combination_active: Dictionary = {}
@@ -48,6 +50,7 @@ func _ready() -> void:
 	process_physics_priority = -50
 	FrayInput.input_detected.connect(_collect_input_event)
 	matcher.match_found.connect(_on_route_match)
+	InputContext.mode_changed.connect(_on_input_mode_changed)
 
 
 ## 绑定设备和依赖，并按已选招式编译输入指令。
@@ -84,9 +87,16 @@ func publish_context(direction: int) -> void:
 
 ## 检查焦点、设备连接和当前角色的输入权限。
 func _can_receive_input() -> bool:
-	return not _suspended and not controller.disabled \
+	return InputContext.is_combat_active() and not _suspended and not controller.disabled \
 		and _device == controller.device and controller.is_device_connected() \
 		and FighterInputBindings.get_device_input(_device) == self
+
+
+## 切换输入权限时立即丢弃旧方向、指令历史和取消候选。
+func _on_input_mode_changed(_mode: int) -> void:
+	_waiting_for_release = true
+	if advancer != null:
+		clear_history()
 
 
 ## 将物理帧数换算为小数秒。
@@ -107,7 +117,7 @@ func _physics_process(_delta: float) -> void:
 
 ## 收集本设备的有效输入事件，留到采样时统一处理。
 func _collect_input_event(event: FrayInputEvent) -> void:
-	if not _can_receive_input():
+	if _waiting_for_release or not _can_receive_input():
 		return
 	if event.device == _device and not event.is_echo() and event.input in FighterInputBindings.ACTIONS:
 		_events.append(event)
@@ -117,6 +127,9 @@ func _collect_input_event(event: FrayInputEvent) -> void:
 func sample() -> void:
 	if not _can_receive_input():
 		clear_history()
+		return
+	if _waiting_for_release:
+		_waiting_for_release = controller.is_any_pressed(FighterInputBindings.ACTIONS)
 		return
 	_horizontal_axis = controller.get_axis(&"move_left", &"move_right")
 	_crouch_pressed = controller.is_pressed(&"crouch")

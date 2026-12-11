@@ -40,8 +40,6 @@ func _init_fighter() -> void:
 	process_physics_priority = 50
 	# 运动模块初始化。
 	_movement.init_movement(move_env, self)
-	# 先注册与招式选择无关的相对方向。
-	FighterInputBindings.register_base_inputs()
 	# 每个角色在解析一次选择的动作配置，状态机、判定系统等共用同一结果。
 	var selection := loadout.resolve_selection()
 	# 判定系统初始化。
