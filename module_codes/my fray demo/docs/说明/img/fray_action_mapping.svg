@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1120"
+   height="970"
+   viewBox="0 0 1120 970"
+   version="1.1"
+   id="fray-action-mapping"
+   sodipodi:docname="fray_action_mapping.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="figure-title">Fray 官方教程的 Godot 动作接入方式</title>
+  <desc
+     id="figure-description">依据随附官方文档 Registering Inputs 和 Detecting Inputs。键盘事件先由 Godot InputMap 映射为动作，UI 读取 UI 动作；FrayInputMap 通过 add_bind_action 引用动作，由 FrayInputBindAction 查询 Godot 动作状态，FrayInput 采样并计算复合输入。游戏可查询状态或处理事件，并按需使用序列匹配器。教程复用 ui_left 等方向动作，Fray 也支持其他直接绑定方式。</desc>
+  <defs
+     id="definitions">
+    <marker
+       id="arrow"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="8"
+       markerHeight="8"
+       orient="auto-start-reverse">
+      <path
+         id="arrow-shape"
+         d="M 1,1 L 9,5 L 1,9 Z"
+         fill="#475569" />
+    </marker>
+  </defs>
+  <rect
+     id="page-background"
+     x="0"
+     y="0"
+     width="1120"
+     height="970"
+     fill="#ffffff" />
+  <g
+     id="drawing"
+     font-family="Microsoft YaHei, sans-serif"
+     font-size="20"
+     fill="#172b3a">
+    <g
+       id="godot-source"
+       inkscape:groupmode="layer"
+       inkscape:label="Godot 按键与统一动作配置">
+      <g
+         id="key-left">
+        <rect
+           id="key-left-shape"
+           x="40"
+           y="42"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-left-label"
+           x="68"
+           y="78"
+           text-anchor="middle"
+           font-size="27">←</text>
+      </g>
+      <g
+         id="key-right"
+         transform="translate(0,-4)">
+        <rect
+           id="key-right-shape"
+           x="114"
+           y="46"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-right-label"
+           x="142"
+           y="82"
+           text-anchor="middle"
+           font-size="27px">→</text>
+      </g>
+      <g
+         id="key-attack"
+         transform="translate(0,-7)">
+        <rect
+           id="key-attack-shape"
+           x="188"
+           y="49"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-attack-label"
+           x="216"
+           y="84"
+           text-anchor="middle"
+           font-size="22px">攻击</text>
+      </g>
+      <text
+         id="keys-note"
+         x="142"
+         y="132"
+         text-anchor="middle">键位由 Godot 配置</text>
+      <path
+         id="keys-to-godot"
+         d="M 256,69 H 300"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="godot-input-shape"
+         x="312"
+         y="28"
+         width="768"
+         height="116"
+         rx="8"
+         fill="#f1f5f9"
+         stroke="#64748b"
+         stroke-width="2" />
+      <text
+         id="godot-input-title"
+         x="336"
+         y="62"
+         font-size="24"
+         font-weight="bold">Godot 原生输入：事件与按键状态</text>
+      <text
+         id="godot-input-physical"
+         x="336"
+         y="94">物理位置：physical_keycode</text>
+      <text
+         id="godot-input-logical"
+         x="336"
+         y="124">逻辑键值：keycode；动作绑定时可选择任一种</text>
+      <path
+         id="native-to-map"
+         d="M 696,144 V 190"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="godot-map-shape"
+         x="40"
+         y="200"
+         width="1040"
+         height="130"
+         rx="8"
+         fill="#edf4fc"
+         stroke="#426a91"
+         stroke-width="2" />
+      <text
+         id="godot-map-title"
+         x="64"
+         y="235"
+         font-size="24"
+         font-weight="bold">Godot InputMap：按键 → Godot 动作</text>
+      <text
+         id="godot-map-directions"
+         x="64"
+         y="272">方向动作：ui_left / ui_right / ui_up / ui_down</text>
+      <text
+         id="godot-map-attack"
+         x="64"
+         y="308">攻击动作：your_custom_godot_action（教程示例名，由游戏配置按键）</text>
+      <path
+         id="map-to-ui"
+         d="M 240,330 V 375"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <path
+         id="map-to-fray"
+         d="M 795,330 V 375"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+    </g>
+    <g
+       id="ui-chain"
+       inkscape:groupmode="layer"
+       inkscape:label="复用 UI 动作的影响">
+      <rect
+         id="menu-shape"
+         x="40"
+         y="385"
+         width="400"
+         height="140"
+         rx="8"
+         fill="#ffffff"
+         stroke="#426a91"
+         stroke-width="2"
+         stroke-dasharray="7 5" />
+      <text
+         id="menu-title"
+         x="62"
+         y="420"
+         font-size="24"
+         font-weight="bold">菜单／原生 Control</text>
+      <text
+         id="menu-input"
+         x="62"
+         y="452">使用 ui_* 导航、确认、返回</text>
+      <text
+         id="menu-ownership"
+         x="62"
+         y="482">游戏负责菜单焦点和输入权限</text>
+      <text
+         id="menu-note"
+         x="62"
+         y="512"
+         font-size="18">为对比补充，不代表教程实现了菜单</text>
+      <path
+         id="menu-to-effect"
+         d="M 240,525 V 580"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <text
+         id="menu-effect"
+         x="240"
+         y="615"
+         text-anchor="middle"
+         font-size="24"
+         font-weight="bold">移动选项 · 确认 · 返回</text>
+      <path
+         id="notes-rule"
+         d="M 40,668 H 440"
+         stroke="#cbd5e1"
+         stroke-width="1.5" />
+      <text
+         id="shared-title"
+         x="40"
+         y="708"
+         font-size="22"
+         font-weight="bold">教程方向绑定复用 ui_*</text>
+      <text
+         id="shared-note-one"
+         x="40"
+         y="742">改 ui_left 的键位，会同时影响</text>
+      <text
+         id="shared-note-two"
+         x="40"
+         y="772">菜单导航和 Fray 的 left 输入。</text>
+      <text
+         id="separation-title"
+         x="40"
+         y="816"
+         font-size="22"
+         font-weight="bold">Godot 动作也可以分两组</text>
+      <text
+         id="separation-note-one"
+         x="40"
+         y="850">战斗改绑 combat_*，仍用此接口，</text>
+      <text
+         id="separation-note-two"
+         x="40"
+         y="880">也能与 ui_* 独立改键。</text>
+    </g>
+    <g
+       id="fray-chain"
+       inkscape:groupmode="layer"
+       inkscape:label="Fray 原生动作绑定与游戏接入">
+      <rect
+         id="action-bind-shape"
+         x="510"
+         y="385"
+         width="570"
+         height="140"
+         rx="8"
+         fill="#edf7f4"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="action-bind-title"
+         x="534"
+         y="420"
+         font-size="24"
+         font-weight="bold">FrayInputMap：引用 Godot 动作</text>
+      <text
+         id="action-bind-example"
+         x="534"
+         y="452">add_bind_action(&quot;left&quot;, &quot;ui_left&quot;)</text>
+      <text
+         id="action-bind-class"
+         x="534"
+         y="482">FrayInputBindAction 读取动作状态：</text>
+      <text
+         id="action-bind-query"
+         x="534"
+         y="512">Input.is_action_pressed(&quot;ui_left&quot;)</text>
+      <path
+         id="bind-to-sample"
+         d="M 795,525 V 565"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="fray-input-shape"
+         x="510"
+         y="575"
+         width="570"
+         height="110"
+         rx="8"
+         fill="#edf7f4"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="fray-input-title"
+         x="534"
+         y="610"
+         font-size="24"
+         font-weight="bold">FrayInput：采样并计算复合输入</text>
+      <text
+         id="fray-input-examples"
+         x="534"
+         y="643">left / right / attack；组合、条件、分组</text>
+      <text
+         id="fray-input-output"
+         x="534"
+         y="673">输出输入状态与 input_detected 事件</text>
+      <path
+         id="sample-to-game"
+         d="M 795,685 V 725"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="game-shape"
+         x="510"
+         y="735"
+         width="570"
+         height="176"
+         rx="8"
+         fill="#ffffff"
+         stroke="#397b6b"
+         stroke-width="2"
+         stroke-dasharray="7 5" />
+      <text
+         id="game-title"
+         x="534"
+         y="770"
+         font-size="24"
+         font-weight="bold">游戏接入：按需求组合原生能力</text>
+      <text
+         id="game-query"
+         x="534"
+         y="805">直接查询状态，或处理 FrayInputEvent</text>
+      <text
+         id="game-matcher"
+         x="534"
+         y="837">可选：SequenceTree + Matcher → 匹配命令</text>
+      <text
+         id="game-execution"
+         x="534"
+         y="869">游戏逻辑／状态机决定移动或执行招式</text>
+      <text
+         id="game-note"
+         x="534"
+         y="898"
+         font-size="18">UI 权限、朝向条件和取消规则仍需游戏接入</text>
+    </g>
+    <g
+       id="legend-layer"
+       inkscape:groupmode="layer"
+       inkscape:label="图例">
+      <text
+         id="legend"
+         x="40"
+         y="945"
+         font-size="18">实线：教程的动作接入链路　虚线框：游戏接入职责　这是官方支持的一种方式，不是唯一方式</text>
+    </g>
+  </g>
+</svg>

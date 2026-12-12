@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1120"
+   height="970"
+   viewBox="0 0 1120 970"
+   version="1.1"
+   id="input-mapping"
+   sodipodi:docname="input_mapping_layers.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="figure-title">物理按键、Godot 动作、Fray 输入与游戏行为</title>
+  <desc
+     id="figure-description">同一键盘由 Godot 接收。UI 通过 Godot InputMap 和控件焦点处理；战斗通过 PhysicalKeyBind 查询物理键，由 FrayInputMap 定义输入并由 FrayInput 采样，FighterInput 检查权限、解释相对方向并识别指令，最终由状态机执行。两份键位配置独立。</desc>
+  <defs
+     id="definitions">
+    <marker
+       id="arrow"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="8"
+       markerHeight="8"
+       orient="auto-start-reverse">
+      <path
+         id="arrow-shape"
+         d="M 1,1 L 9,5 L 1,9 Z"
+         fill="#475569" />
+    </marker>
+  </defs>
+  <rect
+     id="page-background"
+     x="0"
+     y="0"
+     width="1120"
+     height="970"
+     fill="#ffffff" />
+  <g
+     id="drawing"
+     font-family="Microsoft YaHei, sans-serif"
+     font-size="20"
+     fill="#172b3a">
+    <g
+       id="hardware"
+       inkscape:groupmode="layer"
+       inkscape:label="键盘与 Godot 原生输入">
+      <g
+         id="key-a">
+        <rect
+           id="key-a-shape"
+           x="40"
+           y="42"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-a-label"
+           x="68"
+           y="78"
+           text-anchor="middle"
+           font-size="27">A</text>
+      </g>
+      <g
+         id="key-d"
+         transform="translate(3,-4)">
+        <rect
+           id="key-d-shape"
+           x="111"
+           y="46"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-d-label"
+           x="139"
+           y="82"
+           text-anchor="middle"
+           font-size="27px">D</text>
+      </g>
+      <g
+         id="key-j"
+         transform="translate(0,-7)">
+        <rect
+           id="key-j-shape"
+           x="188"
+           y="49"
+           width="56"
+           height="54"
+           rx="7"
+           fill="#f1f5f9"
+           stroke="#64748b"
+           stroke-width="2" />
+        <text
+           id="key-j-label"
+           x="216"
+           y="85"
+           text-anchor="middle"
+           font-size="27px">J</text>
+      </g>
+      <text
+         id="hardware-label"
+         x="142"
+         y="132"
+         text-anchor="middle">同一套物理按键</text>
+      <path
+         id="hardware-to-godot"
+         d="M 256,69 H 300"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="godot-input-shape"
+         x="312"
+         y="28"
+         width="768"
+         height="116"
+         rx="8"
+         fill="#f1f5f9"
+         stroke="#64748b"
+         stroke-width="2" />
+      <text
+         id="godot-input-title"
+         x="336"
+         y="62"
+         font-size="24"
+         font-weight="bold">Godot 原生输入：事件与按键状态</text>
+      <text
+         id="godot-input-physical"
+         x="336"
+         y="94">物理位置：physical_keycode / is_physical_key_pressed()</text>
+      <text
+         id="godot-input-logical"
+         x="336"
+         y="124">逻辑键值：keycode / is_key_pressed()（随键盘布局变化）</text>
+      <path
+         id="source-ui"
+         d="M 510,144 V 180 H 400 V 230"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <path
+         id="source-combat"
+         d="M 790,144 V 230"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <text
+         id="ui-branch-label"
+         x="70"
+         y="211"
+         font-size="22"
+         font-weight="bold">UI：Godot 动作映射</text>
+      <text
+         id="combat-branch-label"
+         x="530"
+         y="211"
+         font-size="22"
+         font-weight="bold">战斗：Fray 直接绑定</text>
+    </g>
+    <g
+       id="ui-chain"
+       inkscape:groupmode="layer"
+       inkscape:label="UI 动作与菜单">
+      <rect
+         id="ui-map-shape"
+         x="40"
+         y="240"
+         width="400"
+         height="134"
+         rx="8"
+         fill="#edf4fc"
+         stroke="#426a91"
+         stroke-width="2" />
+      <text
+         id="ui-map-title"
+         x="62"
+         y="275"
+         font-size="24"
+         font-weight="bold">Godot InputMap</text>
+      <text
+         id="ui-map-config"
+         x="62"
+         y="307">配置：project.godot</text>
+      <text
+         id="ui-map-example"
+         x="62"
+         y="339">A / ← → ui_left</text>
+      <text
+         id="ui-map-other"
+         x="62"
+         y="365"
+         font-size="18">ui_up / ui_accept / ui_cancel …</text>
+      <path
+         id="ui-map-to-menu"
+         d="M 240,374 V 428"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="menu-shape"
+         x="40"
+         y="438"
+         width="400"
+         height="141"
+         rx="8"
+         fill="#ffffff"
+         stroke="#426a91"
+         stroke-width="2"
+         stroke-dasharray="7 5" />
+      <text
+         id="menu-title"
+         x="62"
+         y="473"
+         font-size="24"
+         font-weight="bold">菜单／原生 Control</text>
+      <text
+         id="menu-focus"
+         x="62"
+         y="505">显示菜单并接管焦点</text>
+      <text
+         id="menu-custom"
+         x="62"
+         y="535">自定义处理检查 is_ui_active()</text>
+      <text
+         id="menu-pending"
+         x="62"
+         y="565"
+         font-size="18">接入约定；当前没有菜单场景</text>
+      <path
+         id="menu-to-effect"
+         d="M 240,579 V 632"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <text
+         id="menu-effect"
+         x="240"
+         y="666"
+         text-anchor="middle"
+         font-size="24"
+         font-weight="bold">移动选项 · 确认 · 返回</text>
+    </g>
+    <g
+       id="combat-chain"
+       inkscape:groupmode="layer"
+       inkscape:label="战斗绑定、识别与执行">
+      <rect
+         id="physical-bind-shape"
+         x="510"
+         y="240"
+         width="570"
+         height="134"
+         rx="8"
+         fill="#edf7f4"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="physical-bind-title"
+         x="534"
+         y="275"
+         font-size="24"
+         font-weight="bold">PhysicalKeyBind（项目适配）</text>
+      <text
+         id="combat-config-label"
+         x="534"
+         y="307">配置：combat_input_config.gd → KEYS</text>
+      <text
+         id="physical-bind-query"
+         x="534"
+         y="339">调用 Godot 的 is_physical_key_pressed()</text>
+      <text
+         id="physical-bind-note"
+         x="534"
+         y="365"
+         font-size="18">继承 FrayInputBindKey，仅替换逻辑键查询</text>
+      <path
+         id="bind-to-fray"
+         d="M 795,374 V 410"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="fray-shape"
+         x="510"
+         y="420"
+         width="570"
+         height="144"
+         rx="8"
+         fill="#edf7f4"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="fray-title"
+         x="534"
+         y="455"
+         font-size="24"
+         font-weight="bold">FrayInputMap 定义 → FrayInput 采样</text>
+      <text
+         id="fray-action"
+         x="534"
+         y="488">add_bind_fray_action()：多个键 → 一个输入</text>
+      <text
+         id="fray-examples"
+         x="534"
+         y="520">A / ← → left；J → light_attack</text>
+      <text
+         id="fray-output"
+         x="534"
+         y="550"
+         font-size="18">基础输入与 dir_* 复合输入 → 按键状态／事件</text>
+      <path
+         id="fray-to-fighter"
+         d="M 795,564 V 600"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="fighter-shape"
+         x="510"
+         y="610"
+         width="570"
+         height="144"
+         rx="8"
+         fill="#ffffff"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="fighter-title"
+         x="534"
+         y="645"
+         font-size="24"
+         font-weight="bold">FighterInput：权限、方向、指令</text>
+      <text
+         id="fighter-permission"
+         x="534"
+         y="678">入口检查 is_combat_active()</text>
+      <text
+         id="fighter-direction"
+         x="534"
+         y="710">A：朝右是后（4），朝左是前（6）</text>
+      <text
+         id="fighter-command"
+         x="534"
+         y="740">移动意图；单键 l；序列 46L（后→前→J）</text>
+      <path
+         id="fighter-to-state"
+         d="M 795,754 V 790"
+         fill="none"
+         stroke="#475569"
+         stroke-width="2"
+         marker-end="url(#arrow)" />
+      <rect
+         id="state-shape"
+         x="510"
+         y="800"
+         width="570"
+         height="111"
+         rx="8"
+         fill="#edf7f4"
+         stroke="#397b6b"
+         stroke-width="2" />
+      <text
+         id="state-title"
+         x="534"
+         y="835"
+         font-size="24"
+         font-weight="bold">Fighter／缓冲／Fray 状态机</text>
+      <text
+         id="state-check"
+         x="534"
+         y="867">检查转换条件与取消窗口后执行</text>
+      <text
+         id="state-effect"
+         x="534"
+         y="898">前后走 · 轻攻击 · 连段 · 发波</text>
+    </g>
+    <g
+       id="context-notes"
+       inkscape:groupmode="layer"
+       inkscape:label="映射独立性与权限说明">
+      <path
+         id="notes-rule"
+         d="M 40,718 H 440"
+         stroke="#cbd5e1"
+         stroke-width="1.5" />
+      <text
+         id="separate-configs"
+         x="40"
+         y="756"
+         font-size="22"
+         font-weight="bold">两份配置独立，改键互不影响</text>
+      <text
+         id="no-ui-copy"
+         x="40"
+         y="790">战斗不读取 ui_* 或 combat_*。</text>
+      <text
+         id="context-label"
+         x="40"
+         y="833"
+         font-size="22"
+         font-weight="bold">InputContext 声明 UI／战斗模式</text>
+      <text
+         id="context-consume"
+         x="40"
+         y="867">UI 消费事件不会停止 Fray 轮询。</text>
+      <text
+         id="context-release"
+         x="40"
+         y="898">返回战斗须先松开已按住的键。</text>
+      <text
+         id="legend"
+         x="40"
+         y="945"
+         font-size="18">实线：当前输入链路　虚线框：菜单接入约定　箭头：输入到游戏行为的关系（非逐帧时序）</text>
+    </g>
+  </g>
+</svg>
