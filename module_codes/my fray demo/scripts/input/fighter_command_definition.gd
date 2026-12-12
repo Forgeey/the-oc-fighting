@@ -5,8 +5,8 @@ extends Resource
 enum InputKind { SINGLE, COMBINATION, SEQUENCE }
 enum Trigger { PRESS, RELEASE }
 
-const BUTTONS: Array[StringName] = [
-	&"light_attack", &"medium_attack", &"heavy_attack", &"guard", &"jump", &"crouch",
+const BUTTON_INPUTS: Array[StringName] = [
+	&"L", &"M", &"H", &"guard",
 ]
 
 ## 独立逻辑命令名，须显式填写：单键攻击用 l／m／h，方向序列如 46L／236L。
@@ -18,10 +18,11 @@ const BUTTONS: Array[StringName] = [
 ## 指定单键由按下还是松开发动。
 @export var trigger: Trigger = Trigger.PRESS
 
-## 指定单键或组合键使用的逻辑按钮。
-@export var buttons: Array[StringName] = [&"light_attack"]
-## 按钮触发时要求的相对九宫格方向；0 表示不限。非序列指令使用。
-@export_range(0, 9) var required_direction: int = 0
+## 指定单键或组合键使用的Fray缩写名：L／M／H／guard。
+@export var buttons: Array[StringName] = [&"L"]
+## 按钮触发时允许的相对方向（1～9）；空数组不限。仅用于单键和同时键。
+## 下攻击用[1, 2, 3]，前后攻击用 [6, 4],同键招式应配置互斥方向集合。
+@export var required_directions: Array[int] = []
 ## 设置组合键允许的按下间隔帧数。
 @export_range(0, 10) var combination_window_frames: int = 2
 

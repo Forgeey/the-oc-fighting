@@ -22,7 +22,7 @@
   <title
      id="figure-title">指令识别与取消流程</title>
   <desc
-     id="figure-description">识别后的全部候选按当前动作类型分流，有限动作由取消窗口缓冲，执行时由状态机检查转换边和条件。</desc>
+     id="figure-description">Fray 采样已注册的基础输入、相对方向和同时键输入，FighterInput 整理方向并识别序列、同时键和单键。识别后的候选按当前动作类型分流，有限动作由取消窗口缓冲，执行时由状态机检查转换边和条件。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -82,7 +82,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">输入事实／设备事件</text>
+         text-anchor="middle">基础输入／相对方向／已注册同时键</text>
     </g>
     <g
        id="fighter-input"
@@ -113,7 +113,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17px"
-         text-anchor="middle">方向处理＋单个Matcher</text>
+         text-anchor="middle">整理方向；识别序列、同时键、单键</text>
     </g>
     <g
        id="command-route"
@@ -167,7 +167,7 @@
        fill="#233344"
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">序列优先；同一按键来源只认领一次</text>
+       text-anchor="middle">序列 → 同时键 → 单键；同一按键来源只认领一次</text>
     <path
        id="route-cancel"
        d="M 930 120 V 207"

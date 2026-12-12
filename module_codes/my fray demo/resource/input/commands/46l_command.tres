@@ -6,4 +6,4 @@
 script = ExtResource("1_command")
 command_id = &"46L"
 input_kind = 2
-steps = Array[StringName]([&"dir_4", &"dir_6", &"light_attack"])
+steps = Array[StringName]([&"dir_4", &"dir_6", &"L"])

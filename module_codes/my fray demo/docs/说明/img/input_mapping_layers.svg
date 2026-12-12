@@ -22,7 +22,7 @@
   <title
      id="figure-title">物理按键、Godot 动作、Fray 输入与游戏行为</title>
   <desc
-     id="figure-description">同一键盘由 Godot 接收。UI 通过 Godot InputMap 和控件焦点处理；战斗通过 PhysicalKeyBind 查询物理键，由 FrayInputMap 定义输入并由 FrayInput 采样，FighterInput 检查权限、解释相对方向并识别指令，最终由状态机执行。两份键位配置独立。</desc>
+     id="figure-description">UI 与战斗使用独立的键位配置。角色装配时，FighterInputBindings 向 FrayInputMap 注册 8 个基础输入、8 个相对方向，并为已装备的同时键指令注册 combo_*；默认角色没有同时键指令。FrayInput 采样后，由 FighterInput 整理方向和识别招式指令，再由状态机检查是否执行。</desc>
   <defs
      id="definitions">
     <marker
@@ -297,7 +297,7 @@
          font-size="18">继承 FrayInputBindKey，仅替换逻辑键查询</text>
       <path
          id="bind-to-fray"
-         d="M 795,374 V 410"
+         d="M 795,374 V 394"
          fill="none"
          stroke="#475569"
          stroke-width="2"
@@ -305,9 +305,9 @@
       <rect
          id="fray-shape"
          x="510"
-         y="420"
+         y="404"
          width="570"
-         height="144"
+         height="171"
          rx="8"
          fill="#edf7f4"
          stroke="#397b6b"
@@ -315,25 +315,27 @@
       <text
          id="fray-title"
          x="534"
-         y="455"
+         y="436"
          font-size="24"
-         font-weight="bold">FrayInputMap 定义 → FrayInput 采样</text>
+         font-weight="bold">FighterInputBindings → FrayInputMap</text>
       <text
-         id="fray-action"
+         id="fray-registration"
          x="534"
-         y="488">add_bind_fray_action()：多个键 → 一个输入</text>
+         y="461"
+         font-size="18">角色装配时注册；已有名称直接复用</text>
       <text
-         id="fray-examples"
+         id="fray-base-inputs"
          x="534"
-         y="520">A / ← → left；J → light_attack</text>
+         y="486">基础：8 个输入，如 A／← → left、J → 轻攻击</text>
       <text
-         id="fray-output"
+         id="fray-relative-inputs"
          x="534"
-         y="550"
-         font-size="18">基础输入与 dir_* 复合输入 → 按键状态／事件</text>
+         y="511">相对：8 个 dir_*，后／前按朝向选键，斜向再加上下</text>
+      <text x="534" y="536" id="fray-combination-inputs">同时键：已装备的 COMBINATION → combo_*</text>
+      <text x="534" y="561" id="fray-default-inputs" font-size="18">默认角色只注册 16 个固定输入，无 combo_*</text>
       <path
          id="fray-to-fighter"
-         d="M 795,564 V 600"
+         d="M 795,575 V 600"
          fill="none"
          stroke="#475569"
          stroke-width="2"
@@ -357,15 +359,15 @@
       <text
          id="fighter-permission"
          x="534"
-         y="678">入口检查 is_combat_active()</text>
+         y="678">FrayInput 轮询采样；FighterInput 检查战斗权限</text>
       <text
          id="fighter-direction"
          x="534"
-         y="710">A：朝右是后（4），朝左是前（6）</text>
+         y="710">按住 A：朝右时为后（dir_4），朝左时为前（dir_6）</text>
       <text
          id="fighter-command"
          x="534"
-         y="740">移动意图；单键 l；序列 46L（后→前→J）</text>
+         y="740">移动意图；单键、同时键、序列（如后→前→J）</text>
       <path
          id="fighter-to-state"
          d="M 795,754 V 790"
@@ -396,7 +398,7 @@
       <text
          id="state-effect"
          x="534"
-         y="898">前后走 · 轻攻击 · 连段 · 发波</text>
+         y="898">前后走 · 下蹲 · 轻攻击 · 连段 · 发波</text>
     </g>
     <g
        id="context-notes"
