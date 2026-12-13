@@ -22,7 +22,7 @@
   <title
      id="figure-title">指令识别与取消流程</title>
   <desc
-     id="figure-description">Fray 采样已注册的基础输入、相对方向和同时键输入，FighterInput 整理方向并识别序列、同时键和单键。识别后的候选按当前动作类型分流，有限动作由取消窗口缓冲，执行时由状态机检查转换边和条件。</desc>
+     id="figure-description">Fray 采样已注册的基础输入、相对方向和同时键输入，FighterInput 整理方向并识别序列、同时键和单键。识别后的候选按当前动作类型分流，有预设帧数的动作由取消窗口缓冲，执行时由状态机检查转换边和条件。</desc>
   <defs
      id="shared-definitions">
     <marker
@@ -182,7 +182,7 @@
        fill="#233344"
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="end">有限动作</text>
+       text-anchor="end">有预设帧数的动作</text>
     <g
        id="cancel-buffer"
        transform="translate(765,215)">

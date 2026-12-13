@@ -21,8 +21,9 @@ func _run() -> void:
 	assert(preview.recipe != FighterApprPreview.INITIAL_RECIPE)
 	assert(preview.slot_editors.size() == 8)
 	assert(player.part_sprites.size() == 14)
+	assert(not player.part_sprites.has(&"18"))
 	assert(player.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST)
-	for slot_id in [&"00", &"01", &"03", &"04", &"05", &"06", &"10", &"20"]:
+	for slot_id in [&"00", &"01", &"03", &"04", &"05", &"06", &"10", &"18", &"19", &"20", &"21"]:
 		assert(not preview.slot_editors.has(slot_id))
 	assert(preview.page_buttons[1].button_pressed)
 	assert(preview.page_buttons.size() == 5)

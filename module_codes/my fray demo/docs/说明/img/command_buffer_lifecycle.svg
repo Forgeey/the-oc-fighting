@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1540" height="1250" viewBox="0 0 1540 1250" role="img" aria-labelledby="figure-title figure-description">
+  <title id="figure-title">46L 指令拆解与缓冲流程</title>
+  <desc id="figure-description">以 dir_4、dir_6、L 组成的 46L 序列为例，从物理键映射、方向规范化和序列匹配，追踪已识别命令如何由 Fighter 分流：普通状态直接进入 Fray 推进器；轻击动作窗口先暂存于 FighterInputBuffer，再汇入同一推进器，由状态机检查转换与取消条件。标出识别前的 Matcher 历史与两种识别后的命令缓冲之区别。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0,0 10,5 0,10 Z" fill="#425f70"/>
+    </marker>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; fill: #18313f; font-size: 19px; }
+      .label { font-weight: 700; font-size: 22px; }
+      .small { font-size: 17px; }
+      .stage { fill: #eef5f8; stroke: #7e9eac; stroke-width: 2; }
+      .route { fill: #f7f9fa; stroke: #7e9eac; stroke-width: 2; }
+      .cancel { fill: #fff2dc; stroke: #ab8244; stroke-width: 2; }
+      .queue { fill: #edf5ef; stroke: #648c76; stroke-width: 2; }
+      .flow { fill: none; stroke: #425f70; stroke-width: 2.4; marker-end: url(#arrow); }
+      .branch { fill: none; stroke: #425f70; stroke-width: 2.4; }
+      .note { fill: #f3f1f7; stroke: #a69bb7; stroke-width: 1.5; }
+      .tag { font-size: 16px; font-weight: 700; fill: #315263; }
+    </style>
+  </defs>
+  <rect width="1540" height="1250" fill="#ffffff"/>
+
+  <g id="connectors" inkscape:groupmode="layer" inkscape:label="流程箭头">
+    <path class="flow" d="M 516,172 H 538"/>
+    <path class="flow" d="M 1024,172 H 1046"/>
+    <path class="flow" d="M 1284,284 V 318 H 770 V 334"/>
+    <path class="flow" d="M 770,429 V 468"/>
+    <path class="flow" d="M 770,544 V 570 H 390 V 600"/>
+    <path class="flow" d="M 770,544 V 570 H 1150 V 600"/>
+    <path class="flow" d="M 390,778 V 934 H 500"/>
+    <path class="flow" d="M 1150,778 V 805"/>
+    <path class="flow" d="M 1150,909 V 934 H 1040"/>
+    <path class="flow" d="M 770,1057 V 1090"/>
+  </g>
+
+  <g id="recognition" inkscape:groupmode="layer" inkscape:label="指令输入与拆解">
+    <rect class="stage" x="36" y="60" width="480" height="224" rx="8"/>
+    <text class="label" x="60" y="96">① 物理按键与绑定</text>
+    <text x="60" y="132">方向键：A / D 或 ← / →</text>
+    <text x="60" y="162">攻击键：物理 J</text>
+    <text class="small" x="60" y="201">CombatConfig 定义基础键；</text>
+    <text class="small" x="60" y="226">Bindings 注册 dir_* 与朝向条件。</text>
+    <text class="tag" x="490" y="267" text-anchor="end">按键 → FrayInput 事件</text>
+
+    <rect class="stage" x="538" y="60" width="486" height="224" rx="8"/>
+    <text class="label" x="562" y="96">② 方向规范化</text>
+    <text x="562" y="139">dir_4 → dir_6 → L</text>
+    <text class="small" x="562" y="174">后、前依角色朝向换算；J 映射为 L。</text>
+    <text class="small" x="562" y="207">FighterInput 整理方向事件，</text>
+    <text class="small" x="562" y="232">并将规范方向和按钮事件送入 Matcher。</text>
+    <text class="tag" x="998" y="267" text-anchor="end">原始键 → 规范步骤</text>
+
+    <rect class="stage" x="1046" y="60" width="458" height="224" rx="8"/>
+    <text class="label" x="1070" y="96">③ 序列匹配与命令识别</text>
+    <text x="1070" y="136">FraySequenceMatcher 匹配 46L</text>
+    <text class="small" x="1070" y="171">FighterInput 复核分支与按键来源，</text>
+    <text class="small" x="1070" y="198">收集匹配结果并发出命令 ID。</text>
+    <text class="small" x="1070" y="229">Matcher 的输入历史在识别前；</text>
+    <text class="small" x="1070" y="254">它不是识别后的命令队列。</text>
+
+    <rect class="route" x="420" y="334" width="700" height="95" rx="8"/>
+    <text class="label" x="450" y="372">识别结果：command_id = &quot;46L&quot;</text>
+    <text class="small" x="450" y="405">command_recognized → Fighter._route_command_to_buffer()</text>
+
+    <rect class="route" x="520" y="468" width="500" height="76" rx="8"/>
+    <text class="label" x="770" y="500" text-anchor="middle">按当前 FighterState.total_frames 分流</text>
+    <text class="small" x="770" y="528" text-anchor="middle">0 → 普通状态　|　&gt;0 → 有预设帧数的动作</text>
+  </g>
+
+  <g id="branching" inkscape:groupmode="layer" inkscape:label="Fighter 分流与候选接收">
+    <rect class="queue" x="36" y="600" width="708" height="178" rx="8"/>
+    <text class="label" x="62" y="640">路径 A｜普通状态（total_frames = 0）</text>
+    <text x="62" y="680">直接调用 FrayBufferedInputAdvancer.buffer_sequence(46L)</text>
+    <text class="small" x="62" y="715">队列项为 BufferedInputSequence，带命令名与时间戳。</text>
+    <text class="small" x="62" y="746">不经过取消窗口候选列表。</text>
+
+    <rect class="cancel" x="796" y="600" width="708" height="178" rx="8"/>
+    <text class="label" x="822" y="640">路径 B｜有预设帧数的动作（以轻击为例）</text>
+    <text x="822" y="680">total_frames = 24；取消接收区间为 [1, 15)。</text>
+    <text class="small" x="822" y="715">窗口内：FighterInputBuffer 只暂存 command_id；</text>
+    <text class="small" x="822" y="746">窗口外或未配置窗口：不保存、不即时入队。</text>
+
+    <rect class="cancel" x="796" y="805" width="708" height="104" rx="8"/>
+    <text class="label" x="822" y="846">动作到第 15 帧：取出候选并清空窗口缓冲</text>
+    <text class="small" x="822" y="879">FighterState.consume_buffered_commands() → 逐项 buffer_sequence()</text>
+  </g>
+
+  <g id="advancement" inkscape:groupmode="layer" inkscape:label="统一推进与状态转换">
+    <rect class="queue" x="360" y="934" width="820" height="123" rx="8"/>
+    <text class="label" x="390" y="974">共同队列｜FrayBufferedInputAdvancer</text>
+    <text x="390" y="1008">Fighter.advance_commands() 调用 advance()，按 FIFO 逐条尝试命令。</text>
+    <text class="small" x="390" y="1037">原生队列有独立时限（默认 6 个物理帧）；失败或过期的项会出队。</text>
+
+    <rect class="stage" x="360" y="1090" width="820" height="112" rx="8"/>
+    <text class="label" x="390" y="1130">FrayStateMachine 检查命令转换与条件</text>
+    <text x="390" y="1167">轻击 → 46L 还须满足 grounded 与 can_cancel（第 15 帧），之后才进入 fireball。</text>
+    <text class="tag" x="390" y="1191">队列命令都失败才回退普通 advance()；轻击在取消帧退出会清除余项。</text>
+  </g>
+
+  <g id="buffer-distinction" inkscape:groupmode="layer" inkscape:label="缓冲类别注释">
+    <rect class="note" x="36" y="458" width="444" height="86" rx="8"/>
+    <text class="label" x="56" y="492">识别后有两层命令缓冲</text>
+    <text class="small" x="56" y="519">取消候选 → 执行队列；Matcher 留的是识别前历史。</text>
+  </g>
+</svg>

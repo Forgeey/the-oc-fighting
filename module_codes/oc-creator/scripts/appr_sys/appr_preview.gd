@@ -146,10 +146,10 @@ func _build_pages() -> void:
 		_pages.append(page)
 	_build_body_options()
 	_add_slot_editors(_pages[0], ["02", "16", "17"])
-	_add_slot_editors(_pages[1], ["11", "12", "13", "14", "18", "19"])
+	_add_slot_editors(_pages[1], ["11", "12", "13", "14", "19", "20"])
 	_add_slot_editors(_pages[2], ["15"])
-	_add_slot_editors(_pages[3], ["07", "08", "09", "10"])
-	_add_slot_editors(_pages[4], ["20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32"])
+	_add_slot_editors(_pages[3], ["07", "08", "09", "10", "18"])
+	_add_slot_editors(_pages[4], ["21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"])
 	if _pages[4].get_child_count() == 0:
 		var empty := Label.new()
 		empty.text = "暂无配饰素材"

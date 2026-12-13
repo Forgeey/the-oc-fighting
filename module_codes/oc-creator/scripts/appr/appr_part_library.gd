@@ -1,6 +1,6 @@
 class_name FighterApprPartLibrary
 extends Resource
-## 直接登记作者部件；33个槽位不等于33个已制作款式。
+## 直接登记作者部件；槽位数不等于已制作款式数。
 
 @export var slots: Array[Resource] = []
 @export var parts: Array[Resource] = []

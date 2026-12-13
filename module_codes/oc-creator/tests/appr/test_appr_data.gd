@@ -11,7 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var library := load("res://resource/appr/appr_part_library.tres") as FighterApprPartLibrary
 	library.rebuild_indexes()
-	assert(library.slots.size() == 33)
+	assert(library.slots.size() == 34)
 	assert(library.parts.size() == 19)
 	var anim_library := load("res://resource/appr/appr_anim_library.tres") as FighterApprAnimLibrary
 	anim_library.rebuild_indexes()
@@ -20,10 +20,16 @@ func _run() -> void:
 		assert(not library.get_slot(slot_id).allow_empty)
 	assert(library.get_slot(&"12").allow_empty)
 	assert(library.get_slot(&"14").allow_empty)
-	assert(library.get_slot(&"18").allow_empty)
-	assert(library.get_slot(&"19").allow_empty)
-	assert(library.get_parts_for_slot(&"18").is_empty())
-	assert(library.get_parts_for_slot(&"19").is_empty())
+	assert(library.get_slot(&"17").slot_name == &"wings")
+	assert(library.get_slot(&"18").slot_name == &"mouth")
+	assert(library.get_slot(&"19").slot_name == &"beard_upper")
+	assert(library.get_slot(&"20").slot_name == &"beard_lower")
+	assert(library.get_slot(&"21").slot_name == &"hat")
+	assert(library.get_slot(&"22").slot_name == &"glasses")
+	assert(library.get_slot(&"33").slot_name == &"legwear_hind_right")
+	for slot_id in [&"18", &"19", &"20"]:
+		assert(library.get_slot(slot_id).allow_empty)
+		assert(library.get_parts_for_slot(slot_id).is_empty())
 	assert(library.get_parts_for_slot(&"11").size() == 2)
 	assert(library.get_parts_for_slot(&"12").size() == 2)
 	assert(library.get_parts_for_slot(&"13").size() == 2)
@@ -121,12 +127,16 @@ func _run() -> void:
 	horn_sprite.free()
 	var first := load("res://resource/appr/presets/idle1.tres") as FighterApprRecipe
 	var second := load("res://resource/appr/presets/idle2.tres") as FighterApprRecipe
-	assert(first.selected_appr_part_ids.size() == 33)
+	for preset in [first, second]:
+		assert(preset.selected_appr_part_ids.size() == library.slots.size())
+		for slot: FighterApprSlotDefinition in library.slots:
+			assert(preset.selected_appr_part_ids.has(String(slot.slot_id)))
+		for slot_id in ["18", "19", "20"]:
+			assert(preset.selected_appr_part_ids[slot_id] == null)
+			assert(not preset.appr_part_colors.has(slot_id))
 	for slot_id in ["02", "11", "13", "15"]:
 		assert(first.selected_appr_part_ids[slot_id] != null)
 		assert(second.selected_appr_part_ids[slot_id] != null)
-	assert(first.selected_appr_part_ids["18"] == null)
-	assert(second.selected_appr_part_ids["19"] == null)
 	assert(second.appr_part_colors["11"] == hair.color_mappings)
 	assert(first.appr_part_colors["00"] == library.get_part(&"00000101").color_mappings)
 	assert(first.selected_appr_part_ids["09"] == "09000101")
