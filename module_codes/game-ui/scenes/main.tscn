@@ -1,0 +1,69 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="3_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/navigation_page.tscn" id="4_navigation"]
+[ext_resource type="PackedScene" path="res://scenes/demos/settings_page.tscn" id="5_settings"]
+[ext_resource type="Script" path="res://scripts/input_hint.gd" id="6_input_hint"]
+
+[node name="GuiDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_main")
+
+[node name="Backdrop" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_backdrop")
+
+[node name="Pages" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="NavigationPage" parent="Pages" instance=ExtResource("4_navigation")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SettingsPage" parent="Pages" instance=ExtResource("5_settings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Footer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -62.0
+offset_right = -48.0
+offset_bottom = -24.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="InputHint" type="PanelContainer" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("6_input_hint")
+
+[node name="InterfaceAudio" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Effects"

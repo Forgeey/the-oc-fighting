@@ -1,0 +1,188 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_page.gd" id="1_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/godot/back.png" id="2_back"]
+
+[node name="SettingsPage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="PageMask" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 86
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Margin/Layout/Heading"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TransparentButton"
+text = "返回导航"
+icon = ExtResource("2_back")
+
+[node name="Title" type="Label" parent="Margin/Layout/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "设置"
+vertical_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Categories" type="VBoxContainer" parent="Margin/Layout/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OptionsPanel" type="PanelContainer" parent="Margin/Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TransparentPanel"
+
+[node name="Margin" type="MarginContainer" parent="Margin/Layout/Body/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 0
+
+[node name="Content" type="HBoxContainer" parent="Margin/Layout/Body/OptionsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="RowsScroll" type="ScrollContainer" parent="Margin/Layout/Body/OptionsPanel/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/RowsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DescriptionSlot" type="Control" parent="Margin/Layout/Body/OptionsPanel/Margin/Content"]
+unique_name_in_owner = true
+visible = false
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescriptionPanel" type="PanelContainer" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/DescriptionSlot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DescriptionPanel"
+modulate = Color(1, 1, 1, 0)
+
+[node name="DescriptionScroll" type="ScrollContainer" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/DescriptionSlot/DescriptionPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/DescriptionSlot/DescriptionPanel/DescriptionScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DescriptionTitle" type="Label" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/DescriptionSlot/DescriptionPanel/DescriptionScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="DescriptionText" type="Label" parent="Margin/Layout/Body/OptionsPanel/Margin/Content/DescriptionSlot/DescriptionPanel/DescriptionScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ErrorMessage" type="Label" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+
+[node name="AudioTestButton" type="Button" parent="Margin/Layout/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(116, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "试听音效"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PrimaryActions" type="HBoxContainer" parent="Margin/Layout/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResetButton" type="Button" parent="Margin/Layout/Actions/PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "恢复默认"
+tooltip_text = "将全部分类恢复默认；点击应用后保存"
+
+[node name="ApplyButton" type="Button" parent="Margin/Layout/Actions/PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(168, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "应用设置"
