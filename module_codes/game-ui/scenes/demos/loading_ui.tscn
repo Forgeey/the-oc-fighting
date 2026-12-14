@@ -1,0 +1,107 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/loading_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://scripts/octagon_grid.gd" id="2_grid"]
+[ext_resource type="Shader" path="res://assets/ui/shaders/halftone_reveal.gdshader" id="3_shader"]
+[ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="4_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/loading/loading_01.png" id="5_frame"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_reveal"]
+shader = ExtResource("3_shader")
+
+[node name="LoadingPage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+script = ExtResource("1_page")
+use_background_mask = false
+
+[node name="Reveal" type="CanvasGroup" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_reveal")
+
+[node name="Content" type="Control" parent="Reveal"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1280.0
+offset_bottom = 720.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="Reveal/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.078, 0.078, 0.086, 1)
+
+[node name="OctagonGrid" type="Control" parent="Reveal/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -84.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_grid")
+
+[node name="BottomBar" type="ColorRect" parent="Reveal/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -84.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.227, 0.227, 0.239, 1)
+
+[node name="TipLabel" type="Label" parent="Reveal/Content/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 48.0
+offset_top = -16.0
+offset_right = 848.0
+offset_bottom = 16.0
+grow_vertical = 2
+text = "123456789abab站位内容1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LoadingAnimation" type="TextureRect" parent="Reveal/Content/BottomBar"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -168.0
+offset_top = -25.0
+offset_right = -48.0
+offset_bottom = 25.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_frame")
+expand_mode = 1
+stretch_mode = 0

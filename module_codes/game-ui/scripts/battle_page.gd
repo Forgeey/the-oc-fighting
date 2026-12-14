@@ -20,6 +20,8 @@ const DEMO_KEYS: Dictionary = {
 	KEY_R: &"battle_reset",
 }
 
+@export var use_background_mask: bool = true
+
 signal exit_requested
 signal state_changed
 signal combo_updated(attacker: int, hits: int, damage: int)

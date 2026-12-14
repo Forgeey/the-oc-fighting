@@ -1,6 +1,9 @@
 class_name GuiDemoShell
 extends Control
 
+const HINT_TOP: float = -64.0
+const HINT_BOTTOM: float = -24.0
+
 var settings_store := GuiSettingsStore.new()
 var _preview_values: Dictionary = {}
 var _display_values: Dictionary = {}
@@ -10,6 +13,9 @@ var _transitioning: bool = false
 @onready var navigation_page: GuiNavigationPage = %NavigationPage
 @onready var settings_page: GuiSettingsPage = %SettingsPage
 @onready var battle_page: GuiBattlePage = %BattlePage
+@onready var loading_page: GuiLoadingPage = %LoadingPage
+@onready var _page_mask: GuiPageMask = %PageMask
+@onready var _footer: MarginContainer = $Footer
 @onready var _input_hint: GuiInputHint = %InputHint
 @onready var _audio: GuiInterfaceAudio = %InterfaceAudio
 @onready var _transition_blocker: Control = %TransitionBlocker
@@ -31,11 +37,13 @@ func _ready() -> void:
 	settings_page.input_hint_changed.connect(_update_input_hint)
 	battle_page.exit_requested.connect(_show_navigation)
 	battle_page.state_changed.connect(_update_input_hint)
+	loading_page.exit_requested.connect(_show_navigation)
 	_input_hint.action_requested.connect(_on_hint_action_requested, CONNECT_DEFERRED)
 	settings_page.configure(settings_store, load_error)
 	_apply_runtime_settings(settings_store.values)
 	navigation_page.settings_button.grab_focus()
 	_audio.observe(self)
+	_page_mask.set_page_enabled(_background_mask_enabled("navigation"), false)
 	_play_startup_intro()
 
 
@@ -63,14 +71,17 @@ func _attach_button_glows(node: Node) -> void:
 
 
 func _open_demo(demo_id: String) -> void:
-	if _transitioning or demo_id not in ["settings", "battle_gui"]:
+	if _transitioning or demo_id not in ["settings", "battle_gui", "loading"]:
 		return
 	_last_demo_id = demo_id
-	if demo_id == "settings":
+	# 遮罩随页面切换淡入淡出，目标页面未启用时淡出。
+	_page_mask.set_page_enabled(_background_mask_enabled(demo_id))
+	var animated := demo_id != "battle_gui"
+	if animated:
 		_begin_page_transition()
 	_audio.request_sound(GuiInterfaceAudio.ENTER)
 	get_viewport().gui_release_focus()
-	if demo_id == "settings":
+	if animated:
 		navigation_page.transition.play_exit()
 		var completed: bool = await navigation_page.transition.finished
 		if not _continue_transition(completed):
@@ -78,6 +89,7 @@ func _open_demo(demo_id: String) -> void:
 	navigation_page.hide()
 	settings_page.hide()
 	battle_page.hide()
+	loading_page.hide()
 	if demo_id == "settings":
 		settings_page.begin(false)
 		settings_page.transition.prepare_enter()
@@ -89,6 +101,14 @@ func _open_demo(demo_id: String) -> void:
 		settings_page.set_page_transitioning(false)
 		settings_page.focus_category()
 		_end_page_transition()
+	elif demo_id == "loading":
+		loading_page.begin()
+		loading_page.show()
+		loading_page.play_enter()
+		var finished: bool = await loading_page.transition_finished
+		if not _continue_transition(finished):
+			return
+		_end_page_transition()
 	else:
 		battle_page.show()
 		battle_page.begin()
@@ -98,19 +118,26 @@ func _open_demo(demo_id: String) -> void:
 func _show_navigation() -> void:
 	if _transitioning:
 		return
-	var animate := settings_page.visible
+	_page_mask.set_page_enabled(_background_mask_enabled("navigation"))
+	var animate := settings_page.visible or loading_page.visible
 	if animate:
 		_begin_page_transition()
 	_preview_settings(settings_store.values)
 	_audio.request_sound(GuiInterfaceAudio.BACK)
 	get_viewport().gui_release_focus()
-	if animate:
+	if settings_page.visible:
 		settings_page.transition.play_exit()
 		var completed: bool = await settings_page.transition.finished
 		if not _continue_transition(completed):
 			return
+	if loading_page.visible:
+		loading_page.play_exit()
+		var finished: bool = await loading_page.transition_finished
+		if not _continue_transition(finished):
+			return
 	settings_page.hide()
 	battle_page.hide()
+	loading_page.hide()
 	if animate:
 		navigation_page.focus_demo(_last_demo_id, false)
 		navigation_page.transition.prepare_enter()
@@ -129,11 +156,23 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 
+func _background_mask_enabled(demo_id: String) -> bool:
+	match demo_id:
+		"settings":
+			return settings_page.use_background_mask
+		"battle_gui":
+			return battle_page.use_background_mask
+		"loading":
+			return loading_page.use_background_mask
+	return navigation_page.use_background_mask
+
+
 func _begin_page_transition() -> void:
 	_transitioning = true
 	_audio.interaction_locked = true
 	navigation_page.set_page_transitioning(true)
 	settings_page.set_page_transitioning(true)
+	loading_page.set_page_transitioning(true)
 	_transition_blocker.show()
 	_input_hint.hide()
 	get_viewport().gui_release_focus()
@@ -143,6 +182,7 @@ func _end_page_transition() -> void:
 	_transitioning = false
 	navigation_page.set_page_transitioning(false)
 	settings_page.set_page_transitioning(false)
+	loading_page.set_page_transitioning(false)
 	_audio.interaction_locked = false
 	_transition_blocker.hide()
 	_update_input_hint()
@@ -153,6 +193,8 @@ func _continue_transition(completed: bool) -> bool:
 		return false
 	if not completed:
 		settings_page.hide()
+		loading_page.hide()
+		_page_mask.set_page_enabled(_background_mask_enabled("navigation"), false)
 		navigation_page.transition.reset()
 		navigation_page.show()
 		navigation_page.focus_demo(_last_demo_id)
@@ -201,6 +243,10 @@ func _apply_runtime_settings(values: Dictionary) -> void:
 
 
 func _update_input_hint() -> void:
+	# 加载UI 的返回提示留在底栏上方，不压住底栏。
+	var lift := loading_page.hint_lift() if loading_page.visible else 0.0
+	_footer.offset_top = HINT_TOP - lift
+	_footer.offset_bottom = HINT_BOTTOM - lift
 	if _transitioning:
 		_input_hint.hide()
 		return
@@ -212,6 +258,10 @@ func _update_input_hint() -> void:
 		_input_hint.set_popup(null)
 		for action: StringName in GuiBattlePage.DEMO_ACTIONS:
 			_input_hint.set_action_enabled(action, action == &"battle_reset" or not battle_page.round_over)
+		return
+	if loading_page.visible:
+		_input_hint.show_loading_hints()
+		_input_hint.set_popup(null)
 		return
 	if settings_page.visible:
 		_input_hint.show_settings_hints(settings_page.get_cancel_hint(), settings_page.sidebar_has_focus())
@@ -244,6 +294,10 @@ func _on_hint_action_requested(action: StringName) -> void:
 		battle_page.perform_action(action)
 		return
 	if action in GuiBattlePage.DEMO_ACTIONS:
+		return
+	if loading_page.visible:
+		if action == &"ui_cancel":
+			_show_navigation()
 		return
 	var popup := settings_page.get_open_dropdown() if settings_page.visible else null
 	if popup != null:

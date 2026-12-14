@@ -7,6 +7,8 @@ const BUTTON_HEIGHT: float = 68.0
 const SLOT_SPACING: float = 80.0
 const MOVE_DURATION: float = 0.20
 
+@export var use_background_mask: bool = true
+
 signal demo_requested(demo_id: String)
 signal quit_requested
 signal input_hint_changed
@@ -19,6 +21,7 @@ var _page_transitioning: bool = false
 
 @onready var settings_button: Button = %SettingsDemoButton
 @onready var battle_button: Button = %BattleGuiButton
+@onready var loading_button: Button = %LoadingUiButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _menu: Control = %Buttons
 @onready var _quit_dialog: GuiModal = %QuitDialog
@@ -26,7 +29,7 @@ var _page_transitioning: bool = false
 
 
 func _ready() -> void:
-	_buttons = [settings_button, battle_button, _quit_button]
+	_buttons = [settings_button, battle_button, loading_button, _quit_button]
 	for index: int in range(_buttons.size()):
 		var button := _buttons[index]
 		var next := button.get_path_to(_buttons[(index + 1) % _buttons.size()])
@@ -40,6 +43,7 @@ func _ready() -> void:
 		button.focus_entered.connect(_on_button_focused.bind(index))
 	settings_button.pressed.connect(func() -> void: demo_requested.emit("settings"))
 	battle_button.pressed.connect(func() -> void: demo_requested.emit("battle_gui"))
+	loading_button.pressed.connect(func() -> void: demo_requested.emit("loading"))
 	_quit_button.pressed.connect(request_quit)
 	_quit_cancel = _quit_dialog.add_action("继续演示", "KeepPlayingButton", _quit_dialog.close)
 	_quit_dialog.add_action("退出演示", "ConfirmQuitButton", _confirm_quit, true)
@@ -59,7 +63,11 @@ func request_quit() -> void:
 
 
 func focus_demo(demo_id: String, focus: bool = true) -> void:
-	var button := battle_button if demo_id == "battle_gui" else settings_button
+	var button := settings_button
+	if demo_id == "battle_gui":
+		button = battle_button
+	elif demo_id == "loading":
+		button = loading_button
 	_selected_index = _buttons.find(button)
 	_layout_menu(false)
 	if focus:

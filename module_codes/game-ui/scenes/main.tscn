@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="2_theme"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/input_hint.gd" id="6_input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/demos/battle_gui.tscn" id="7_battle"]
 [ext_resource type="Script" path="res://scripts/interface_audio.gd" id="8_audio"]
+[ext_resource type="PackedScene" path="res://scenes/demos/loading_ui.tscn" id="9_loading"]
+[ext_resource type="PackedScene" path="res://scenes/components/page_mask.tscn" id="10_mask"]
 
 [node name="GuiDemo" type="Control"]
 layout_mode = 3
@@ -30,6 +32,10 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_backdrop")
 
+[node name="PageMask" parent="." instance=ExtResource("10_mask")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="Pages" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -48,6 +54,11 @@ visible = false
 layout_mode = 1
 
 [node name="BattlePage" parent="Pages" instance=ExtResource("7_battle")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="LoadingPage" parent="Pages" instance=ExtResource("9_loading")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

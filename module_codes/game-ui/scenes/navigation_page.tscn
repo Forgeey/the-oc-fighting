@@ -14,17 +14,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_navigation")
 
-[node name="PageMask" type="ColorRect" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.6)
-
 [node name="MenuTitle" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
@@ -76,6 +65,18 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"NavigationButton"
 action_mode = 0
 text = "战斗GUI"
+
+[node name="LoadingUiButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 286.0
+offset_right = 312.0
+offset_bottom = 354.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NavigationButton"
+action_mode = 0
+text = "加载UI"
 
 [node name="QuitButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true

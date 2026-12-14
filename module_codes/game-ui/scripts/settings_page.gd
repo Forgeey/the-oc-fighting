@@ -13,6 +13,8 @@ const SIDEBAR_DURATION: float = 0.11
 const SIDEBAR_LABEL_DURATION: float = 0.08
 const DESCRIPTION_WIDTH: float = 264.0
 
+@export var use_background_mask: bool = true
+
 signal exit_requested
 signal preview_requested(values: Dictionary)
 signal settings_applied(values: Dictionary)

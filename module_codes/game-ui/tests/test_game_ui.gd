@@ -29,7 +29,7 @@ func _run() -> void:
 	root.add_child(_main)
 	await _settle()
 	await _wait_for_modals()
-	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible, "startup opens navigation")
+	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible and not _main.loading_page.visible, "startup opens navigation")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "main scene is configured")
 	_test_theme()
 	_test_page_masks()
@@ -41,6 +41,7 @@ func _run() -> void:
 	await _test_selection_glow()
 	await _test_clickable_hints()
 	await _test_battle_gui()
+	await _test_loading_ui()
 	await _capture("navigation")
 	_check(root.gui_get_focus_owner() == _main.navigation_page.settings_button, "navigation starts with keyboard focus")
 	await _key(KEY_ENTER)
@@ -509,10 +510,12 @@ func _test_navigation() -> void:
 	_check(navigation.settings_button.size.x > quit_button.size.x, "focused navigation entry is wider like the game menu")
 	_check(is_equal_approx(navigation.settings_button.get_global_rect().get_center().y, navigation.get_global_rect().get_center().y), "selected menu entry occupies the center slot")
 	_check(navigation.get_node_or_null("Center/NavigationPanel") == null, "navigation entries have no enclosing card")
-	for button: Button in [navigation.settings_button, navigation.battle_button, quit_button]:
+	for button: Button in [navigation.settings_button, navigation.battle_button, navigation.loading_button, quit_button]:
 		_check(button.icon == null and button.get_theme_stylebox("normal") is StyleBoxFlat, "%s uses the settings color blocks without game button textures" % button.name)
 	await _key(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == navigation.battle_button, "Down selects the implemented battle GUI demo")
+	await _key(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == navigation.loading_button, "Down selects the implemented loading UI demo")
 	await _key(KEY_DOWN)
 	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
 	_check(root.gui_get_focus_owner() == quit_button and quit_button.size.x > navigation.settings_button.size.x, "Down moves selection to the larger exit entry")
@@ -535,6 +538,7 @@ func _test_navigation() -> void:
 	await _click(quit_button)
 	_check(dialog.visible, "mouse opens the exit confirmation")
 	await _key(KEY_ESCAPE)
+	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
@@ -669,10 +673,16 @@ func _test_layout() -> void:
 
 
 func _test_page_masks() -> void:
-	for page: Control in [_main.navigation_page, _main.settings_page, _main.battle_page]:
-		var mask := page.get_node("%PageMask") as ColorRect
-		_check(mask.color.r == 0 and mask.color.g == 0 and mask.color.b == 0 and mask.color.a > 0 and mask.color.a < 1, "%s has a translucent black mask" % page.name)
-		_check(mask.get_global_rect() == _main.get_global_rect(), "%s mask covers the viewport" % page.name)
+	var mask := _main.get_node("%PageMask") as GuiPageMask
+	var backdrop := _main.get_node("Backdrop") as Control
+	var pages := _main.get_node("Pages") as Control
+	_check(mask != null and mask.color.r == 0 and mask.color.g == 0 and mask.color.b == 0 and mask.color.a > 0 and mask.color.a < 1, "shared background mask is translucent black")
+	_check(mask.get_global_rect() == _main.get_global_rect(), "shared background mask covers the viewport")
+	_check(mask.get_index() > backdrop.get_index() and mask.get_index() < pages.get_index(), "shared background mask sits between the checkerboard and the pages")
+	for page: Control in [_main.navigation_page, _main.settings_page, _main.battle_page, _main.loading_page]:
+		_check(not page.has_node("PageMask"), "%s relies on the shared mask instead of its own copy" % page.name)
+	_check(_main.navigation_page.use_background_mask and _main.settings_page.use_background_mask and _main.battle_page.use_background_mask, "navigation, settings and battle pages enable the shared mask")
+	_check(not _main.loading_page.use_background_mask, "loading UI disables the shared mask")
 
 
 func _test_input_hints(settings: bool) -> void:
@@ -920,6 +930,108 @@ func _test_battle_gui() -> void:
 func _check_hit_damage(before: int, after: int, message: String) -> void:
 	var damage := before - after
 	_check(after >= 0 and damage >= mini(10, before) and damage <= mini(60, before), message)
+
+
+func _test_loading_ui() -> void:
+	var page := _main.loading_page
+	var navigation := _main.navigation_page
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var bar := page.get_node("%BottomBar") as ColorRect
+	var grid := page.get_node("%OctagonGrid") as Control
+	var background := page.get_node("Reveal/Content/Background") as ColorRect
+	var animation := page.get_node("%LoadingAnimation") as TextureRect
+	var tip := page.get_node("%TipLabel") as Label
+	var mask := _main.get_node("%PageMask") as GuiPageMask
+	var mask_alpha := mask.color.a
+	var graphical := DisplayServer.get_name() != "headless"
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_main._open_demo("loading")
+	_check(_main.is_transitioning() and navigation.visible and not page.visible and root.gui_get_focus_owner() == null, "loading UI entry fades the navigation out before revealing the page")
+	_check(is_equal_approx(mask.color.a, mask_alpha), "entering the loading UI starts fading the shared mask instead of hiding it at once")
+	while not page.visible:
+		await process_frame
+	var early_progress: float = page._reveal_material.get_shader_parameter(&"progress")
+	_check(not navigation.visible and early_progress < 0.5 and page._tip_elapsed < 1.0 and page._frame_elapsed < 1.0, "loading UI begins its halftone reveal with fresh timers after the navigation has faded out")
+	page._reveal_tween.pause()
+	page._set_reveal(0.5)
+	await _settle()
+	if graphical:
+		var half_image := root.get_texture().get_image()
+		_check(_is_color(half_image.get_pixel(10, 10), background.color) and _is_checkerboard(half_image.get_pixel(1270, 710)), "halftone reveal covers the top-left corner before the bottom-right corner")
+	await _capture("loading-entering", false, false)
+	page._reveal_tween.play()
+	await _wait_for_modals()
+	await _settle()
+	_check(is_equal_approx(page._reveal_material.get_shader_parameter(&"progress"), 1.0) and not _main.is_transitioning(), "halftone reveal completes with the page fully visible")
+	_check(is_equal_approx(mask.color.a, 0.0), "loading UI fades the shared background mask out")
+	_check(root.gui_get_focus_owner() == null and hint.get_node("Items").get_child_count() == 1 and hint.get_node("Items/BackHint/Text").text == "Esc 返回导航", "loading UI keeps keyboard focus free and shows only its return hint")
+	_check(hint.get_global_rect().position.x == 48.0 and hint.get_global_rect().end.y <= bar.global_position.y, "return hint sits above the bottom bar")
+	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the octagon grid")
+	_check(tip.global_position.x == 48.0 and tip.get_global_rect().end.x <= animation.global_position.x and animation.get_global_rect().end.x == page.size.x - 48.0, "tip sits at the bottom-left and the loading animation at the bottom-right")
+	_check(bar.get_global_rect().has_point(tip.get_global_rect().get_center()) and bar.get_global_rect().has_point(animation.get_global_rect().get_center()) and animation.size.is_equal_approx(animation.texture.get_size()), "tip and loading animation share the bottom bar")
+	_check(GuiOctagonGrid.LINE_COLOR.r > background.color.r and bar.color.r > background.color.r and bar.color.r < 0.5, "octagon lines are lighter than the background and the bottom bar is gray")
+	if graphical:
+		var image := root.get_texture().get_image()
+		var center := Vector2i(grid.get_global_rect().get_center())
+		_check(_is_color(image.get_pixel(center.x, center.y - int(GuiOctagonGrid.HALF)), GuiOctagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + int(GuiOctagonGrid.HALF), center.y), GuiOctagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x, center.y), background.color), "octagon grid draws lighter outlines around its centered octagon")
+		_check(_is_color(image.get_pixel(640, 700), bar.color), "bottom bar fills the lower strip")
+	await _capture("loading-ui", true, false)
+	var next_frame := (int(page._frame_elapsed / GuiLoadingPage.FRAME_INTERVAL) + 3) % GuiLoadingPage.FRAMES.size()
+	page._process(GuiLoadingPage.FRAME_INTERVAL * 3.0 + 0.001)
+	_check(page.frame_index == next_frame and animation.texture == GuiLoadingPage.FRAMES[next_frame], "loading animation steps through its frames")
+	page._process(GuiLoadingPage.TIP_INTERVAL - page._tip_elapsed - 0.1)
+	_check(page.tip_index == 0 and tip.text == GuiLoadingPage.TIPS[0], "tip stays for its first six seconds")
+	page._process(0.2)
+	_check(page.tip_index == 1 and tip.text == GuiLoadingPage.TIPS[1], "tip advances to the next entry after six seconds")
+	page._process(GuiLoadingPage.TIP_INTERVAL)
+	page._process(GuiLoadingPage.TIP_INTERVAL)
+	_check(page.tip_index == 0 and tip.text == GuiLoadingPage.TIPS[0], "tip cycles back to the first entry")
+	_main._show_navigation()
+	_check(_main.is_transitioning() and page.visible and page._reveal_tween != null, "leaving the loading UI plays its halftone exit")
+	page._reveal_tween.pause()
+	page._set_reveal(0.5)
+	await _settle()
+	if graphical:
+		var leaving_image := root.get_texture().get_image()
+		_check(_is_checkerboard(leaving_image.get_pixel(10, 10)) and _is_color(leaving_image.get_pixel(1270, 710), bar.color), "halftone exit clears the top-left corner before the bottom-right corner")
+	await _capture("loading-leaving", false, false)
+	page._reveal_tween.play()
+	await _wait_for_modals()
+	await _settle()
+	_check(navigation.visible and not page.visible and root.gui_get_focus_owner() == navigation.loading_button and not page.is_processing(), "Escape returns to the loading UI navigation entry and stops the hidden page")
+	_check(is_equal_approx(mask.color.a, mask_alpha), "leaving the loading UI fades the shared background mask back in")
+	var hidden_requests: Array[int] = [0]
+	var count_request := func() -> void: hidden_requests[0] += 1
+	page.exit_requested.connect(count_request)
+	await _key(KEY_ESCAPE)
+	_check(navigation.get_node("%QuitDialog").visible and hidden_requests[0] == 0, "hidden loading UI ignores Escape")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ENTER)
+	_check(page.visible and page.tip_index == 0 and tip.text == GuiLoadingPage.TIPS[0], "Enter reopens the loading UI and restarts its tips")
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(navigation.visible and not page.visible and hidden_requests[0] == 0, "clicking the return hint leaves the loading UI")
+	page.exit_requested.disconnect(count_request)
+	root.size = Vector2i(960, 540)
+	await _settle()
+	await _click(navigation.loading_button)
+	_check(page.visible and tip.get_global_rect().end.x <= animation.global_position.x and animation.get_global_rect().end.x <= page.get_global_rect().end.x, "mouse opens the loading UI and the narrow window keeps tip and animation inside the bottom bar")
+	await _capture("loading-ui-960", true, false)
+	await _key(KEY_ESCAPE)
+	root.size = Vector2i(1280, 720)
+	await _settle()
+	_main._last_demo_id = "settings"
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(navigation.visible and root.gui_get_focus_owner() == navigation.settings_button, "loading tests restore the default navigation selection")
+
+
+func _is_color(pixel: Color, expected: Color) -> bool:
+	return absf(pixel.r - expected.r) < 0.01 and absf(pixel.g - expected.g) < 0.01 and absf(pixel.b - expected.b) < 0.01
+
+
+func _is_checkerboard(pixel: Color) -> bool:
+	return pixel.r < 0.03 or pixel.r > 0.97
 
 
 func _test_battle_damage_feedback() -> void:
@@ -1432,7 +1544,7 @@ func _settle() -> void:
 	await process_frame
 
 
-func _capture(label: String, settle_modals: bool = true) -> void:
+func _capture(label: String, settle_modals: bool = true, checkerboard: bool = true) -> void:
 	if _capture_prefix.is_empty():
 		return
 	if DisplayServer.get_name() == "headless":
@@ -1442,8 +1554,9 @@ func _capture(label: String, settle_modals: bool = true) -> void:
 		await _wait_for_modals()
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
-	var white_cell := image.get_pixel(74, 10)
-	_check(image.get_pixel(10, 10).is_equal_approx(Color.BLACK) and white_cell.r > 0.05 and white_cell.r < 1 and is_equal_approx(white_cell.r, white_cell.g) and is_equal_approx(white_cell.g, white_cell.b), "capture %s has a checkerboard under the black mask" % label)
+	if checkerboard:
+		var white_cell := image.get_pixel(74, 10)
+		_check(image.get_pixel(10, 10).is_equal_approx(Color.BLACK) and white_cell.r > 0.05 and white_cell.r < 1 and is_equal_approx(white_cell.r, white_cell.g) and is_equal_approx(white_cell.g, white_cell.b), "capture %s has a checkerboard under the black mask" % label)
 	_check(image.save_png(_capture_prefix + "-" + label + ".png") == OK, "capture %s" % label)
 
 

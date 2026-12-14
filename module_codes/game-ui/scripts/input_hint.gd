@@ -93,6 +93,14 @@ func show_battle_hints() -> void:
 	_back_label = _add_hint("BackHint", ["back"], [&"ui_cancel"], "Esc 返回导航")
 
 
+func show_loading_hints() -> void:
+	if _mode == "loading":
+		return
+	_clear_items()
+	_mode = "loading"
+	_back_label = _add_hint("BackHint", ["back"], [&"ui_cancel"], "Esc 返回导航")
+
+
 func set_popup(popup: PopupMenu) -> void:
 	_popup = popup
 
