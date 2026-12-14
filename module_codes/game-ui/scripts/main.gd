@@ -4,15 +4,13 @@ extends Control
 var settings_store := GuiSettingsStore.new()
 var _preview_values: Dictionary = {}
 var _display_values: Dictionary = {}
-var _interface_tone: AudioStreamWAV
-var _preview_tone: AudioStreamWAV
 var _last_demo_id: String = "settings"
 
 @onready var navigation_page: GuiNavigationPage = %NavigationPage
 @onready var settings_page: GuiSettingsPage = %SettingsPage
 @onready var battle_page: GuiBattlePage = %BattlePage
 @onready var _input_hint: GuiInputHint = %InputHint
-@onready var _audio: AudioStreamPlayer = %InterfaceAudio
+@onready var _audio: GuiInterfaceAudio = %InterfaceAudio
 
 
 func _ready() -> void:
@@ -20,8 +18,6 @@ func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(_on_hint_focus_changed)
 	_attach_button_glows(self)
 	_ensure_audio_buses()
-	_interface_tone = _make_tone(0.065, 660.0)
-	_preview_tone = _make_tone(0.28, 440.0)
 	var load_error := settings_store.load_settings()
 	navigation_page.demo_requested.connect(_open_demo)
 	navigation_page.quit_requested.connect(get_tree().quit)
@@ -29,7 +25,7 @@ func _ready() -> void:
 	settings_page.exit_requested.connect(_show_navigation)
 	settings_page.preview_requested.connect(_preview_settings)
 	settings_page.settings_applied.connect(_apply_runtime_settings)
-	settings_page.sound_requested.connect(_play_sound)
+	settings_page.sound_requested.connect(_audio.request_sound)
 	settings_page.input_hint_changed.connect(_update_input_hint)
 	battle_page.exit_requested.connect(_show_navigation)
 	battle_page.state_changed.connect(_update_input_hint)
@@ -37,6 +33,7 @@ func _ready() -> void:
 	settings_page.configure(settings_store, load_error)
 	_apply_runtime_settings(settings_store.values)
 	navigation_page.settings_button.grab_focus()
+	_audio.observe(self)
 
 
 func _attach_added_button(node: Node) -> void:
@@ -55,7 +52,7 @@ func _open_demo(demo_id: String) -> void:
 	if demo_id not in ["settings", "battle_gui"]:
 		return
 	_last_demo_id = demo_id
-	_play_sound(false)
+	_audio.request_sound(GuiInterfaceAudio.ENTER)
 	get_viewport().gui_release_focus()
 	navigation_page.hide()
 	settings_page.hide()
@@ -75,6 +72,7 @@ func _show_navigation() -> void:
 	battle_page.hide()
 	navigation_page.show()
 	_preview_settings(settings_store.values)
+	_audio.request_sound(GuiInterfaceAudio.BACK)
 	navigation_page.focus_demo(_last_demo_id)
 
 
@@ -83,6 +81,7 @@ func _preview_settings(values: Dictionary) -> void:
 	_set_volume("Master", values.master_volume, values.mute)
 	_set_volume("Music", values.music_volume)
 	_set_volume("Effects", values.sfx_volume)
+	_audio.set_feedback_enabled(values.interface_sounds)
 	_update_input_hint()
 
 
@@ -149,6 +148,7 @@ func _on_hint_action_requested(action: StringName) -> void:
 	if not _input_hint.is_visible_in_tree():
 		return
 	if battle_page.visible:
+		_audio.request_sound(GuiInterfaceAudio.CONFIRM)
 		battle_page.perform_action(action)
 		return
 	if action in GuiBattlePage.DEMO_ACTIONS:
@@ -181,27 +181,3 @@ func _set_volume(bus_name: String, percentage: int, muted: bool = false) -> void
 	var index := AudioServer.get_bus_index(bus_name)
 	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(float(percentage) / 100.0, 0.00001)))
 	AudioServer.set_bus_mute(index, muted or percentage == 0)
-
-
-func _play_sound(preview: bool) -> void:
-	if not preview and not _preview_values.get("interface_sounds", true):
-		return
-	_audio.stream = _preview_tone if preview else _interface_tone
-	_audio.play()
-
-
-func _make_tone(duration: float, frequency: float) -> AudioStreamWAV:
-	const SAMPLE_RATE := 22050
-	var count := int(duration * SAMPLE_RATE)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for index: int in range(count):
-		var time := float(index) / SAMPLE_RATE
-		var envelope := sin(PI * float(index) / count) * exp(-time * 12.0)
-		var sample := sin(TAU * frequency * time) * envelope * 0.18
-		data.encode_s16(index * 2, int(sample * 32767.0))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = SAMPLE_RATE
-	stream.data = data
-	return stream

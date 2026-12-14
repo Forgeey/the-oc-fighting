@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_theme()
 	_test_page_masks()
 	_test_input_hints(false)
+	await _test_interface_audio()
 	await _test_navigation()
 	await _test_modal_component()
 	await _test_selection_glow()
@@ -272,6 +273,8 @@ func _run() -> void:
 	_check(not (page.get_node("%Categories/DisplayCategoryButton/SelectionGlow") as GuiButtonGlow)._active and not (page.get_setting_editor("vsync").get_node("SelectionGlow") as GuiButtonGlow)._active, "hidden settings stop selection glows for active controls")
 	_main.queue_free()
 	await _settle()
+	# Let the audio mixing thread release stopped WAV playback before quitting.
+	await create_timer(0.10).timeout
 	DirAccess.remove_absolute(_config_path)
 	DirAccess.remove_absolute(_temporary_directory)
 	print("GAME UI CHECKS: %d passed, %d failed" % [_checks - _failures, _failures])
@@ -298,6 +301,106 @@ func _test_validation() -> void:
 	store.save_path = path
 	_check(store.load_settings() == OK and store.values.window_mode == 0 and store.values.master_volume == 0, "stored invalid values are sanitized on load")
 	DirAccess.remove_absolute(path)
+
+
+func _test_interface_audio() -> void:
+	var audio := _main._audio
+	var navigation := _main.navigation_page
+	var original_values := _main.settings_store.values.duplicate(true)
+	var played: Array[StringName] = []
+	var record := func(kind: StringName) -> void: played.append(kind)
+	audio.sound_played.connect(record)
+	for kind: StringName in GuiInterfaceAudio.STREAMS:
+		var sound := GuiInterfaceAudio.STREAMS[kind] as AudioStreamWAV
+		_check(sound != null and sound.resource_path == "res://assets/audio/ui_%s.wav" % kind and sound.get_length() > 0.04 and sound.mix_rate == 44100, "%s sound loads a rendered WAV file" % kind)
+	await _key(KEY_DOWN)
+	_check(played == [GuiInterfaceAudio.SELECT] and root.gui_get_focus_owner() == navigation.battle_button, "keyboard navigation plays the selection sound once")
+	played.clear()
+	await _key(KEY_ENTER)
+	_check(played == [GuiInterfaceAudio.ENTER] and _main.battle_page.visible, "entering a page plays its dedicated sound once instead of ordinary confirmation")
+	played.clear()
+	await _key(KEY_ESCAPE)
+	_check(played == [GuiInterfaceAudio.BACK] and navigation.visible and audio.stream != GuiInterfaceAudio.STREAMS[GuiInterfaceAudio.ENTER], "returning by Escape plays a distinct back sound once")
+	await _key(KEY_UP)
+	await create_timer(0.06).timeout
+	played.clear()
+	await _hover(navigation.battle_button)
+	_check(played == [GuiInterfaceAudio.SELECT] and root.gui_get_focus_owner() == navigation.settings_button, "mouse hover plays selection without moving keyboard focus")
+	await _hover(navigation.battle_button)
+	_check(played.size() == 1, "remaining over the same button does not repeat selection audio")
+	played.clear()
+	audio.request_sound(GuiInterfaceAudio.SELECT)
+	audio.request_sound(GuiInterfaceAudio.CONFIRM)
+	audio.request_sound(GuiInterfaceAudio.CONFIRM)
+	await _settle()
+	_check(played == [GuiInterfaceAudio.CONFIRM] and audio.stream == GuiInterfaceAudio.STREAMS[GuiInterfaceAudio.CONFIRM], "one interaction merges duplicate feedback and gives confirmation priority")
+	var probe := Button.new()
+	probe.name = "AudioProbe"
+	probe.disabled = true
+	_main.add_child(probe)
+	played.clear()
+	probe.mouse_entered.emit()
+	probe.pressed.emit()
+	await _settle()
+	_check(played.is_empty(), "disabled dynamic buttons stay silent")
+	probe.disabled = false
+	probe.hide()
+	probe.mouse_entered.emit()
+	probe.pressed.emit()
+	await _settle()
+	_check(played.is_empty(), "hidden dynamic buttons stay silent")
+	_main.remove_child(probe)
+	probe.queue_free()
+	await _key(KEY_ENTER)
+	var page := _main.settings_page
+	_check(audio.stream == GuiInterfaceAudio.STREAMS[GuiInterfaceAudio.ENTER], "settings entry shares the dedicated page entry sound")
+	await _category("audio")
+	var choice := page.get_setting_editor("mute") as GuiSettingSwitch
+	await _hover(choice)
+	played.clear()
+	await _click(choice)
+	_check(not played.has(GuiInterfaceAudio.CONFIRM) and AudioServer.is_bus_mute(0), "muting suppresses confirmation as soon as the switch changes")
+	await _click(choice)
+	_check(played.has(GuiInterfaceAudio.CONFIRM) and not AudioServer.is_bus_mute(0), "dynamic switches play confirmation when audio is unmuted")
+	await _category("accessibility")
+	var preference := page.get_setting_editor("interface_sounds") as GuiSettingSwitch
+	await _hover(preference)
+	played.clear()
+	await _click(preference)
+	_check(not audio.feedback_enabled and not played.has(GuiInterfaceAudio.CONFIRM), "turning off interface sounds previews immediately and suppresses confirmation")
+	played.clear()
+	audio.request_sound(GuiInterfaceAudio.SELECT)
+	audio.request_sound(GuiInterfaceAudio.CONFIRM)
+	await _settle()
+	_check(played.is_empty(), "disabled interface feedback suppresses both selection and confirmation")
+	await _category("audio")
+	played.clear()
+	await _click(page.get_node("%AudioTestButton"))
+	_check(played == [GuiInterfaceAudio.PREVIEW] and audio.stream == GuiInterfaceAudio.STREAMS[GuiInterfaceAudio.PREVIEW], "the rendered preview sound remains available with interface feedback disabled")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	await _click(page.get_node("ExitOverlay/Center/Panel/Margin/Content/Actions/DiscardButton"))
+	_check(navigation.visible and audio.feedback_enabled and _main._preview_values == original_values and audio.stream == GuiInterfaceAudio.STREAMS[GuiInterfaceAudio.BACK], "discarding restores saved audio preferences and plays the page return sound")
+	var muted_values := original_values.duplicate(true)
+	muted_values.sfx_volume = 0
+	_main._preview_settings(muted_values)
+	played.clear()
+	for kind: StringName in GuiInterfaceAudio.STREAMS:
+		audio.request_sound(kind)
+	await _settle()
+	_check(played.is_empty() and not audio.playing, "zero effects volume silences all rendered UI sounds including preview")
+	_main._preview_settings(original_values)
+	await create_timer(0.06).timeout
+	played.clear()
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	await _hover(hint.get_node("Items/SelectHint/Icons/DownButton"))
+	played.clear()
+	await _click(hint.get_node("Items/SelectHint/Icons/DownButton"))
+	_check(not played.has(GuiInterfaceAudio.CONFIRM) and root.gui_get_focus_owner() == navigation.battle_button, "navigation hints reuse selection feedback instead of adding a confirmation sound")
+	await _key(KEY_UP)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	page.select_category("display", false)
+	audio.sound_played.disconnect(record)
 
 
 func _test_navigation() -> void:
@@ -626,6 +729,7 @@ func _test_battle_gui() -> void:
 	await _test_battle_damage_feedback()
 	await _test_battle_hit_shake()
 	await _test_battle_low_health()
+	await _test_battle_combo()
 	await _key(KEY_A)
 	var after_hit_a: int = page.health[0]
 	_check_hit_damage(1000, after_hit_a, "A rolls 10 to 60 damage for 1P")
@@ -899,6 +1003,114 @@ func _test_battle_low_health() -> void:
 	_check(not page.visible and not health_2p.is_processing() and is_zero_approx(health_2p._warning_time_left) and is_equal_approx(health_2p._warning_alpha, 1.0) and health_2p._loss_slices.is_empty() and is_zero_approx(page._health_huds[1].position.x) and page._health_shake_tweens[1] == null, "leaving battle clears the low-health pulse, damage animation and HUD shake")
 	await _click(_main.navigation_page.battle_button)
 	_check(page.health == [1000, 1000] and health_2p._get_fill_color().is_equal_approx(normal_color), "reopening battle restores full, normally colored health")
+
+
+func _test_battle_combo() -> void:
+	var page := _main.battle_page
+	var left := page.get_node("%Combo1P") as GuiBattleCombo
+	var right := page.get_node("%Combo2P") as GuiBattleCombo
+	var events: Array[Vector3i] = []
+	var record := func(attacker: int, hits: int, damage: int) -> void:
+		events.append(Vector3i(attacker, hits, damage))
+	page.combo_updated.connect(record)
+	page.set_process(false)
+	await _key(KEY_A, false, false)
+	_check(page.combo_attacker == 1 and page.combo_hits == 1 and page.combo_damage == 1000 - page.health[0] and events[-1] == Vector3i(1, 1, page.combo_damage), "real 1P damage starts a combo event for the attacking 2P")
+	_check(not left._content.visible and not right._content.visible, "a single hit does not display combo feedback")
+	await _key(KEY_A, false, false)
+	_check(right._content.visible and not left._content.visible and right._count_text.text == "2" and right._damage_text.text == str(1000 - page.health[0]), "two hits display the attacker's combo count and actual cumulative damage")
+	await create_timer(GuiBattleCombo.POP_DURATION + 0.04).timeout
+	_test_battle_combo_layout()
+	_check(right._content.scale.is_equal_approx(Vector2.ONE), "combo emphasis returns to its resting scale")
+	await _capture("battle-combo-2p")
+	page._process(0.80)
+	var deadline := page._combo_time_left
+	await _key(KEY_F, false, false)
+	_check(is_equal_approx(page._combo_time_left, deadline) and page.combo_hits == 2, "supers neither add combo hits nor extend their window")
+	await _key(KEY_A, false, false)
+	_check(page.combo_hits == 3 and page.combo_damage == 1000 - page.health[0] and is_equal_approx(page._combo_time_left, GuiBattlePage.COMBO_WINDOW), "another real hit updates damage and restarts the full combo window")
+	await create_timer(GuiBattleCombo.POP_DURATION + 0.04).timeout
+	await _capture("battle-combo-with-super")
+	page._process(0.99)
+	_check(right._content.visible and page.combo_hits == 3, "combo feedback remains active before its quiet-second deadline")
+	page._process(0.02)
+	_check(page.combo_attacker == -1 and page.combo_hits == 0 and page.combo_damage == 0, "a quiet second ends the active combo state")
+	await create_timer(0.09).timeout
+	_check(right._content.visible and right._content.modulate.a > 0 and right._content.modulate.a < 1, "finished combo feedback fades its final count")
+	await create_timer(GuiBattleCombo.FADE_DURATION).timeout
+	_check(not right._content.visible and right.hits == 0, "expired combo feedback clears after fading")
+	await _key(KEY_A, false, false)
+	_check(page.combo_hits == 1 and not right._content.visible, "the first hit after a timeout starts a fresh, hidden combo")
+	await _key(KEY_A, false, false)
+	await _key(KEY_D, false, false)
+	_check(page.combo_attacker == 0 and page.combo_hits == 1 and not left._content.visible, "a counter-hit ends the old combo and starts the other attacker's first hit")
+	await _key(KEY_D, false, false)
+	await create_timer(GuiBattleCombo.FADE_DURATION + 0.04).timeout
+	_check(left._content.visible and not right._content.visible and left.hits == 2 and left.damage == 1000 - page.health[1], "the opposite side displays its own fresh combo without carrying over damage")
+	await _capture("battle-combo-1p")
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	await _click(hint.get_node("Items/Hit2PHint/Icons/KeyboardButton"))
+	_check(left.hits == 3 and left.damage == 1000 - page.health[1] and root.gui_get_focus_owner() == page, "clickable hit hints update combo feedback without taking focus")
+	root.size = Vector2i(960, 540)
+	await create_timer(GuiBattleCombo.POP_DURATION + 0.04).timeout
+	_test_battle_layout()
+	_test_battle_combo_layout()
+	await _capture("battle-combo-960")
+	root.size = Vector2i(1280, 720)
+	await _settle()
+	page._process(GuiBattlePage.COMBO_WINDOW + 0.01)
+	var before_restart: int = page.health[1]
+	await _key(KEY_D, false, false)
+	await _key(KEY_D, false, false)
+	await create_timer(GuiBattleCombo.FADE_DURATION + 0.04).timeout
+	_check(left._content.visible and left.hits == 2 and left.damage == before_restart - page.health[1], "a new combo cancels old fade callbacks and preserves its new count")
+	var before_ko_damage := page.combo_damage
+	page.health[1] = 1
+	page._refresh_hud(false)
+	await _key(KEY_D, false, false)
+	_check(page.round_over and page.combo_hits == 3 and page.combo_damage == before_ko_damage + 1 and left.damage == page.combo_damage and events[-1] == Vector3i(0, 3, page.combo_damage), "the KO hit adds only remaining health to the final combo event")
+	await create_timer(GuiBattleCombo.POP_DURATION + 0.04).timeout
+	await _capture("battle-combo-ko")
+	var event_count := events.size()
+	await _key(KEY_D, false, false)
+	await _key(KEY_G, false, false)
+	_check(events.size() == event_count and page.combo_hits == 3, "finished rounds cannot add combo events")
+	page._process(GuiBattlePage.COMBO_WINDOW + 0.01)
+	await create_timer(GuiBattleCombo.FADE_DURATION + 0.04).timeout
+	_check(not left._content.visible and page.get_node("%Announcement").visible, "combo feedback expires after KO while the round announcement stays visible")
+	page.reset_demo()
+	await _key(KEY_D, false, false)
+	await _key(KEY_D, false, false)
+	await _key(KEY_R, false, false)
+	await create_timer(GuiBattleCombo.FADE_DURATION + 0.04).timeout
+	for display: GuiBattleCombo in [left, right]:
+		_check(not display._content.visible and display.hits == 0 and display.damage == 0 and display._feedback_tween == null and display._content.scale.is_equal_approx(Vector2.ONE), "reset cancels combo animations and clears each display")
+	_check(page.combo_attacker == -1 and page.combo_hits == 0 and page.combo_damage == 0, "reset clears the combo event state")
+	await _key(KEY_D, false, false)
+	await _key(KEY_D, false, false)
+	await _key(KEY_ESCAPE)
+	_check(not page.visible and not left._content.visible and left._feedback_tween == null and page.combo_attacker == -1, "leaving battle clears active combo feedback immediately")
+	await _key(KEY_A)
+	await _key(KEY_D)
+	_check(page.combo_attacker == -1 and not left._content.visible and not right._content.visible, "hidden battle input cannot recreate combo feedback")
+	await _click(_main.navigation_page.battle_button)
+	_check(page.health == [1000, 1000] and page.combo_attacker == -1 and not left._content.visible and not right._content.visible, "reopening battle starts with fresh health and no combo")
+	page.combo_updated.disconnect(record)
+
+
+func _test_battle_combo_layout() -> void:
+	var page := _main.battle_page
+	var left := page.get_node("%Combo1P") as GuiBattleCombo
+	var right := page.get_node("%Combo2P") as GuiBattleCombo
+	var left_rect := left.get_global_rect()
+	var right_rect := right.get_global_rect()
+	_check(not left.mirrored and right.mirrored and left_rect.size.is_equal_approx(right_rect.size) and is_equal_approx(left_rect.position.x, page.global_position.x + 48) and is_equal_approx(right_rect.end.x, page.get_global_rect().end.x - 48), "combo displays mirror at the viewport edges")
+	_check(left_rect.position.y > page.get_node("%TopHUD").get_global_rect().end.y and left_rect.end.y < page.get_node("%BottomHUD").global_position.y and left_rect.end.x < page.get_global_rect().get_center().x and right_rect.position.x > page.get_global_rect().get_center().x, "combo displays leave health, energy and central announcements unobstructed")
+	for display: GuiBattleCombo in [left, right]:
+		var word := display.get_node("ComboContent/CountRow/HitsWord") as Label
+		var damage_word := display.get_node("ComboContent/DamageRow/DamageWord") as Label
+		_check(display.find_children("*", "PanelContainer", true, false).is_empty() and display.mouse_filter == Control.MOUSE_FILTER_IGNORE, "combo feedback has no background panel and ignores mouse input")
+		_check(word.text == "HITS" and damage_word.text == "DAMAGE" and word.get_theme_font("font").resource_path == "res://assets/ui/fonts/battle_uppercase.fnt" and damage_word.get_theme_font("font") == word.get_theme_font("font") and word.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "combo English labels use the supplied bitmap alphabet with nearest filtering")
 
 
 func _test_battle_layout() -> void:

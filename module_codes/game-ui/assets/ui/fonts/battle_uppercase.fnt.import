@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://wg18y1yr713n"
+path="res://.godot/imported/battle_uppercase.fnt-4fabc0a8d8979fa3c22fb9658e9f7840.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/fonts/battle_uppercase.fnt"
+dest_files=["res://.godot/imported/battle_uppercase.fnt-4fabc0a8d8979fa3c22fb9658e9f7840.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

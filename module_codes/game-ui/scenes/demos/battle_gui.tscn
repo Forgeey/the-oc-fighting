@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle_page.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/components/battle_gauge.tscn" id="2_gauge"]
 [ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="3_theme"]
+[ext_resource type="PackedScene" path="res://scenes/components/battle_combo.tscn" id="4_combo"]
 
 [node name="BattlePage" type="Control"]
 layout_mode = 3
@@ -260,6 +261,28 @@ layout_mode = 2
 tooltip_text = "G 演示 2P 大招；每次消耗一格能量"
 mirrored = true
 segments = 3
+
+[node name="Combo1P" parent="." instance=ExtResource("4_combo")]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 0.32
+anchor_bottom = 0.32
+offset_left = 48.0
+offset_right = 272.0
+offset_bottom = 112.0
+
+[node name="Combo2P" parent="." instance=ExtResource("4_combo")]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.32
+anchor_right = 1.0
+anchor_bottom = 0.32
+offset_left = -272.0
+offset_right = -48.0
+offset_bottom = 112.0
+grow_horizontal = 0
+mirrored = true
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

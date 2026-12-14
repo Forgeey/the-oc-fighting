@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="2_theme"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/demos/settings_page.tscn" id="5_settings"]
 [ext_resource type="Script" path="res://scripts/input_hint.gd" id="6_input_hint"]
 [ext_resource type="PackedScene" path="res://scenes/demos/battle_gui.tscn" id="7_battle"]
+[ext_resource type="Script" path="res://scripts/interface_audio.gd" id="8_audio"]
 
 [node name="GuiDemo" type="Control"]
 layout_mode = 3
@@ -73,3 +74,4 @@ script = ExtResource("6_input_hint")
 [node name="InterfaceAudio" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 bus = &"Effects"
+script = ExtResource("8_audio")

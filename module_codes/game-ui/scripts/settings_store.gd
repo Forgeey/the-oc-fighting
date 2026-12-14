@@ -23,7 +23,7 @@ const DEFINITIONS: Array[Dictionary] = [
 	{"key": "light_attack", "category": "controls", "label": "轻攻击", "hint": "战斗操作", "description": "设置轻攻击的演示按键。点击后按下新键，Esc 取消。按键不可重复；当前未接入实际战斗。", "kind": "key", "default": KEY_J},
 	{"key": "heavy_attack", "category": "controls", "label": "重攻击", "hint": "战斗操作", "description": "设置重攻击的演示按键。点击后按下新键，Esc 取消。按键不可重复；当前未接入实际战斗。", "kind": "key", "default": KEY_K},
 	{"key": "special_attack", "category": "controls", "label": "特殊技", "hint": "战斗操作", "description": "设置特殊技的演示按键。点击后按下新键，Esc 取消。按键不可重复；当前未接入实际战斗。", "kind": "key", "default": KEY_L},
-	{"key": "interface_sounds", "category": "accessibility", "label": "界面音效", "hint": "导航和按钮操作时播放提示音", "description": "导航和按钮操作时播放提示音，切换时即时预览。应用后保存；放弃更改会恢复原设置。", "kind": "toggle", "default": true},
+	{"key": "interface_sounds", "category": "accessibility", "label": "界面音效", "hint": "选择与确认时播放提示音", "description": "鼠标选择、键盘导航和确认操作时播放不同提示音，切换时即时预览。关闭后仍可主动试听；应用后保存，放弃更改会恢复原设置。", "kind": "toggle", "default": true},
 	{"key": "show_hints", "category": "accessibility", "label": "操作提示", "hint": "显示页面底部的操作提示", "description": "显示页面底部的键盘操作提示，切换时即时预览。应用后保存；放弃更改会恢复原设置。", "kind": "toggle", "default": true},
 ]
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]

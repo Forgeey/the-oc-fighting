@@ -16,7 +16,7 @@ const DESCRIPTION_WIDTH: float = 264.0
 signal exit_requested
 signal preview_requested(values: Dictionary)
 signal settings_applied(values: Dictionary)
-signal sound_requested(preview: bool)
+signal sound_requested(kind: StringName)
 signal input_hint_changed
 
 var draft: Dictionary = {}
@@ -51,7 +51,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	_reset_button.pressed.connect(reset_defaults)
 	_apply_button.pressed.connect(apply_settings)
-	_audio_test.pressed.connect(func() -> void: sound_requested.emit(true))
+	_audio_test.pressed.connect(func() -> void: sound_requested.emit(GuiInterfaceAudio.PREVIEW))
 	_build_modals()
 
 
@@ -114,7 +114,7 @@ func select_category(category_id: String, play_sound: bool = true) -> void:
 	_scroll.scroll_vertical = 0
 	_update_actions()
 	if play_sound:
-		sound_requested.emit(false)
+		sound_requested.emit(GuiInterfaceAudio.SELECT)
 
 
 func get_setting_editor(key: String) -> Control:
@@ -158,7 +158,7 @@ func apply_settings() -> bool:
 	draft = _store.values.duplicate(true)
 	_update_actions()
 	settings_applied.emit(_store.values.duplicate(true))
-	sound_requested.emit(false)
+	sound_requested.emit(GuiInterfaceAudio.CONFIRM)
 	return true
 
 
@@ -167,7 +167,7 @@ func reset_defaults() -> void:
 	select_category(current_category, false)
 	preview_requested.emit(draft.duplicate(true))
 	_update_actions()
-	sound_requested.emit(false)
+	sound_requested.emit(GuiInterfaceAudio.CONFIRM)
 
 
 func request_exit() -> void:
@@ -217,7 +217,7 @@ func _on_value_changed(key: String, value: Variant) -> void:
 	_update_actions()
 	preview_requested.emit(draft.duplicate(true))
 	if not key.ends_with("volume"):
-		sound_requested.emit(false)
+		sound_requested.emit(GuiInterfaceAudio.CONFIRM)
 
 
 func _update_resolution_state() -> void:
@@ -416,7 +416,7 @@ func _finish_key_capture(key: String) -> void:
 	get_setting_editor(key).grab_focus()
 	_update_actions()
 	preview_requested.emit(draft.duplicate(true))
-	sound_requested.emit(false)
+	sound_requested.emit(GuiInterfaceAudio.CONFIRM)
 
 
 func _cancel_capture() -> void:

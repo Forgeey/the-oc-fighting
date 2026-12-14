@@ -8,6 +8,7 @@ const MAX_ENERGY: int = 3
 const ROUND_SECONDS: int = 99
 const HIT_SHAKE_DURATION: float = 0.12
 const HIT_SHAKE_OFFSETS: Array[float] = [3.0, -2.0, 1.5, -1.0, 0.5, 0.0]
+const COMBO_WINDOW: float = 1.0
 const DEMO_ACTIONS: Array[StringName] = [
 	&"battle_hit_1p", &"battle_hit_2p", &"battle_super_1p", &"battle_super_2p", &"battle_reset",
 ]
@@ -21,12 +22,18 @@ const DEMO_KEYS: Dictionary = {
 
 signal exit_requested
 signal state_changed
+signal combo_updated(attacker: int, hits: int, damage: int)
+signal combo_ended(attacker: int)
 
 var health: Array[int] = [MAX_HEALTH, MAX_HEALTH]
 var energy: Array[int] = [MAX_ENERGY, MAX_ENERGY]
 var round_wins: Array[int] = [0, 0]
 var time_left: int = ROUND_SECONDS
 var round_over: bool = false
+var combo_attacker: int = -1
+var combo_hits: int = 0
+var combo_damage: int = 0
+var _combo_time_left: float = 0.0
 var _elapsed: float = 0.0
 var _announcement_tween: Tween
 var _damage_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -41,10 +48,13 @@ var _health_shake_tweens: Array[Tween] = [null, null]
 @onready var _timer: Label = %RoundTimer
 @onready var _announcement: PanelContainer = %Announcement
 @onready var _announcement_text: Label = %AnnouncementText
+@onready var _combo_displays: Array[GuiBattleCombo] = [%Combo1P, %Combo2P]
 
 
 func _ready() -> void:
 	_damage_rng.randomize()
+	combo_updated.connect(_on_combo_updated)
+	combo_ended.connect(_on_combo_ended)
 	for hud: Control in _health_huds:
 		hud.minimum_size_changed.connect(_sync_health_hud_size.bind(hud))
 		_sync_health_hud_size(hud)
@@ -109,7 +119,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_visible_in_tree() or round_over:
+	if not is_visible_in_tree():
+		return
+	if combo_attacker >= 0:
+		_combo_time_left = maxf(0.0, _combo_time_left - delta)
+		if is_zero_approx(_combo_time_left):
+			_end_combo()
+	if round_over:
 		return
 	_elapsed += delta
 	var remaining := maxi(0, ROUND_SECONDS - int(_elapsed))
@@ -134,10 +150,44 @@ func _take_hit(player: int) -> void:
 	_health_labels[player].text = "%d / %d" % [health[player], MAX_HEALTH]
 	if health[player] < previous:
 		_shake_health_hud(player)
+		_register_combo_hit(1 - player, previous - health[player])
 	if health[player] == 0:
 		_finish_round(1 - player, "K.O.")
 	else:
 		state_changed.emit()
+
+
+func _register_combo_hit(attacker: int, damage: int) -> void:
+	if combo_attacker != attacker:
+		_end_combo()
+		combo_attacker = attacker
+	combo_hits += 1
+	combo_damage += damage
+	_combo_time_left = COMBO_WINDOW
+	combo_updated.emit(combo_attacker, combo_hits, combo_damage)
+
+
+func _end_combo() -> void:
+	if combo_attacker < 0:
+		return
+	var attacker := combo_attacker
+	_clear_combo_state()
+	combo_ended.emit(attacker)
+
+
+func _clear_combo_state() -> void:
+	combo_attacker = -1
+	combo_hits = 0
+	combo_damage = 0
+	_combo_time_left = 0.0
+
+
+func _on_combo_updated(attacker: int, hits: int, damage: int) -> void:
+	_combo_displays[attacker].show_combo(hits, damage)
+
+
+func _on_combo_ended(attacker: int) -> void:
+	_combo_displays[attacker].finish_combo()
 
 
 func _use_super(player: int) -> void:
@@ -215,6 +265,9 @@ func _show_announcement(text: String, persistent: bool = false) -> void:
 
 
 func _stop_effects() -> void:
+	_clear_combo_state()
+	for display: GuiBattleCombo in _combo_displays:
+		display.reset_combo()
 	if _announcement_tween != null:
 		_announcement_tween.kill()
 		_announcement_tween = null
