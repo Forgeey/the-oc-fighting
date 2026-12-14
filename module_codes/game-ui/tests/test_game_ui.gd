@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const MODAL_SCENE := preload("res://scenes/components/modal.tscn")
 
 var _failures: int = 0
 var _checks: int = 0
@@ -27,12 +28,16 @@ func _run() -> void:
 	_main.settings_store.save_path = _config_path
 	root.add_child(_main)
 	await _settle()
-	_check(_main.navigation_page.visible and not _main.settings_page.visible, "startup opens navigation")
+	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible, "startup opens navigation")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "main scene is configured")
 	_test_theme()
 	_test_page_masks()
 	_test_input_hints(false)
+	await _test_navigation()
+	await _test_modal_component()
 	await _test_selection_glow()
+	await _test_clickable_hints()
+	await _test_battle_gui()
 	await _capture("navigation")
 	_check(root.gui_get_focus_owner() == _main.navigation_page.settings_button, "navigation starts with keyboard focus")
 	await _key(KEY_ENTER)
@@ -153,6 +158,9 @@ func _run() -> void:
 	await _click(page.get_node("%ApplyButton"))
 	_check(page.is_dirty() and _main.settings_store.values.master_volume == 37, "failed save preserves saved and staged data")
 	_check(page.get_node("%ErrorMessage").visible and "保存失败" in page.get_node("%ErrorMessage").text, "failed save is visible to the user")
+	await _request_settings_exit()
+	await _click(page.get_node("ExitOverlay/Center/Panel/Margin/Content/Actions/SaveAndExitButton"))
+	_check(page.visible and page.is_dirty() and not page.get_node("ExitOverlay").visible and page.get_node("%ErrorMessage").visible, "failed apply and return finishes the dialog animation and retains the draft with feedback")
 	_main.settings_store.save_path = _config_path
 	(page.get_setting_editor("master_volume") as HSlider).value = 37
 	page.get_setting_editor("master_volume").grab_focus()
@@ -190,20 +198,19 @@ func _run() -> void:
 	_test_description("interface_sounds")
 	await _test_sidebar(false)
 	await _capture("accessibility")
-	await _click(page.get_node("%BackButton"))
+	await _request_settings_exit()
 	_check(page.get_node("ExitOverlay").visible and page.visible, "pending changes open a return dialog")
 	_test_description("interface_sounds")
 	await _key(KEY_ESCAPE)
 	_check(not page.get_node("ExitOverlay").visible and page.visible and page.is_dirty(), "Escape cancels the exit dialog before changing page focus")
-	await _key(KEY_ESCAPE)
-	_check(page.sidebar_has_focus() and page.current_category == "accessibility" and page.is_dirty(), "Escape from the back button restores sidebar focus")
-	await _click(page.get_node("%BackButton"))
+	_check(page.sidebar_has_focus() and page.current_category == "accessibility" and page.is_dirty(), "cancelling the return dialog restores the current sidebar focus")
+	await _request_settings_exit()
 	await _key(KEY_TAB)
 	_check(page.get_node("ExitOverlay").is_ancestor_of(root.gui_get_focus_owner()), "modal retains keyboard focus")
 	await _capture("pending-changes")
 	await _click(page.get_node("ExitOverlay/Center/Panel/Margin/Content/Actions/ContinueButton"))
 	_check(not page.get_node("ExitOverlay").visible and page.is_dirty(), "continue editing retains the draft")
-	await _click(page.get_node("%BackButton"))
+	await _request_settings_exit()
 	await _click(page.get_node("ExitOverlay/Center/Panel/Margin/Content/Actions/DiscardButton"))
 	_check(_main.navigation_page.visible and not page.visible, "discard returns to navigation")
 	_check(_main.get_node("%InputHint").visible and _main._preview_values.interface_sounds, "discard restores live previews")
@@ -213,7 +220,7 @@ func _run() -> void:
 	await _click(page.get_node("%ResetButton"))
 	_check(page.draft == GuiSettingsStore.defaults() and page.is_dirty(), "reset stages defaults for every category")
 	_check(_main.settings_store.values.master_volume == 38, "reset does not save automatically")
-	await _click(page.get_node("%BackButton"))
+	await _request_settings_exit()
 	await _click(page.get_node("ExitOverlay/Center/Panel/Margin/Content/Actions/SaveAndExitButton"))
 	_check(_main.navigation_page.visible and _main.settings_store.values == GuiSettingsStore.defaults(), "apply and return saves defaults")
 	_check(reloaded.load_settings() == OK and reloaded.values == GuiSettingsStore.defaults(), "default values persist")
@@ -222,6 +229,7 @@ func _run() -> void:
 	await _test_sidebar(true)
 	root.size = Vector2i(960, 540)
 	await _settle()
+	_test_navigation_layout()
 	_test_layout()
 	_test_input_hints(true)
 	await _capture("settings-960")
@@ -249,6 +257,16 @@ func _run() -> void:
 	await _key(KEY_ESCAPE)
 	_check(page.visible and page.sidebar_has_focus() and page.current_category == "display", "first Escape returns to the sidebar in a narrow window")
 	await _test_sidebar(true)
+	var narrow_hint := _main.get_node("%InputHint") as GuiInputHint
+	await _click(narrow_hint.get_node("Items/EnterListHint/Icons/RightButton"))
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("window_mode"), "narrow window can enter configuration through the hint icon")
+	await _click(narrow_hint.get_node("Items/TabHint/Text"))
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("resolution"), "narrow window can advance focus through hint text")
+	await _click(narrow_hint.get_node("Items/TabHint/Icons/KeyboardButton"), true)
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("window_mode"), "narrow window supports Shift clicking a hint icon")
+	await _click(narrow_hint.get_node("Items/BackHint/Icons/BackButton"))
+	await _test_sidebar(true)
+	await _capture("clickable-hints-960")
 	await _key(KEY_ESCAPE)
 	_check(_main.navigation_page.visible, "Escape returns when there are no pending changes")
 	_check(not (page.get_node("%Categories/DisplayCategoryButton/SelectionGlow") as GuiButtonGlow)._active and not (page.get_setting_editor("vsync").get_node("SelectionGlow") as GuiButtonGlow)._active, "hidden settings stop selection glows for active controls")
@@ -280,6 +298,139 @@ func _test_validation() -> void:
 	store.save_path = path
 	_check(store.load_settings() == OK and store.values.window_mode == 0 and store.values.master_volume == 0, "stored invalid values are sanitized on load")
 	DirAccess.remove_absolute(path)
+
+
+func _test_navigation() -> void:
+	var navigation := _main.navigation_page
+	var quit_button := navigation.get_node("%QuitButton") as Button
+	var dialog := navigation.get_node("%QuitDialog") as GuiModal
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_test_navigation_layout()
+	_check(navigation.settings_button.size.x > quit_button.size.x, "focused navigation entry is wider like the game menu")
+	_check(is_equal_approx(navigation.settings_button.get_global_rect().get_center().y, navigation.get_global_rect().get_center().y), "selected menu entry occupies the center slot")
+	_check(navigation.get_node_or_null("Center/NavigationPanel") == null, "navigation entries have no enclosing card")
+	for button: Button in [navigation.settings_button, navigation.battle_button, quit_button]:
+		_check(button.icon == null and button.get_theme_stylebox("normal") is StyleBoxFlat, "%s uses the settings color blocks without game button textures" % button.name)
+	await _key(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == navigation.battle_button, "Down selects the implemented battle GUI demo")
+	await _key(KEY_DOWN)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(root.gui_get_focus_owner() == quit_button and quit_button.size.x > navigation.settings_button.size.x, "Down moves selection to the larger exit entry")
+	_check(is_equal_approx(quit_button.get_global_rect().get_center().y, navigation.get_global_rect().get_center().y), "menu moves the new selection to the center")
+	await _capture("navigation-exit-selected")
+	await _key(KEY_ENTER)
+	_check(dialog.visible and dialog.scene_file_path == MODAL_SCENE.resource_path, "Enter on exit opens the shared modal")
+	_check(root.gui_get_focus_owner().name == "KeepPlayingButton", "exit dialog starts on the cancel action")
+	_check(_main.get_node("%InputHint/Items/BackHint/Text").text == "Esc 取消", "navigation hint gives the modal cancellation priority")
+	await _key(KEY_TAB)
+	_check(dialog.is_ancestor_of(root.gui_get_focus_owner()) and root.gui_get_focus_owner().name == "ConfirmQuitButton", "exit dialog keeps Tab within its actions")
+	await _capture("quit-dialog")
+	await _key(KEY_ESCAPE)
+	_check(not dialog.visible and navigation.visible and root.gui_get_focus_owner() == quit_button, "Escape fades out the exit dialog and restores the selected entry")
+	_check(_main.get_node("%InputHint/Items/BackHint/Text").text == "Esc 退出", "closing the exit modal restores the navigation hint")
+	await _key(KEY_ESCAPE)
+	_check(dialog.visible, "Escape from navigation opens the exit confirmation")
+	await _click(dialog.get_node("Center/Panel/Margin/Content/Actions/KeepPlayingButton"))
+	_check(not dialog.visible and navigation.visible, "mouse cancels exit through the shared modal")
+	await _click(quit_button)
+	_check(dialog.visible, "mouse opens the exit confirmation")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(root.gui_get_focus_owner() == navigation.settings_button, "Up restores focus to the settings entry")
+
+
+func _test_navigation_layout() -> void:
+	var navigation := _main.navigation_page
+	var settings := navigation.settings_button
+	var quit_button := navigation.get_node("%QuitButton") as Button
+	_check(navigation.get_node("%MenuTitle").global_position.x < navigation.size.x * 0.5, "navigation title remains at the game's upper-left position")
+	_check(settings.global_position.x > navigation.size.x * 0.6 and quit_button.global_position.x > navigation.size.x * 0.6, "navigation entries are on the right like the game menu")
+	_check(is_equal_approx(settings.get_global_rect().end.x, quit_button.get_global_rect().end.x) and settings.get_global_rect().end.x < navigation.get_global_rect().end.x, "navigation entries align inside the right viewport edge")
+	_check(settings.get_global_rect().end.y <= quit_button.global_position.y and quit_button.get_global_rect().end.y < navigation.get_global_rect().end.y, "navigation color blocks fit without overlapping")
+
+
+func _test_modal_component() -> void:
+	var host := Control.new()
+	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var modal := MODAL_SCENE.instantiate() as GuiModal
+	host.add_child(modal)
+	modal.title_text = "公共弹窗"
+	modal.description_text = "独立场景使用相同的遮罩、动画和键盘焦点。"
+	var close_button := modal.add_action("关闭", "CloseButton", modal.close)
+	modal.add_action("确认", "ConfirmButton", modal.close, true)
+	var notices: Array[int] = [0, 0]
+	modal.opened.connect(func() -> void: notices[0] += 1)
+	modal.closed.connect(func() -> void: notices[1] += 1)
+	await _settle()
+	var panel := modal.get_node("%Panel") as PanelContainer
+	var mask := modal.get_node("%Dim") as ColorRect
+	_check(_main.settings_page.get_node("%ExitOverlay") is GuiModal and _main.settings_page.get_node("%CaptureOverlay") is GuiModal, "settings return and rebinding use the public modal component")
+	_check(mask.color.r == 0 and mask.color.g == 0 and mask.color.b == 0 and mask.color.a > 0 and mask.color.a < 0.64, "shared modal mask is lighter than the original mask")
+	modal.open(close_button)
+	_check(modal.visible and is_zero_approx(modal.modulate.a) and panel.global_position.y >= root.get_visible_rect().end.y - 1, "modal starts transparent below the viewport")
+	_check(root.gui_get_focus_owner() == close_button and modal.get_node("%Title").text == "公共弹窗", "standalone modal accepts content and initial focus")
+	await create_timer(0.07).timeout
+	_check(modal.modulate.a > 0 and modal.modulate.a < 1 and panel.global_position.y < root.get_visible_rect().end.y, "modal flies upward while fading in")
+	await _capture("modal-entering", false)
+	await create_timer(GuiModal.OPEN_DURATION).timeout
+	_check(is_equal_approx(modal.modulate.a, 1) and panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()) and notices[0] == 1, "modal settles at the viewport center and opens once")
+	_check(mask.get_global_rect() == _main.get_global_rect(), "modal mask covers the entire viewport")
+	await _key(KEY_TAB)
+	await _key(KEY_DOWN)
+	_check(modal.is_ancestor_of(root.gui_get_focus_owner()), "modal traps Tab and directional focus")
+	_main.navigation_page.settings_button.grab_focus()
+	await _settle()
+	_check(modal.is_ancestor_of(root.gui_get_focus_owner()), "modal recovers focus moved to the background")
+	await _click(_main.navigation_page.settings_button)
+	_check(modal.visible and _main.navigation_page.visible, "modal mask blocks clicks on the page below")
+	var completion: Array[int] = [0]
+	var centered_y := panel.global_position.y
+	modal.close(func() -> void: completion[0] += 1)
+	_check(modal.visible and modal.is_closing() and completion[0] == 0, "closing keeps the mask active and defers the action")
+	await _key(KEY_ESCAPE, false, false)
+	await _key(KEY_ENTER, false, false)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = _main.navigation_page.settings_button.get_global_rect().get_center()
+		event.global_position = event.position
+		root.push_input(event, true)
+	await create_timer(GuiModal.CLOSE_DURATION * 0.5).timeout
+	_check(modal.visible and modal.modulate.a > 0 and modal.modulate.a < 1 and panel.global_position.y > centered_y, "modal flies downward while fading out")
+	_check(_main.navigation_page.visible and completion[0] == 0, "closing animation blocks repeated keys and background clicks")
+	await _capture("modal-exiting", false)
+	await create_timer(GuiModal.CLOSE_DURATION).timeout
+	_check(not modal.visible and completion[0] == 1 and notices[1] == 1 and root.gui_get_focus_owner() == _main.navigation_page.settings_button, "modal hides and restores focus before completing its action once")
+	modal.open(close_button)
+	await create_timer(0.06).timeout
+	var stale_action: Array[int] = [0]
+	modal.close(func() -> void: stale_action[0] += 1)
+	var interrupted_position := panel.global_position
+	var interrupted_opacity := modal.modulate.a
+	modal.open(close_button)
+	_check(panel.global_position.is_equal_approx(interrupted_position) and is_equal_approx(modal.modulate.a, interrupted_opacity), "reopening interrupts exit without a position or opacity jump")
+	await create_timer(GuiModal.OPEN_DURATION + 0.04).timeout
+	_check(modal.visible and not modal.is_closing() and stale_action[0] == 0, "reopening cancels the previous exit action")
+	root.size = Vector2i(960, 540)
+	await _settle()
+	_check(mask.get_global_rect() == _main.get_global_rect() and panel.get_global_rect().get_center().is_equal_approx(_main.get_global_rect().get_center()), "narrow viewport keeps the shared mask full-size and the modal centered")
+	await _capture("modal-960")
+	modal.close(func() -> void: stale_action[0] += 1)
+	host.hide()
+	await create_timer(GuiModal.CLOSE_DURATION + 0.04).timeout
+	_check(not modal.visible and not modal.is_transitioning() and stale_action[0] == 0, "hiding the host stops modal input and cancels unfinished actions")
+	host.show()
+	await _settle()
+	_check(not modal.visible, "showing a hidden host does not reopen its modal")
+	root.size = Vector2i(1280, 720)
+	host.queue_free()
+	_main.navigation_page.settings_button.grab_focus()
+	await _settle()
 
 
 func _test_theme() -> void:
@@ -318,7 +469,7 @@ func _test_layout() -> void:
 
 
 func _test_page_masks() -> void:
-	for page: Control in [_main.navigation_page, _main.settings_page]:
+	for page: Control in [_main.navigation_page, _main.settings_page, _main.battle_page]:
 		var mask := page.get_node("%PageMask") as ColorRect
 		_check(mask.color.r == 0 and mask.color.g == 0 and mask.color.b == 0 and mask.color.a > 0 and mask.color.a < 1, "%s has a translucent black mask" % page.name)
 		_check(mask.get_global_rect() == _main.get_global_rect(), "%s mask covers the viewport" % page.name)
@@ -329,17 +480,441 @@ func _test_input_hints(settings: bool) -> void:
 	var background := hint.get_theme_stylebox("panel") as StyleBoxFlat
 	_check(background != null and background.bg_color.a > 0 and background.bg_color.a < 1, "input hints have a translucent background")
 	var groups := hint.get_node("Items") as HBoxContainer
-	_check(groups.get_child_count() == (5 if settings else 3), "input hints show separate action groups for the current page")
+	_check(groups.get_child_count() == (5 if settings else 4), "input hints show separate action groups for the current page")
 	for index: int in range(groups.get_child_count()):
 		var group := groups.get_child(index) as HBoxContainer
 		_check(not group.get_node("Text").text.is_empty() and group.get_node("Icons").get_child_count() > 0, "%s combines icons and text" % group.name)
-		for icon: TextureRect in group.get_node("Icons").get_children():
-			_check(icon.texture != null and icon.texture.resource_path.begins_with("res://assets/ui/godot/"), "%s uses Godot default icons" % group.name)
+		_check(group.get_node("Text") is Button and group.get_node("Text").focus_mode == Control.FOCUS_NONE, "%s text is clickable without taking keyboard focus" % group.name)
+		for icon: Button in group.get_node("Icons").get_children():
+			_check(icon.icon != null and icon.icon.resource_path.begins_with("res://assets/ui/godot/"), "%s uses Godot default icons" % group.name)
+			_check(icon.focus_mode == Control.FOCUS_NONE and icon.has_node("SelectionGlow") and not icon.has_node("SelectionGlow/WhiteLight"), "%s icon button preserves focus and uses a transparent glow" % icon.name)
 		if index > 0:
 			var previous := groups.get_child(index - 1) as Control
 			_check(group.global_position.x - previous.get_global_rect().end.x >= 27, "input hint groups are separated by spacing")
 	_check(hint.get_global_rect().end.x <= _main.get_global_rect().end.x and hint.get_global_rect().end.y <= _main.get_global_rect().end.y, "input hints fit the viewport")
-	_check(hint.mouse_filter == Control.MOUSE_FILTER_IGNORE and hint.focus_mode == Control.FOCUS_NONE, "input hints do not intercept navigation")
+	_check(hint.mouse_filter != Control.MOUSE_FILTER_IGNORE and hint.focus_mode == Control.FOCUS_NONE, "input hints accept mouse clicks without entering keyboard navigation")
+
+
+func _test_clickable_hints() -> void:
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var navigation := _main.navigation_page
+	var page := _main.settings_page
+	var original_actions := InputMap.get_actions()
+	var cancel_events := InputMap.action_get_events(&"ui_cancel")
+	var down_button := hint.get_node("Items/SelectHint/Icons/DownButton") as Button
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = down_button.get_global_rect().get_center()
+	press.global_position = press.position
+	root.push_input(press, true)
+	await _settle()
+	_check(root.gui_get_focus_owner() == navigation.settings_button and (down_button.get_node("SelectionGlow") as GuiButtonGlow)._active, "pressing a hint preserves menu focus and plays its transparent glow")
+	press.pressed = false
+	root.push_input(press, true)
+	await _settle()
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(root.gui_get_focus_owner() == navigation.battle_button, "clicking the down hint selects the next menu entry")
+	await _click(hint.get_node("Items/SelectHint/Icons/UpButton"))
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(root.gui_get_focus_owner() == navigation.settings_button, "clicking the up hint selects the previous entry")
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	_check(page.visible and page.sidebar_has_focus(), "clicking the confirm icon opens the selected settings demo")
+	await _click(hint.get_node("Items/CategoryHint/Icons/DownButton"))
+	_check(page.current_category == "audio" and page.sidebar_has_focus(), "clicking down switches the focused sidebar category")
+	await _click(hint.get_node("Items/CategoryHint/Icons/UpButton"))
+	await _click(hint.get_node("Items/CategoryHint/Text"))
+	_check(page.current_category == "audio", "clicking the selection text performs the displayed operation")
+	await _click(hint.get_node("Items/CategoryHint/Icons/UpButton"))
+	await _click(hint.get_node("Items/EnterListHint/Icons/RightButton"))
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("window_mode") and not page.sidebar_has_focus(), "clicking right enters configuration without focusing the hint")
+	_check(hint.get_node("Items/EnterListHint/Text").disabled, "enter-configuration hint is disabled after entering the list")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	_check((page.get_setting_editor("window_mode") as OptionButton).get_popup().visible, "clicking confirm text opens a focused dropdown")
+	await _click(hint.get_node("Items/BackHint/Icons/BackButton"))
+	_check(not (page.get_setting_editor("window_mode") as OptionButton).get_popup().visible and not page.sidebar_has_focus() and page.visible, "clicking Escape closes a dropdown before leaving configuration")
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	var popup := (page.get_setting_editor("window_mode") as OptionButton).get_popup()
+	popup.set_focused_item(0)
+	await _click(hint.get_node("Items/CategoryHint/Icons/DownButton"))
+	_check(popup.visible and popup.get_focused_item() == 1 and page.current_category == "display", "clicking down selects a dropdown item without changing category")
+	await _click(hint.get_node("Items/CategoryHint/Icons/UpButton"))
+	_check(popup.visible and popup.get_focused_item() == 0, "clicking up selects the previous dropdown item")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	_check(not popup.visible and page.draft.window_mode == 0 and not page.sidebar_has_focus(), "clicking confirm chooses the focused dropdown item and preserves control focus")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	await _click(hint.get_node("Items/CategoryHint/Icons/DownButton"))
+	await _key(KEY_ESCAPE)
+	_check(not popup.visible and not page.sidebar_has_focus(), "keyboard Escape retains cancellation priority after using dropdown hint buttons")
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	await _click(page.get_node("%Title"))
+	_check(not popup.visible and page.visible and not page.sidebar_has_focus(), "ordinary outside clicks still dismiss dropdowns after hint interaction")
+	await _click(hint.get_node("Items/TabHint/Icons/KeyboardButton"))
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("resolution"), "clicking Tab moves to the next configuration control")
+	await _click(hint.get_node("Items/TabHint/Text"), true)
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("window_mode"), "Shift clicking Tab moves to the previous control")
+	await _click(hint.get_node("Items/TabHint/Text"))
+	await _click(hint.get_node("Items/TabHint/Icons/KeyboardButton"))
+	_check(root.gui_get_focus_owner() == page.get_setting_editor("vsync"), "clickable hints retain the switch keyboard path")
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	_check(not page.draft.vsync and _main.settings_store.values.vsync, "clicking confirm toggles the focused switch and stages its value")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	_check(page.draft.vsync and not page.is_dirty(), "clicking confirm text restores the switch without applying settings")
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(page.sidebar_has_focus() and page.visible, "clicking Escape returns from configuration to the current category")
+	await _test_sidebar(true)
+	await _capture("clickable-hints")
+	await _click(hint.get_node("Items/CategoryHint/Icons/DownButton"))
+	await _click(hint.get_node("Items/CategoryHint/Icons/DownButton"))
+	_check(page.current_category == "controls", "clickable sidebar navigation reaches key bindings")
+	await _click(page.get_setting_editor("light_attack"))
+	await _click(hint.get_node("Items/TabHint/Text"))
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	_check(not page.get_node("%CaptureOverlay").visible and page.draft.light_attack == KEY_J, "Tab and confirm hints navigate the rebinding modal without binding a navigation key")
+	await _click(page.get_setting_editor("heavy_attack"))
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(not page.get_node("%CaptureOverlay").visible and page.draft.heavy_attack == KEY_K, "clicking Escape cancels rebinding and preserves its value")
+	await _click(hint.get_node("Items/BackHint/Icons/BackButton"))
+	await _click(hint.get_node("Items/CategoryHint/Icons/UpButton"))
+	_check(page.current_category == "audio", "clickable Escape restores sidebar navigation after rebinding")
+	await _click(hint.get_node("Items/EnterListHint/Text"))
+	var master := page.get_setting_editor("master_volume") as HSlider
+	_check(root.gui_get_focus_owner() == master and hint.get_node("Items/ConfirmHint/Text").disabled, "clicking enter text focuses a slider and disables inapplicable confirmation")
+	master.value = 53
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(page.sidebar_has_focus() and page.draft.master_volume == 53, "clicking Escape keeps pending values when restoring sidebar focus")
+	await _click(hint.get_node("Items/BackHint/Icons/BackButton"))
+	_check(page.get_node("%ExitOverlay").visible and hint.get_node("Items/BackHint/Text").text == "Esc 取消", "clicking Escape on the sidebar opens the pending-changes modal")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	_check(not page.get_node("%ExitOverlay").visible and page.sidebar_has_focus() and page.is_dirty(), "clicking confirm continues editing and restores the sidebar")
+	await _click(hint.get_node("Items/BackHint/Text"))
+	await _click(hint.get_node("Items/TabHint/Icons/KeyboardButton"))
+	_check(root.gui_get_focus_owner().name == "SaveAndExitButton", "clicking Tab stays in the pending-changes modal")
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(not page.get_node("%ExitOverlay").visible and page.is_dirty(), "clicking Escape cancels a return modal without losing pending values")
+	await _click(hint.get_node("Items/BackHint/Icons/BackButton"))
+	await _click(hint.get_node("Items/TabHint/Text"), true)
+	_check(root.gui_get_focus_owner().name == "DiscardButton", "Shift clicking Tab selects the modal's previous action")
+	await _click(hint.get_node("Items/ConfirmHint/Text"))
+	_check(navigation.visible and _main.settings_store.values.master_volume == 80, "clicking modal confirmation discards staged changes and returns to navigation")
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(navigation.get_node("%QuitDialog").visible, "clicking the navigation Escape text opens exit confirmation")
+	await _click(hint.get_node("Items/ConfirmHint/Icons/KeyboardButton"))
+	_check(not navigation.get_node("%QuitDialog").visible and navigation.visible, "clicking confirm operates the exit modal's focused cancel action")
+	await _click(hint.get_node("Items/MouseHint/Icons/MouseButton"))
+	_check(page.visible, "clicking the mouse-selection icon opens the current navigation entry")
+	await _click(hint.get_node("Items/CategoryHint/Icons/UpButton"))
+	await _click(hint.get_node("Items/BackHint/Text"))
+	_check(navigation.visible and page.current_category == "display" and not page.is_dirty(), "clickable return leaves the default settings intact")
+	_check(InputMap.get_actions() == original_actions and InputMap.action_get_events(&"ui_cancel") == cancel_events, "clickable hints preserve the existing navigation input map")
+
+
+func _test_battle_gui() -> void:
+	var page := _main.battle_page
+	var navigation := _main.navigation_page
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var original_values := _main.settings_store.values.duplicate(true)
+	var original_actions := InputMap.get_actions()
+	await _click(navigation.battle_button)
+	page._damage_rng.seed = 1729
+	_check(page.visible and not navigation.visible and not _main.settings_page.visible, "battle GUI entry opens the new demo")
+	_check(page.find_child("Title", true, false) == null and page.find_children("*", "Node2D", true, false).is_empty(), "battle demo has no title or game scene")
+	_check(page.health == [1000, 1000] and page.energy == [3, 3] and page.time_left == 99, "battle HUD starts with full health, energy and a round timer")
+	_check(root.gui_get_focus_owner() == page and hint.get_node("Items").get_child_count() == 6, "battle demo focuses its controls and shows clickable battle hints")
+	_test_battle_layout()
+	await _capture("battle-gui")
+	await _test_battle_damage_feedback()
+	await _test_battle_hit_shake()
+	await _test_battle_low_health()
+	await _key(KEY_A)
+	var after_hit_a: int = page.health[0]
+	_check_hit_damage(1000, after_hit_a, "A rolls 10 to 60 damage for 1P")
+	_check(page.health[1] == 1000 and page.get_node("%HealthText1P").text == "%d / 1000" % after_hit_a, "A damages only 1P and updates the health label")
+	var health_1p := page.get_node("%Health1P") as GuiBattleGauge
+	_check(is_equal_approx(health_1p.ratio, float(after_hit_a) / 1000) and health_1p.trail_ratio > health_1p.ratio, "1P hit leaves a delayed damage trail")
+	await _capture("battle-hit-1p")
+	await _key(KEY_D)
+	_check_hit_damage(1000, page.health[1], "D rolls 10 to 60 damage for 2P")
+	_check(page.health[0] == after_hit_a and page.get_node("%HealthText2P").text == "%d / 1000" % page.health[1], "D damages only 2P and updates its health label")
+	await create_timer(1.44).timeout
+	_check(is_equal_approx(health_1p.trail_ratio, health_1p.ratio), "delayed health trail settles after damage")
+	var before_supers: Array[int] = page.health.duplicate()
+	await _key(KEY_F)
+	_check(page.energy == [2, 3] and page.health == before_supers and page.get_node("%AnnouncementText").text == "1P 大招", "F consumes 1P energy and displays its super without simulating an opponent hit")
+	await create_timer(0.20).timeout
+	_check(is_equal_approx(page.get_node("%Energy1P").ratio, 2.0 / 3.0), "1P super animates its segmented energy gauge")
+	await _capture("battle-super-1p")
+	await _key(KEY_G)
+	_check(page.energy == [2, 2] and page.get_node("%AnnouncementText").text == "2P 大招", "G consumes only 2P energy and replaces the super announcement")
+	await create_timer(0.20).timeout
+	await _capture("battle-super-2p")
+	var before_hint_hits: Array[int] = page.health.duplicate()
+	await _click(hint.get_node("Items/Hit1PHint/Text"))
+	await _click(hint.get_node("Items/Hit2PHint/Icons/KeyboardButton"))
+	_check_hit_damage(before_hint_hits[0], page.health[0], "1P hit hint rolls random damage")
+	_check_hit_damage(before_hint_hits[1], page.health[1], "2P hit hint rolls random damage")
+	_check(root.gui_get_focus_owner() == page, "battle hit hint text and icons perform the same actions without taking focus")
+	await _click(hint.get_node("Items/Super1PHint/Icons/KeyboardButton"))
+	await _click(hint.get_node("Items/Super2PHint/Text"))
+	_check(page.energy == [1, 1], "clickable hints invoke each player's super")
+	await _key(KEY_F)
+	await _key(KEY_F)
+	_check(page.energy[0] == 0 and page.get_node("%AnnouncementText").text == "1P 能量不足", "super energy cannot become negative and insufficient energy is visible")
+	await _key(KEY_R)
+	_check(page.health == [1000, 1000] and page.energy == [3, 3] and not page.round_over and not page.get_node("%Announcement").visible, "R resets the demo and clears transient feedback")
+	var repeated := InputEventKey.new()
+	repeated.keycode = KEY_A
+	repeated.physical_keycode = KEY_A
+	repeated.pressed = true
+	repeated.echo = true
+	root.push_input(repeated, true)
+	await _settle()
+	_check(page.health[0] == 1000, "holding a battle key does not generate repeated hits")
+	var rolled_damage: Dictionary = {}
+	for index: int in range(100):
+		if page.round_over:
+			break
+		var before_hit: int = page.health[0]
+		await _key(KEY_A)
+		_check_hit_damage(before_hit, page.health[0], "each repeated key press rolls bounded damage and clamps health at zero")
+		rolled_damage[before_hit - page.health[0]] = true
+	_check(rolled_damage.size() > 1, "damage is rerolled for individual key presses")
+	_check(page.health[0] == 0 and page.round_over and page.round_wins == [0, 1], "depleting 1P health ends the round and awards a 2P round marker")
+	_check(page.get_node("%AnnouncementText").text == "K.O.\n2P 胜" and page.get_node("%Rounds2P/Round1").modulate.a == 1.0, "KO feedback displays the winner and its round marker")
+	_check(hint.get_node("Items/Hit1PHint/Text").disabled and hint.get_node("Items/Super2PHint/Text").disabled, "completed rounds disable hit and super hints")
+	await _key(KEY_D)
+	await _key(KEY_G)
+	_check(page.health[1] == 1000 and page.energy[1] == 3, "finished rounds ignore further hit and super keys")
+	await _capture("battle-ko")
+	await _click(hint.get_node("Items/ResetHint/Text"))
+	_check(page.health == [1000, 1000] and page.round_wins == [0, 0] and not hint.get_node("Items/Hit1PHint/Text").disabled, "clickable reset restores gauges and re-enables demo actions")
+	page._process(99.0)
+	_check(page.time_left == 0 and page.round_over and page.get_node("%AnnouncementText").text == "时间到\n平局", "round timer expiry presents a draw for equal health")
+	await _key(KEY_R)
+	root.size = Vector2i(960, 540)
+	await _settle()
+	_test_battle_layout()
+	await _click(hint.get_node("Items/Hit2PHint/Text"))
+	_check_hit_damage(1000, page.health[1], "narrow-window hit hint applies random damage")
+	_check(page.health[0] == 1000, "battle hints remain clickable in a narrow window")
+	await _capture("battle-gui-960")
+	await _click(hint.get_node("Items/BackHint/Icons/BackButton"))
+	_check(navigation.visible and not page.visible and root.gui_get_focus_owner() == navigation.battle_button, "battle Escape hint returns to its navigation entry")
+	var hidden_health := page.health.duplicate()
+	var hidden_energy := page.energy.duplicate()
+	for code: int in [KEY_A, KEY_D, KEY_F, KEY_G]:
+		await _key(code)
+	_check(page.health == hidden_health and page.energy == hidden_energy and not page.is_processing(), "hidden battle demo stops processing and ignores its keys")
+	root.size = Vector2i(1280, 720)
+	await _click(navigation.battle_button)
+	_check(page.health == [1000, 1000] and page.energy == [3, 3], "reopening the battle demo starts with fresh HUD values")
+	await _key(KEY_ESCAPE)
+	_check(navigation.visible and root.gui_get_focus_owner() == navigation.battle_button, "keyboard Escape returns from the battle demo")
+	_check(_main.settings_store.values == original_values and InputMap.get_actions() == original_actions, "battle UI does not modify saved settings or create combat input actions")
+	await _key(KEY_UP)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(root.gui_get_focus_owner() == navigation.settings_button, "battle tests restore the default navigation selection")
+
+
+func _check_hit_damage(before: int, after: int, message: String) -> void:
+	var damage := before - after
+	_check(after >= 0 and damage >= mini(10, before) and damage <= mini(60, before), message)
+
+
+func _test_battle_damage_feedback() -> void:
+	var page := _main.battle_page
+	var health_1p := page.get_node("%Health1P") as GuiBattleGauge
+	var health_2p := page.get_node("%Health2P") as GuiBattleGauge
+	var original_size := health_1p.size
+	var original_position := health_1p.position
+	await _key(KEY_A, false, false)
+	var first_ratio := float(page.health[0]) / 1000
+	_check_hit_damage(1000, page.health[0], "loss feedback uses the rolled hit damage")
+	_check(health_1p._loss_slices.size() == 1 and is_equal_approx(health_1p.ratio, first_ratio), "each hit creates a separate loss fragment and updates solid health immediately")
+	var loss_color := health_1p.get_theme_color("loss_color", "BattleGauge")
+	_check(loss_color.r > loss_color.g * 3 and loss_color.r > loss_color.b * 3, "lost health uses the shared red foreground color")
+	var slice := health_1p._loss_slices[0]
+	var initial_rect := health_1p._get_loss_rect(slice)
+	_check(is_equal_approx(initial_rect.get_center().y, health_1p.size.y * 0.5) and initial_rect.position.x > health_1p.size.x * 0.7 and initial_rect.size.x < health_1p.size.x * 0.2, "1P loss fragment covers only the lost health and starts at the bar's vertical center")
+	await create_timer(0.10).timeout
+	var grown_rect := health_1p._get_loss_rect(slice)
+	var grown_alpha := health_1p._get_loss_alpha(slice)
+	_check(grown_rect.size.y > initial_rect.size.y and grown_rect.get_center().is_equal_approx(initial_rect.get_center()) and is_equal_approx(grown_rect.size.x, initial_rect.size.x), "lost health expands vertically from its center without widening or moving")
+	_check(grown_alpha > 0 and grown_alpha < 1, "loss height growth and fading start together")
+	_check(health_1p.size == original_size and health_1p.position == original_position, "loss growth never changes the health bar's layout within the shaking HUD")
+	await _capture("battle-loss-growing")
+	await create_timer(0.11).timeout
+	_check(health_1p._get_loss_alpha(slice) > 0 and health_1p._get_loss_alpha(slice) < grown_alpha and health_1p._get_loss_rect(slice).size.y > grown_rect.size.y, "loss fragment keeps growing while fading out")
+	await _capture("battle-loss-fading")
+	await create_timer(0.15).timeout
+	_check(health_1p._loss_slices.is_empty() and is_equal_approx(health_1p.ratio, first_ratio), "loss fragment disappears while actual health stays reduced")
+	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "translucent health remains intact during the first quiet second")
+	await _capture("battle-trail-held")
+	await _key(KEY_A, false, false)
+	await create_timer(0.04).timeout
+	await _key(KEY_A, false, false)
+	_check(health_1p._loss_slices.size() == 2 and is_equal_approx(health_1p.ratio, float(page.health[0]) / 1000), "rapid hits keep independent fragments instead of replacing the previous effect")
+	var older_rect := health_1p._get_loss_rect(health_1p._loss_slices[0])
+	var newer_rect := health_1p._get_loss_rect(health_1p._loss_slices[1])
+	_check(newer_rect.end.x <= older_rect.position.x + 0.01, "consecutive loss fragments retain their separate health ranges")
+	await create_timer(0.56).timeout
+	await _key(KEY_D, false, false)
+	var mirrored_rect := health_2p._get_loss_rect(health_2p._loss_slices[0])
+	_check(mirrored_rect.end.x < health_2p.size.x * 0.3 and is_equal_approx(mirrored_rect.get_center().y, health_2p.size.y * 0.5), "2P loss growth mirrors horizontally while keeping the same vertical center")
+	await _capture("battle-loss-2p")
+	await _key(KEY_F, false, false)
+	health_1p.set_ratio(health_1p.ratio)
+	await create_timer(0.30).timeout
+	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "new hits restart the full one-second quiet period")
+	await create_timer(0.20).timeout
+	_check(health_1p.trail_ratio < 1.0 and health_1p.trail_ratio > health_1p.ratio and health_1p._trail_alpha < 1.0, "trail begins shrinking and fading after one second without a new hit")
+	_check(is_equal_approx(health_2p.trail_ratio, 1.0) and is_equal_approx(health_2p._trail_alpha, 1.0), "other-player hits, supers and unchanged health never restart 1P's timer")
+	await _capture("battle-trail-shrinking")
+	await create_timer(0.45).timeout
+	_check(is_equal_approx(health_1p.trail_ratio, health_1p.ratio) and is_zero_approx(health_1p._trail_alpha), "translucent health shrinks to actual health and disappears")
+	await _key(KEY_R, false, false)
+	await _key(KEY_A, false, false)
+	await _key(KEY_R, false, false)
+	await create_timer(1.10).timeout
+	_check(health_1p._loss_slices.is_empty() and is_equal_approx(health_1p.ratio, 1.0) and is_zero_approx(health_1p._trail_alpha), "reset cancels pending loss fragments and delayed trail callbacks")
+	await _key(KEY_D, false, false)
+	await _key(KEY_ESCAPE)
+	_check(not page.visible and health_2p._loss_slices.is_empty() and is_zero_approx(health_2p._trail_alpha) and not health_2p.is_processing(), "leaving battle clears damage effects and stops their updates")
+	await _click(_main.navigation_page.battle_button)
+
+
+func _test_battle_hit_shake() -> void:
+	var page := _main.battle_page
+	var huds: Array[Control] = [page.get_node("%HealthHUD1P"), page.get_node("%HealthHUD2P")]
+	for player: int in range(2):
+		await _key(KEY_R)
+		var fixed_parts: Array[Control] = [huds[1 - player], page.get_node("%TimerPanel"), page.get_node("%Energy1P"), page.get_node("%Energy2P")]
+		var fixed_origins: Array[Vector2] = []
+		for part: Control in fixed_parts:
+			fixed_origins.append(part.global_position)
+		var hit_key := KEY_A if player == 0 else KEY_D
+		await _key(hit_key, false, false)
+		var tween := page._health_shake_tweens[player]
+		tween.pause()
+		await _settle()
+		var parts: Array[Control] = [huds[player].get_node("Info"), page._health_gauges[player], page._round_markers[player]]
+		var origins: Array[Vector2] = []
+		for part: Control in parts:
+			origins.append(part.global_position)
+		var hud_origin := huds[player].global_position
+		tween.custom_step(0.02)
+		await _settle()
+		var offset := huds[player].global_position - hud_origin
+		_check(offset.x > 0 and offset.x <= 3.0 and is_zero_approx(offset.y), "a hit starts a small horizontal shake for the damaged player's HUD")
+		for index: int in range(parts.size()):
+			_check(parts[index].global_position.is_equal_approx(origins[index] + offset), "health, player information and round markers move together")
+		for index: int in range(fixed_parts.size()):
+			_check(fixed_parts[index].global_position.is_equal_approx(fixed_origins[index]), "a hit leaves the opponent, timer and energy bars in place")
+		await _capture("battle-hit-shake-%dp" % (player + 1))
+		tween.custom_step(0.02)
+		await _settle()
+		_check(huds[player].position.x < 0, "the hit shake swings back in the opposite direction")
+		if player == 1:
+			var shake_offset := huds[player].position.x
+			root.size = Vector2i(960, 540)
+			await _settle()
+			_check(is_equal_approx(huds[player].position.x, shake_offset), "resizing preserves the shake without moving the HUD's layout slot")
+			_test_battle_layout()
+			await _capture("battle-hit-shake-960")
+			root.size = Vector2i(1280, 720)
+			await _settle()
+		await _key(hit_key, false, false)
+		_check(not tween.is_valid() and page._health_shake_tweens[player] != tween and is_zero_approx(huds[player].position.x), "another hit restarts the shake without accumulating position offsets")
+		await create_timer(0.16).timeout
+		_check(is_zero_approx(huds[player].position.x) and is_zero_approx(huds[1 - player].position.x) and not page._health_shake_tweens[player].is_running(), "the faster shake automatically returns the HUD within 0.16 seconds")
+	await _key(KEY_R)
+
+
+func _test_battle_low_health() -> void:
+	var page := _main.battle_page
+	var health_1p := page.get_node("%Health1P") as GuiBattleGauge
+	var health_2p := page.get_node("%Health2P") as GuiBattleGauge
+	health_2p._warning_rng.seed = 1729
+	page.health = [200, 199]
+	page._refresh_hud(false)
+	var first_color := health_2p._get_fill_color()
+	health_2p._process(0.01)
+	_check(health_2p._get_fill_color().is_equal_approx(first_color), "low-health brightness stays fixed between flashes without interpolation")
+	await _settle()
+	var normal_color := health_1p.get_theme_color("fill_color", "BattleGauge")
+	_check(health_1p._get_fill_color().is_equal_approx(normal_color) and not health_1p.is_processing(), "exactly 20 percent health keeps its normal color without blinking")
+	var red_color := health_2p._get_fill_color()
+	_check(red_color.r > red_color.g * 3 and red_color.r > red_color.b * 3 and health_2p.is_processing(), "health below 20 percent is red and starts a warning pulse")
+	await _capture("battle-low-health-threshold")
+	var lowest_alpha := 1.0
+	var highest_alpha := 0.0
+	var captured_pulse := false
+	var warning_changes := 0
+	var dim_levels: Dictionary = {}
+	var previous_alpha := health_2p._get_fill_color().a
+	var abrupt_levels_only := true
+	var deadline := Time.get_ticks_msec() + 1100
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+		var color := health_2p._get_fill_color()
+		lowest_alpha = minf(lowest_alpha, color.a)
+		highest_alpha = maxf(highest_alpha, color.a)
+		abrupt_levels_only = abrupt_levels_only and (is_equal_approx(color.a, 1.0) or (color.a >= 0.72 and color.a <= 0.86))
+		if not is_equal_approx(color.a, previous_alpha):
+			warning_changes += 1
+			previous_alpha = color.a
+			if color.a < 1.0:
+				dim_levels[color.a] = true
+		if not captured_pulse and color.a < 0.8:
+			captured_pulse = true
+			await _capture("battle-low-health-pulse")
+	_check(highest_alpha - lowest_alpha > 0.15 and lowest_alpha >= 0.72 and highest_alpha <= 1.0, "low health blinks lightly without disappearing")
+	_check(warning_changes >= 6 and dim_levels.size() >= 3 and abrupt_levels_only, "red health flashes frequently with random brightness and instant changes")
+	_check(health_2p._loss_slices.is_empty() and health_2p.is_processing() and page.health == [200, 199], "the low-health pulse continues between hits without changing health")
+	await _key(KEY_A)
+	_check(health_1p._has_low_health() and health_1p._get_fill_color().r > health_1p._get_fill_color().g * 3 and page.health[1] == 199, "a hit that crosses below 20 percent immediately turns only that health bar red")
+	await create_timer(GuiBattleGauge.LOSS_DURATION + 0.06).timeout
+	_check(health_1p._loss_slices.is_empty() and health_1p.is_processing(), "the low-health pulse continues after the red loss animation finishes")
+	await _capture("battle-low-health-both")
+	root.size = Vector2i(960, 540)
+	await _settle()
+	_test_battle_layout()
+	await _capture("battle-low-health-960")
+	root.size = Vector2i(1280, 720)
+	page.health[0] = 200
+	page._refresh_hud(false)
+	_check(health_1p._get_fill_color().is_equal_approx(normal_color) and not health_1p.is_processing() and health_2p.is_processing(), "recovering to 20 percent stops the warning only for that player")
+	page.health[1] = 0
+	page._refresh_hud(false)
+	_check(not health_2p._has_low_health() and not health_2p.is_processing(), "an empty health bar stops pulsing")
+	var energy_1p := page.get_node("%Energy1P") as GuiBattleGauge
+	energy_1p.set_ratio(0.1, false)
+	_check(energy_1p._get_fill_color().is_equal_approx(normal_color) and not energy_1p.is_processing(), "low energy does not use the health warning")
+	await _key(KEY_R)
+	_check(not health_1p.is_processing() and not health_2p.is_processing() and health_2p._get_fill_color().is_equal_approx(normal_color), "reset restores normal health colors and stops warning pulses")
+	page.health[1] = 199
+	page._refresh_hud(false)
+	await _key(KEY_D, false, false)
+	await _key(KEY_ESCAPE)
+	_check(not page.visible and not health_2p.is_processing() and is_zero_approx(health_2p._warning_time_left) and is_equal_approx(health_2p._warning_alpha, 1.0) and health_2p._loss_slices.is_empty() and is_zero_approx(page._health_huds[1].position.x) and page._health_shake_tweens[1] == null, "leaving battle clears the low-health pulse, damage animation and HUD shake")
+	await _click(_main.navigation_page.battle_button)
+	_check(page.health == [1000, 1000] and health_2p._get_fill_color().is_equal_approx(normal_color), "reopening battle restores full, normally colored health")
+
+
+func _test_battle_layout() -> void:
+	var page := _main.battle_page
+	var health_1p := page.get_node("%Health1P") as GuiBattleGauge
+	var health_2p := page.get_node("%Health2P") as GuiBattleGauge
+	var timer := page.get_node("%TimerPanel") as PanelContainer
+	var energy_1p := page.get_node("%Energy1P") as GuiBattleGauge
+	var energy_2p := page.get_node("%Energy2P") as GuiBattleGauge
+	_check(health_1p.get_global_rect().end.x < timer.global_position.x and health_2p.global_position.x > timer.get_global_rect().end.x, "classic health bars flank the centered round timer")
+	_check(is_equal_approx(health_1p.size.x, health_2p.size.x) and not health_1p.mirrored and health_2p.mirrored, "health gauges have equal widths and mirror toward the screen edges")
+	_check(is_equal_approx(timer.get_global_rect().get_center().x, page.get_global_rect().get_center().x), "battle timer remains centered")
+	_check(energy_1p.segments == 3 and energy_2p.segments == 3 and not energy_1p.mirrored and energy_2p.mirrored, "classic energy gauges have three mirrored stocks")
+	_check(energy_1p.global_position.y > page.size.y * 0.7 and energy_2p.get_global_rect().end.x <= page.get_global_rect().end.x - 47, "energy gauges fit at the bottom corners")
+	_check(energy_1p.get_global_rect().end.y < _main.get_node("%InputHint").global_position.y, "battle energy gauges leave room for clickable input hints")
+	_check(page.get_node("%TopHUD").get_global_rect().end.y < page.size.y * 0.3, "battle HUD leaves the middle of the screen empty")
 
 
 func _test_selection_glow() -> void:
@@ -453,12 +1028,9 @@ func _test_description(key: String) -> void:
 
 func _test_header_and_actions() -> void:
 	var page := _main.settings_page
-	var back := page.get_node("%BackButton") as Button
-	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := back.get_theme_stylebox(state) as StyleBoxFlat
-		_check(style != null and style.bg_color.a == 0, "return button %s has no background" % state)
+	_check(page.find_child("BackButton", true, false) == null, "settings title has no return button")
 	_check(page.get_node("%Title").get_parent() is HBoxContainer, "settings title has no background panel")
-	_check(back.has_node("SelectionGlow") and not back.has_node("SelectionGlow/WhiteLight"), "return button glow preserves its transparent background")
+	_check(page.get_node("%Title").get_parent().get_child_count() == 1 and is_equal_approx(page.get_node("%Title").global_position.x, page.get_node("%Categories").global_position.x), "settings title stands alone and aligns with the sidebar")
 	var reset := page.get_node("%ResetButton") as Button
 	var apply := page.get_node("%ApplyButton") as Button
 	_check(reset.get_parent() == apply.get_parent() and is_equal_approx(apply.global_position.x - reset.get_global_rect().end.x, 12), "reset and apply are adjacent")
@@ -476,7 +1048,14 @@ func _category(category_id: String) -> void:
 	_check(_main.settings_page.current_category == category_id, "mouse switches to %s" % category_id)
 
 
-func _click(control: Control) -> void:
+func _request_settings_exit() -> void:
+	if not _main.settings_page.sidebar_has_focus():
+		await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+
+
+func _click(control: Control, shift: bool = false) -> void:
+	await _wait_for_modals()
 	await _settle()
 	var ancestor := control.get_parent()
 	while ancestor != null:
@@ -494,10 +1073,12 @@ func _click(control: Control) -> void:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = pressed
+		event.shift_pressed = shift
 		event.position = position
 		event.global_position = position
 		root.push_input(event, true)
 		await process_frame
+	await _wait_for_modals()
 	await _settle()
 
 
@@ -511,6 +1092,8 @@ func _hover(control: Control) -> void:
 
 
 func _key(code: int, shift: bool = false, advance_frames: bool = true) -> void:
+	if advance_frames:
+		await _wait_for_modals()
 	for pressed: bool in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code
@@ -521,7 +1104,15 @@ func _key(code: int, shift: bool = false, advance_frames: bool = true) -> void:
 		if advance_frames:
 			await process_frame
 	if advance_frames:
+		await _wait_for_modals()
 		await _settle()
+
+
+func _wait_for_modals() -> void:
+	for node: Node in root.find_children("*", "", true, false):
+		if is_instance_valid(node) and node is GuiModal:
+			while is_instance_valid(node) and node.is_transitioning():
+				await process_frame
 
 
 func _settle() -> void:
@@ -529,12 +1120,14 @@ func _settle() -> void:
 	await process_frame
 
 
-func _capture(label: String) -> void:
+func _capture(label: String, settle_modals: bool = true) -> void:
 	if _capture_prefix.is_empty():
 		return
 	if DisplayServer.get_name() == "headless":
 		_check(false, "screenshots require a graphical display")
 		return
+	if settle_modals:
+		await _wait_for_modals()
 	await RenderingServer.frame_post_draw
 	var image := root.get_texture().get_image()
 	var white_cell := image.get_pixel(74, 10)

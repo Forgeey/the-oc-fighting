@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/settings_page.gd" id="1_settings"]
-[ext_resource type="Texture2D" path="res://assets/ui/godot/back.png" id="2_back"]
+[ext_resource type="PackedScene" path="res://scenes/components/modal.tscn" id="3_modal"]
 
 [node name="SettingsPage" type="Control"]
 layout_mode = 3
@@ -40,16 +40,8 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Heading" type="HBoxContainer" parent="Margin/Layout"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-
-[node name="BackButton" type="Button" parent="Margin/Layout/Heading"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(144, 46)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_type_variation = &"TransparentButton"
-text = "返回导航"
-icon = ExtResource("2_back")
 
 [node name="Title" type="Label" parent="Margin/Layout/Heading"]
 unique_name_in_owner = true
@@ -186,3 +178,15 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
 disabled = true
 text = "应用设置"
+
+[node name="ExitOverlay" parent="." instance=ExtResource("3_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+title_text = "尚有未应用的更改"
+description_text = "可以应用并返回，或放弃本次更改。"
+
+[node name="CaptureOverlay" parent="." instance=ExtResource("3_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+title_text = "设置按键"
+description_text = "按下新按键；Esc 取消。"

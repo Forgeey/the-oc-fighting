@@ -25,9 +25,6 @@ var _store: GuiSettingsStore
 var _category_buttons: Dictionary = {}
 var _setting_rows: Dictionary = {}
 var _capturing_key: String = ""
-var _exit_overlay: Control
-var _capture_overlay: Control
-var _capture_message: Label
 var _capture_cancel: Button
 var _continue_button: Button
 var _sidebar_expanded: bool = false
@@ -40,18 +37,18 @@ var _selected_setting_key: String = ""
 @onready var _audio_test: Button = %AudioTestButton
 @onready var _apply_button: Button = %ApplyButton
 @onready var _error_message: Label = %ErrorMessage
-@onready var _back_button: Button = %BackButton
 @onready var _reset_button: Button = %ResetButton
 @onready var _description_slot: Control = %DescriptionSlot
 @onready var _description_panel: PanelContainer = %DescriptionPanel
 @onready var _description_title: Label = %DescriptionTitle
 @onready var _description_text: Label = %DescriptionText
+@onready var _exit_overlay: GuiModal = %ExitOverlay
+@onready var _capture_overlay: GuiModal = %CaptureOverlay
 
 
 func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	visibility_changed.connect(_on_visibility_changed)
-	_back_button.pressed.connect(request_exit)
 	_reset_button.pressed.connect(reset_defaults)
 	_apply_button.pressed.connect(apply_settings)
 	_audio_test.pressed.connect(func() -> void: sound_requested.emit(true))
@@ -138,11 +135,17 @@ func sidebar_has_focus() -> bool:
 func get_cancel_hint() -> String:
 	if _exit_overlay.visible or _capture_overlay.visible:
 		return "Esc 取消"
+	if get_open_dropdown() != null:
+		return "Esc 取消"
+	return "Esc 返回导航" if sidebar_has_focus() else "Esc 回到侧栏"
+
+
+func get_open_dropdown() -> PopupMenu:
 	for row: GuiSettingRow in _setting_rows.values():
 		var choice := row.editor as OptionButton
 		if choice != null and choice.get_popup().visible:
-			return "Esc 取消"
-	return "Esc 返回导航" if sidebar_has_focus() else "Esc 回到侧栏"
+			return choice.get_popup()
+	return null
 
 
 func apply_settings() -> bool:
@@ -168,11 +171,12 @@ func reset_defaults() -> void:
 
 
 func request_exit() -> void:
+	if _exit_overlay.visible or _capture_overlay.visible:
+		return
 	if not is_dirty():
 		exit_requested.emit()
 		return
-	_exit_overlay.show()
-	_continue_button.grab_focus()
+	_exit_overlay.open(_continue_button)
 
 
 func _rebuild_rows() -> void:
@@ -240,6 +244,7 @@ func _on_focus_changed(control: Control) -> void:
 
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
+		_capturing_key = ""
 		_set_sidebar_expanded(false, false)
 
 
@@ -299,7 +304,6 @@ func _on_category_input(event: InputEvent, category_id: String) -> void:
 			_scroll.ensure_control_visible(editors[0])
 	elif event.is_action_pressed("ui_left"):
 		button.accept_event()
-		_back_button.grab_focus()
 
 
 func _focusable_editors() -> Array[Control]:
@@ -319,7 +323,7 @@ func _update_focus_links() -> void:
 		return
 	var active := _category_buttons[current_category] as Button
 	var editors := _focusable_editors()
-	var chain: Array[Control] = [_back_button, active]
+	var chain: Array[Control] = [active]
 	chain.append_array(editors)
 	if _audio_test.visible:
 		chain.append(_audio_test)
@@ -336,7 +340,7 @@ func _update_focus_links() -> void:
 		var next_id: String = GuiSettingsStore.CATEGORIES[(index + 1) % GuiSettingsStore.CATEGORIES.size()].id
 		button.focus_neighbor_top = button.get_path_to(_category_buttons[previous_id])
 		button.focus_neighbor_bottom = button.get_path_to(_category_buttons[next_id])
-		button.focus_neighbor_left = button.get_path_to(_back_button)
+		button.focus_neighbor_left = button.get_path_to(button)
 		button.focus_neighbor_right = button.get_path_to(editors[0] if not editors.is_empty() else _reset_button)
 	var after_fields: Control = _audio_test if _audio_test.visible else _reset_button
 	for index: int in range(editors.size()):
@@ -345,20 +349,18 @@ func _update_focus_links() -> void:
 		editor.focus_neighbor_bottom = editor.get_path_to(editors[index + 1] if index + 1 < editors.size() else after_fields)
 		editor.focus_neighbor_left = editor.get_path_to(active)
 	var last_field: Control = editors[-1] if not editors.is_empty() else active
-	_back_button.focus_neighbor_bottom = _back_button.get_path_to(active)
-	_back_button.focus_neighbor_right = _back_button.get_path_to(active)
 	_reset_button.focus_neighbor_top = _reset_button.get_path_to(last_field)
 	_reset_button.focus_neighbor_left = _reset_button.get_path_to(after_fields if after_fields != _reset_button else last_field)
-	_reset_button.focus_neighbor_right = _reset_button.get_path_to(_apply_button if not _apply_button.disabled else _back_button)
+	_reset_button.focus_neighbor_right = _reset_button.get_path_to(_apply_button if not _apply_button.disabled else active)
 	_apply_button.focus_neighbor_left = _apply_button.get_path_to(_reset_button)
 	_apply_button.focus_neighbor_top = _apply_button.get_path_to(last_field)
-	_apply_button.focus_neighbor_right = _apply_button.get_path_to(_back_button)
+	_apply_button.focus_neighbor_right = _apply_button.get_path_to(active)
 	_audio_test.focus_neighbor_left = _audio_test.get_path_to(last_field)
 	_audio_test.focus_neighbor_right = _audio_test.get_path_to(_reset_button)
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _capturing_key.is_empty():
+	if not is_visible_in_tree() or _capturing_key.is_empty() or _capture_overlay.is_closing():
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -370,12 +372,14 @@ func _input(event: InputEvent) -> void:
 	_try_capture_key(code)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	if _exit_overlay.visible:
 		_cancel_exit()
+	elif _capture_overlay.visible:
+		_cancel_capture()
 	elif not sidebar_has_focus():
 		_category_buttons[current_category].grab_focus()
 	else:
@@ -383,27 +387,31 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _start_key_capture(key: String) -> void:
+	if _exit_overlay.visible or _capture_overlay.visible:
+		return
 	_capturing_key = key
-	_capture_message.text = "按下新按键；Esc 取消。\nTab、Enter 保留用于界面导航。"
+	_capture_overlay.description_text = "按下新按键；Esc 取消。\nTab、Enter 保留用于界面导航。"
 	for definition: Dictionary in GuiSettingsStore.definitions_for("controls"):
 		if definition.key == key:
-			_capture_overlay.get_node("Center/Panel/Margin/Content/Title").text = "设置「%s」按键" % definition.label
-	_capture_overlay.show()
-	_capture_cancel.grab_focus()
+			_capture_overlay.title_text = "设置「%s」按键" % definition.label
+	_capture_overlay.open(_capture_cancel)
 
 
 func _try_capture_key(code: int) -> void:
 	if code <= 0 or code >= KEY_UNKNOWN or code in GuiSettingsStore.RESERVED_KEYS or OS.get_keycode_string(code).is_empty():
-		_capture_message.text = "此按键不可绑定，请选择其他按键。\nEsc 取消。"
+		_capture_overlay.description_text = "此按键不可绑定，请选择其他按键。\nEsc 取消。"
 		return
 	for definition: Dictionary in GuiSettingsStore.definitions_for("controls"):
 		if definition.key != _capturing_key and int(draft[definition.key]) == code:
-			_capture_message.text = "%s 已用于「%s」，请选择其他按键。\nEsc 取消。" % [OS.get_keycode_string(code), definition.label]
+			_capture_overlay.description_text = "%s 已用于「%s」，请选择其他按键。\nEsc 取消。" % [OS.get_keycode_string(code), definition.label]
 			return
 	var key := _capturing_key
 	draft[key] = code
 	_capturing_key = ""
-	_capture_overlay.hide()
+	_capture_overlay.close(_finish_key_capture.bind(key))
+
+
+func _finish_key_capture(key: String) -> void:
 	_rebuild_rows()
 	get_setting_editor(key).grab_focus()
 	_update_actions()
@@ -412,120 +420,37 @@ func _try_capture_key(code: int) -> void:
 
 
 func _cancel_capture() -> void:
-	var key := _capturing_key
 	_capturing_key = ""
-	_capture_overlay.hide()
-	if get_setting_editor(key) != null:
-		get_setting_editor(key).grab_focus()
+	_capture_overlay.close()
 
 
 func _cancel_exit() -> void:
-	_exit_overlay.hide()
-	_back_button.grab_focus()
+	_exit_overlay.close()
 
 
 func _discard_and_exit() -> void:
+	_exit_overlay.close(_finish_discard_exit)
+
+
+func _finish_discard_exit() -> void:
 	draft = _store.values.duplicate(true)
-	_exit_overlay.hide()
 	preview_requested.emit(draft.duplicate(true))
 	exit_requested.emit()
 
 
 func _apply_and_exit() -> void:
 	if apply_settings():
-		_exit_overlay.hide()
-		exit_requested.emit()
+		_exit_overlay.close(exit_requested.emit)
 	else:
-		_exit_overlay.hide()
-		_back_button.grab_focus()
+		_exit_overlay.close()
 
 
 func _build_modals() -> void:
-	_exit_overlay = _make_modal("ExitOverlay", "尚有未应用的更改", "可以应用并返回，或放弃本次更改。")
-	var exit_actions := _exit_overlay.get_node("Center/Panel/Margin/Content/Actions") as HBoxContainer
-	var discard := _modal_button("放弃更改", "DiscardButton", _discard_and_exit)
-	_continue_button = _modal_button("继续编辑", "ContinueButton", _cancel_exit)
-	var apply := _modal_button("应用并返回", "SaveAndExitButton", _apply_and_exit)
-	apply.theme_type_variation = &"PrimaryButton"
-	for button: Button in [discard, _continue_button, apply]:
-		exit_actions.add_child(button)
-	_set_modal_focus_loop([discard, _continue_button, apply])
-	_capture_overlay = _make_modal("CaptureOverlay", "设置按键", "按下新按键；Esc 取消。")
-	_capture_message = _capture_overlay.get_node("Center/Panel/Margin/Content/Description")
-	var capture_actions := _capture_overlay.get_node("Center/Panel/Margin/Content/Actions") as HBoxContainer
-	_capture_cancel = _modal_button("取消", "CancelCaptureButton", _cancel_capture)
-	capture_actions.add_child(_capture_cancel)
-	_set_modal_focus_loop([_capture_cancel])
-
-
-func _make_modal(node_name: String, title_text: String, description_text: String) -> Control:
-	var overlay := Control.new()
-	overlay.name = node_name
-	add_child(overlay)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.64)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(dim)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.name = "Center"
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.name = "Panel"
-	panel.custom_minimum_size = Vector2(540, 0)
-	panel.theme_type_variation = &"ModalPanel"
-	center.add_child(panel)
-	var margin := MarginContainer.new()
-	margin.name = "Margin"
-	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
-	panel.add_child(margin)
-	var content := VBoxContainer.new()
-	content.name = "Content"
-	content.add_theme_constant_override("separation", 22)
-	margin.add_child(content)
-	var title := Label.new()
-	title.name = "Title"
-	title.text = title_text
-	title.add_theme_font_size_override("font_size", 24)
-	content.add_child(title)
-	var description := Label.new()
-	description.name = "Description"
-	description.text = description_text
-	description.add_theme_font_size_override("font_size", 16)
-	description.add_theme_color_override("font_color", GuiTheme.MUTED)
-	content.add_child(description)
-	var actions := HBoxContainer.new()
-	actions.name = "Actions"
-	actions.add_theme_constant_override("separation", 12)
-	content.add_child(actions)
-	overlay.hide()
-	return overlay
-
-
-func _modal_button(text: String, node_name: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.name = node_name
-	button.text = text
-	button.custom_minimum_size.y = 44.0
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.pressed.connect(action)
-	return button
-
-
-func _set_modal_focus_loop(buttons: Array[Button]) -> void:
-	for index: int in range(buttons.size()):
-		var button := buttons[index]
-		var next := button.get_path_to(buttons[(index + 1) % buttons.size()])
-		var previous := button.get_path_to(buttons[(index + buttons.size() - 1) % buttons.size()])
-		button.focus_next = next
-		button.focus_previous = previous
-		button.focus_neighbor_left = previous
-		button.focus_neighbor_right = next
-		button.focus_neighbor_top = button.get_path_to(button)
-		button.focus_neighbor_bottom = button.get_path_to(button)
+	_exit_overlay.add_action("放弃更改", "DiscardButton", _discard_and_exit)
+	_continue_button = _exit_overlay.add_action("继续编辑", "ContinueButton", _cancel_exit)
+	_exit_overlay.add_action("应用并返回", "SaveAndExitButton", _apply_and_exit, true)
+	_exit_overlay.cancel_requested.connect(_cancel_exit)
+	_capture_cancel = _capture_overlay.add_action("取消", "CancelCaptureButton", _cancel_capture)
+	_capture_overlay.cancel_requested.connect(_cancel_capture)
+	for modal: GuiModal in [_exit_overlay, _capture_overlay]:
+		modal.visibility_changed.connect(func() -> void: input_hint_changed.emit())

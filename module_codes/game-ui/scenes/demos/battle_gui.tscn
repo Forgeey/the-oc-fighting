@@ -1,0 +1,288 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle_page.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://scenes/components/battle_gauge.tscn" id="2_gauge"]
+[ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="3_theme"]
+
+[node name="BattlePage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_battle")
+
+[node name="PageMask" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="TopHUD" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 48.0
+offset_top = 32.0
+offset_right = -48.0
+offset_bottom = 132.0
+grow_horizontal = 2
+theme_override_constants/separation = 24
+
+[node name="Player1" type="Control" parent="TopHUD"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HealthHUD1P" type="VBoxContainer" parent="TopHUD/Player1"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Info" type="HBoxContainer" parent="TopHUD/Player1/HealthHUD1P"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="TopHUD/Player1/HealthHUD1P/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "1P"
+
+[node name="Spacer" type="Control" parent="TopHUD/Player1/HealthHUD1P/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HealthText1P" type="Label" parent="TopHUD/Player1/HealthHUD1P/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "1000 / 1000"
+vertical_alignment = 1
+
+[node name="Health1P" parent="TopHUD/Player1/HealthHUD1P" instance=ExtResource("2_gauge")]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "1P 生命值；A 演示受击"
+damage_trail = true
+low_health_warning = true
+
+[node name="Rounds1P" type="HBoxContainer" parent="TopHUD/Player1/HealthHUD1P"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Round1" type="Label" parent="TopHUD/Player1/HealthHUD1P/Rounds1P"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "■"
+modulate = Color(1, 1, 1, 0.25)
+
+[node name="Round2" type="Label" parent="TopHUD/Player1/HealthHUD1P/Rounds1P"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "■"
+modulate = Color(1, 1, 1, 0.25)
+
+[node name="TimerPanel" type="PanelContainer" parent="TopHUD"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 82)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"BattleHUDPanel"
+
+[node name="RoundTimer" type="Label" parent="TopHUD/TimerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "99"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Player2" type="Control" parent="TopHUD"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HealthHUD2P" type="VBoxContainer" parent="TopHUD/Player2"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Info" type="HBoxContainer" parent="TopHUD/Player2/HealthHUD2P"]
+layout_mode = 2
+
+[node name="HealthText2P" type="Label" parent="TopHUD/Player2/HealthHUD2P/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "1000 / 1000"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="TopHUD/Player2/HealthHUD2P/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="TopHUD/Player2/HealthHUD2P/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "2P"
+
+[node name="Health2P" parent="TopHUD/Player2/HealthHUD2P" instance=ExtResource("2_gauge")]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "2P 生命值；D 演示受击"
+mirrored = true
+damage_trail = true
+low_health_warning = true
+
+[node name="Rounds2P" type="HBoxContainer" parent="TopHUD/Player2/HealthHUD2P"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Round1" type="Label" parent="TopHUD/Player2/HealthHUD2P/Rounds2P"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "■"
+modulate = Color(1, 1, 1, 0.25)
+
+[node name="Round2" type="Label" parent="TopHUD/Player2/HealthHUD2P/Rounds2P"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "■"
+modulate = Color(1, 1, 1, 0.25)
+
+[node name="BottomHUD" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -152.0
+offset_right = -48.0
+offset_bottom = -88.0
+grow_horizontal = 2
+
+[node name="Player1" type="VBoxContainer" parent="BottomHUD"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Info" type="HBoxContainer" parent="BottomHUD/Player1"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="BottomHUD/Player1/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "1P"
+
+[node name="Spacer" type="Control" parent="BottomHUD/Player1/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="EnergyText1P" type="Label" parent="BottomHUD/Player1/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "3"
+tooltip_text = "1P 大招能量"
+
+[node name="Energy1P" parent="BottomHUD/Player1" instance=ExtResource("2_gauge")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+tooltip_text = "F 演示 1P 大招；每次消耗一格能量"
+segments = 3
+
+[node name="Spacer" type="Control" parent="BottomHUD"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Player2" type="VBoxContainer" parent="BottomHUD"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Info" type="HBoxContainer" parent="BottomHUD/Player2"]
+layout_mode = 2
+
+[node name="EnergyText2P" type="Label" parent="BottomHUD/Player2/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "3"
+tooltip_text = "2P 大招能量"
+
+[node name="Spacer" type="Control" parent="BottomHUD/Player2/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="BottomHUD/Player2/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "2P"
+
+[node name="Energy2P" parent="BottomHUD/Player2" instance=ExtResource("2_gauge")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+tooltip_text = "G 演示 2P 大招；每次消耗一格能量"
+mirrored = true
+segments = 3
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 144.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Announcement" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"BattleAnnouncementPanel"
+mouse_filter = 2
+
+[node name="AnnouncementText" type="Label" parent="Center/Announcement"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/navigation_page.gd" id="1_navigation"]
+[ext_resource type="PackedScene" path="res://scenes/components/modal.tscn" id="2_modal"]
 
 [node name="NavigationPage" type="Control"]
 layout_mode = 3
@@ -22,39 +23,70 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.6)
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -62.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="NavigationPanel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="Center/NavigationPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
-
-[node name="Entries" type="VBoxContainer" parent="Center/NavigationPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="Title" type="Label" parent="Center/NavigationPanel/Margin/Entries"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "演示导航"
-horizontal_alignment = 1
-
-[node name="SettingsDemoButton" type="Button" parent="Center/NavigationPanel/Margin/Entries"]
+[node name="MenuTitle" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(312, 52)
-layout_mode = 2
+layout_mode = 0
+offset_left = 42.0
+offset_top = 32.0
+offset_right = 536.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 32
+text = "演示导航"
+mouse_filter = 2
+
+[node name="Buttons" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -160.0
+offset_right = -48.0
+offset_bottom = 160.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SettingsDemoButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 27.0
+offset_top = 126.0
+offset_right = 312.0
+offset_bottom = 194.0
 mouse_default_cursor_shape = 2
+theme_type_variation = &"NavigationButton"
+action_mode = 0
 text = "设置页面"
+
+[node name="BattleGuiButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 206.0
+offset_right = 312.0
+offset_bottom = 274.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NavigationButton"
+action_mode = 0
+text = "战斗GUI"
+
+[node name="QuitButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 286.0
+offset_right = 312.0
+offset_bottom = 354.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NavigationButton"
+action_mode = 0
+text = "退出演示"
+
+[node name="QuitDialog" parent="." instance=ExtResource("2_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+title_text = "退出演示"
+description_text = "确定要关闭界面演示吗？"

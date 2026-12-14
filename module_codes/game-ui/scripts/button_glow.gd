@@ -27,7 +27,7 @@ func _ready() -> void:
 	_button = get_parent() as Button
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_transparent = _button.theme_type_variation == &"TransparentButton"
+	_transparent = _button.theme_type_variation in [&"TransparentButton", &"InputHintButton"]
 	_original_modulate = _button.self_modulate
 	_button.button_down.connect(_on_button_down)
 	_button.button_up.connect(_on_button_up)

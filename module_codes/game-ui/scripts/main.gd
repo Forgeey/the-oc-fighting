@@ -6,9 +6,11 @@ var _preview_values: Dictionary = {}
 var _display_values: Dictionary = {}
 var _interface_tone: AudioStreamWAV
 var _preview_tone: AudioStreamWAV
+var _last_demo_id: String = "settings"
 
 @onready var navigation_page: GuiNavigationPage = %NavigationPage
 @onready var settings_page: GuiSettingsPage = %SettingsPage
+@onready var battle_page: GuiBattlePage = %BattlePage
 @onready var _input_hint: GuiInputHint = %InputHint
 @onready var _audio: AudioStreamPlayer = %InterfaceAudio
 
@@ -22,11 +24,16 @@ func _ready() -> void:
 	_preview_tone = _make_tone(0.28, 440.0)
 	var load_error := settings_store.load_settings()
 	navigation_page.demo_requested.connect(_open_demo)
+	navigation_page.quit_requested.connect(get_tree().quit)
+	navigation_page.input_hint_changed.connect(_update_input_hint)
 	settings_page.exit_requested.connect(_show_navigation)
 	settings_page.preview_requested.connect(_preview_settings)
 	settings_page.settings_applied.connect(_apply_runtime_settings)
 	settings_page.sound_requested.connect(_play_sound)
 	settings_page.input_hint_changed.connect(_update_input_hint)
+	battle_page.exit_requested.connect(_show_navigation)
+	battle_page.state_changed.connect(_update_input_hint)
+	_input_hint.action_requested.connect(_on_hint_action_requested, CONNECT_DEFERRED)
 	settings_page.configure(settings_store, load_error)
 	_apply_runtime_settings(settings_store.values)
 	navigation_page.settings_button.grab_focus()
@@ -45,22 +52,30 @@ func _attach_button_glows(node: Node) -> void:
 
 
 func _open_demo(demo_id: String) -> void:
-	if demo_id != "settings":
+	if demo_id not in ["settings", "battle_gui"]:
 		return
+	_last_demo_id = demo_id
 	_play_sound(false)
 	get_viewport().gui_release_focus()
 	navigation_page.hide()
-	settings_page.show()
-	settings_page.begin()
+	settings_page.hide()
+	battle_page.hide()
+	if demo_id == "settings":
+		settings_page.show()
+		settings_page.begin()
+	else:
+		battle_page.show()
+		battle_page.begin()
 	_update_input_hint()
 
 
 func _show_navigation() -> void:
 	get_viewport().gui_release_focus()
 	settings_page.hide()
+	battle_page.hide()
 	navigation_page.show()
 	_preview_settings(settings_store.values)
-	navigation_page.settings_button.grab_focus()
+	navigation_page.focus_demo(_last_demo_id)
 
 
 func _preview_settings(values: Dictionary) -> void:
@@ -101,10 +116,51 @@ func _update_input_hint() -> void:
 	if _preview_values.is_empty():
 		return
 	_input_hint.visible = _preview_values.show_hints
+	if battle_page.visible:
+		_input_hint.show_battle_hints()
+		_input_hint.set_popup(null)
+		for action: StringName in GuiBattlePage.DEMO_ACTIONS:
+			_input_hint.set_action_enabled(action, action == &"battle_reset" or not battle_page.round_over)
+		return
 	if settings_page.visible:
-		_input_hint.show_settings_hints(settings_page.get_cancel_hint())
+		_input_hint.show_settings_hints(settings_page.get_cancel_hint(), settings_page.sidebar_has_focus())
 	else:
-		_input_hint.show_navigation_hints()
+		_input_hint.show_navigation_hints(navigation_page.get_cancel_hint())
+	var focus := get_viewport().gui_get_focus_owner()
+	var popup := settings_page.get_open_dropdown() if settings_page.visible else null
+	_input_hint.set_popup(popup)
+	var focused_button := focus as BaseButton
+	var can_confirm := popup != null or (focused_button != null and not focused_button.disabled)
+	_input_hint.set_action_enabled(&"ui_accept", can_confirm)
+	_input_hint.set_action_enabled(&"ui_focus_next", focus != null and popup == null)
+	_input_hint.set_action_enabled(&"ui_right", settings_page.visible and settings_page.sidebar_has_focus())
+	var modal_focus := false
+	var ancestor: Node = focus
+	while ancestor != null:
+		if ancestor is GuiModal:
+			modal_focus = true
+			break
+		ancestor = ancestor.get_parent()
+	_input_hint.set_action_enabled(&"ui_up", popup != null or (focus != null and not modal_focus))
+	_input_hint.set_action_enabled(&"ui_down", popup != null or (focus != null and not modal_focus))
+
+
+func _on_hint_action_requested(action: StringName) -> void:
+	if not _input_hint.is_visible_in_tree():
+		return
+	if battle_page.visible:
+		battle_page.perform_action(action)
+		return
+	if action in GuiBattlePage.DEMO_ACTIONS:
+		return
+	var popup := settings_page.get_open_dropdown() if settings_page.visible else null
+	if popup != null:
+		popup.grab_focus()
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		get_viewport().push_input(event, true)
 
 
 func _on_hint_focus_changed(_control: Control) -> void:

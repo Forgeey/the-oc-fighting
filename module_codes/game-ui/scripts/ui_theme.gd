@@ -39,9 +39,15 @@ func _init() -> void:
 
 	set_type_variation("PrimaryButton", "Button")
 	set_stylebox("normal", "PrimaryButton", _box(0.80))
+	set_type_variation("NavigationButton", "Button")
+	set_font_size("font_size", "NavigationButton", 32)
 	set_type_variation("TransparentButton", "Button")
 	for style_name: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		set_stylebox(style_name, "TransparentButton", _box(0.0))
+	set_type_variation("InputHintButton", "Button")
+	set_font_size("font_size", "InputHintButton", 13)
+	for style_name: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		set_stylebox(style_name, "InputHintButton", _box(0.0, Vector2(4, 2)))
 	set_type_variation("CategoryButton", "Button")
 	var activated := _box(0.44)
 	set_stylebox("pressed", "CategoryButton", activated)
@@ -73,6 +79,17 @@ func _init() -> void:
 	set_stylebox("panel", "InputHintPanel", _box(0.72, Vector2(12, 8)))
 	set_type_variation("ModalPanel", "PanelContainer")
 	set_stylebox("panel", "ModalPanel", _box(0.92, Vector2.ZERO))
+	set_color("mask_color", "GuiModal", Color(0.0, 0.0, 0.0, 0.32))
+	set_type_variation("BattleHUDPanel", "PanelContainer")
+	set_stylebox("panel", "BattleHUDPanel", _box(0.72, Vector2(12, 6)))
+	set_type_variation("BattleAnnouncementPanel", "PanelContainer")
+	set_stylebox("panel", "BattleAnnouncementPanel", _box(0.72, Vector2(24, 16)))
+	set_stylebox("track", "BattleGauge", _box(0.80, Vector2.ZERO))
+	set_color("fill_color", "BattleGauge", TEXT)
+	set_color("trail_color", "BattleGauge", Color(0.62, 0.62, 0.62, 0.76))
+	set_color("loss_color", "BattleGauge", Color(1.0, 0.16, 0.16, 1.0))
+	set_color("low_health_color", "BattleGauge", Color(1.0, 0.16, 0.16, 1.0))
+	set_color("flash_color", "BattleGauge", Color(1.0, 1.0, 1.0, 0.24))
 
 	set_icon("arrow", "OptionButton", load("res://assets/ui/godot/dropdown.png"))
 	set_constant("arrow_margin", "OptionButton", 14)
