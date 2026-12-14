@@ -5,12 +5,14 @@ var settings_store := GuiSettingsStore.new()
 var _preview_values: Dictionary = {}
 var _display_values: Dictionary = {}
 var _last_demo_id: String = "settings"
+var _transitioning: bool = false
 
 @onready var navigation_page: GuiNavigationPage = %NavigationPage
 @onready var settings_page: GuiSettingsPage = %SettingsPage
 @onready var battle_page: GuiBattlePage = %BattlePage
 @onready var _input_hint: GuiInputHint = %InputHint
 @onready var _audio: GuiInterfaceAudio = %InterfaceAudio
+@onready var _transition_blocker: Control = %TransitionBlocker
 
 
 func _ready() -> void:
@@ -34,6 +36,18 @@ func _ready() -> void:
 	_apply_runtime_settings(settings_store.values)
 	navigation_page.settings_button.grab_focus()
 	_audio.observe(self)
+	_play_startup_intro()
+
+
+func _play_startup_intro() -> void:
+	_begin_page_transition()
+	navigation_page.transition.prepare_enter()
+	navigation_page.transition.play_enter()
+	var completed: bool = await navigation_page.transition.finished
+	if not _continue_transition(completed):
+		return
+	navigation_page.focus_demo("settings")
+	_end_page_transition()
 
 
 func _attach_added_button(node: Node) -> void:
@@ -49,17 +63,32 @@ func _attach_button_glows(node: Node) -> void:
 
 
 func _open_demo(demo_id: String) -> void:
-	if demo_id not in ["settings", "battle_gui"]:
+	if _transitioning or demo_id not in ["settings", "battle_gui"]:
 		return
 	_last_demo_id = demo_id
+	if demo_id == "settings":
+		_begin_page_transition()
 	_audio.request_sound(GuiInterfaceAudio.ENTER)
 	get_viewport().gui_release_focus()
+	if demo_id == "settings":
+		navigation_page.transition.play_exit()
+		var completed: bool = await navigation_page.transition.finished
+		if not _continue_transition(completed):
+			return
 	navigation_page.hide()
 	settings_page.hide()
 	battle_page.hide()
 	if demo_id == "settings":
+		settings_page.begin(false)
+		settings_page.transition.prepare_enter()
 		settings_page.show()
-		settings_page.begin()
+		settings_page.transition.play_enter()
+		var completed: bool = await settings_page.transition.finished
+		if not _continue_transition(completed):
+			return
+		settings_page.set_page_transitioning(false)
+		settings_page.focus_category()
+		_end_page_transition()
 	else:
 		battle_page.show()
 		battle_page.begin()
@@ -67,13 +96,73 @@ func _open_demo(demo_id: String) -> void:
 
 
 func _show_navigation() -> void:
-	get_viewport().gui_release_focus()
-	settings_page.hide()
-	battle_page.hide()
-	navigation_page.show()
+	if _transitioning:
+		return
+	var animate := settings_page.visible
+	if animate:
+		_begin_page_transition()
 	_preview_settings(settings_store.values)
 	_audio.request_sound(GuiInterfaceAudio.BACK)
+	get_viewport().gui_release_focus()
+	if animate:
+		settings_page.transition.play_exit()
+		var completed: bool = await settings_page.transition.finished
+		if not _continue_transition(completed):
+			return
+	settings_page.hide()
+	battle_page.hide()
+	if animate:
+		navigation_page.focus_demo(_last_demo_id, false)
+		navigation_page.transition.prepare_enter()
+	navigation_page.show()
+	if animate:
+		navigation_page.transition.play_enter()
+		var completed: bool = await navigation_page.transition.finished
+		if not _continue_transition(completed):
+			return
 	navigation_page.focus_demo(_last_demo_id)
+	if animate:
+		_end_page_transition()
+
+
+func is_transitioning() -> bool:
+	return _transitioning
+
+
+func _begin_page_transition() -> void:
+	_transitioning = true
+	_audio.interaction_locked = true
+	navigation_page.set_page_transitioning(true)
+	settings_page.set_page_transitioning(true)
+	_transition_blocker.show()
+	_input_hint.hide()
+	get_viewport().gui_release_focus()
+
+
+func _end_page_transition() -> void:
+	_transitioning = false
+	navigation_page.set_page_transitioning(false)
+	settings_page.set_page_transitioning(false)
+	_audio.interaction_locked = false
+	_transition_blocker.hide()
+	_update_input_hint()
+
+
+func _continue_transition(completed: bool) -> bool:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return false
+	if not completed:
+		settings_page.hide()
+		navigation_page.transition.reset()
+		navigation_page.show()
+		navigation_page.focus_demo(_last_demo_id)
+		_end_page_transition()
+	return completed
+
+
+func _input(_event: InputEvent) -> void:
+	if _transitioning:
+		get_viewport().set_input_as_handled()
 
 
 func _preview_settings(values: Dictionary) -> void:
@@ -112,6 +201,9 @@ func _apply_runtime_settings(values: Dictionary) -> void:
 
 
 func _update_input_hint() -> void:
+	if _transitioning:
+		_input_hint.hide()
+		return
 	if _preview_values.is_empty():
 		return
 	_input_hint.visible = _preview_values.show_hints
@@ -145,7 +237,7 @@ func _update_input_hint() -> void:
 
 
 func _on_hint_action_requested(action: StringName) -> void:
-	if not _input_hint.is_visible_in_tree():
+	if _transitioning or not _input_hint.is_visible_in_tree():
 		return
 	if battle_page.visible:
 		_audio.request_sound(GuiInterfaceAudio.CONFIRM)

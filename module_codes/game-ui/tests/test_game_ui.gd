@@ -28,11 +28,13 @@ func _run() -> void:
 	_main.settings_store.save_path = _config_path
 	root.add_child(_main)
 	await _settle()
+	await _wait_for_modals()
 	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible, "startup opens navigation")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "main scene is configured")
 	_test_theme()
 	_test_page_masks()
 	_test_input_hints(false)
+	await _test_page_transitions()
 	await _test_interface_audio()
 	await _test_navigation()
 	await _test_modal_component()
@@ -301,6 +303,101 @@ func _test_validation() -> void:
 	store.save_path = path
 	_check(store.load_settings() == OK and store.values.window_mode == 0 and store.values.master_volume == 0, "stored invalid values are sanitized on load")
 	DirAccess.remove_absolute(path)
+
+
+func _test_page_transitions() -> void:
+	var navigation := _main.navigation_page
+	var page := _main.settings_page
+	var logo := navigation.get_node("%MenuTitle") as TextureRect
+	_check(logo != null and logo.texture.resource_path == "res://assets/ui/title_2x.png" and logo.texture.get_size() == Vector2(494, 289) and logo.size.is_equal_approx(Vector2(494, 289)) and logo.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "navigation uses the supplied pixel logo at its original size")
+	var logo_origin := logo.position
+	var menu := navigation._menu
+	var menu_origin := menu.position
+	var menu_anchor := Vector2(menu.anchor_left, menu.anchor_top)
+	var menu_anchor_offset := menu.position - navigation.size * menu_anchor
+	var button_positions: Array[Vector2] = []
+	for button: Button in navigation._buttons:
+		button_positions.append(button.position)
+	await _key(KEY_ENTER, false, false)
+	_check(_main.is_transitioning() and navigation.visible and not page.visible and _main.get_node("%TransitionBlocker").visible and root.gui_get_focus_owner() == null, "opening settings starts the navigation exit and blocks input before swapping pages")
+	navigation.transition._player.pause()
+	navigation.transition._player.seek(0.06, true)
+	_check(logo.position.x < logo_origin.x and menu.position.x > menu_origin.x, "logo exits left while the complete menu moves right")
+	await _capture("navigation-exit-start", false)
+	navigation.transition._player.seek(0.12, true)
+	var nav_middle: Array[Vector2] = [logo.position, menu.position]
+	for index: int in range(navigation._buttons.size()):
+		var button := navigation._buttons[index]
+		_check(button.position == button_positions[index], "menu transition preserves every button's position within the complete list")
+	_check(logo.modulate.a > 0 and logo.modulate.a < 1, "logo slides and fades during exit")
+	await _capture("navigation-exit-middle", false)
+	await _key(KEY_DOWN, false, false)
+	await _key(KEY_ESCAPE, false, false)
+	_main._open_demo("battle_gui")
+	_check(_main._last_demo_id == "settings" and navigation._selected_index == 0 and not _main.battle_page.visible, "navigation input and repeated routes cannot interrupt a page transition")
+	root.size = Vector2i(960, 540)
+	await _settle()
+	_check(_main.is_transitioning() and logo.position.x < logo_origin.x and menu.position.x > (navigation.size * menu_anchor + menu_anchor_offset).x, "resizing preserves the active transition directions")
+	await _capture("navigation-exit-960", false)
+	root.size = Vector2i(1280, 720)
+	await _settle()
+	navigation.transition._player.play(&"slide")
+	navigation.transition._player.seek(navigation.transition.duration - 0.02, true)
+	while not page.transition.is_transitioning():
+		await process_frame
+	page.transition._player.pause()
+	page.transition._player.seek(0.12, true)
+	var heading := page.get_node("%Heading") as HBoxContainer
+	var categories := page.get_node("%Categories") as VBoxContainer
+	var options := page.get_node("%OptionsPanel") as PanelContainer
+	var actions := page.get_node("%Actions") as HBoxContainer
+	var settings_middle: Array[Vector2] = [heading.position, categories.position, options.position, actions.position]
+	_check(not navigation.visible and page.visible and heading.position.y < 0 and categories.position.x < 0 and options.position.x > 0 and actions.position.x > 0, "settings enters from above, left and right using its exit directions backwards")
+	_check(is_equal_approx(heading.modulate.a, 0.5) and is_equal_approx(categories.modulate.a, 0.5) and is_equal_approx(options.modulate.a, 0.5), "settings regions fade together without changing sidebar text opacity")
+	var draft := page.draft.duplicate(true)
+	await _key(KEY_DOWN, false, false)
+	await _key(KEY_ENTER, false, false)
+	await _key(KEY_ESCAPE, false, false)
+	_check(page.current_category == "display" and page.draft == draft and root.gui_get_focus_owner() == null, "incoming settings cannot change values or take focus during entry")
+	await _capture("settings-entry-middle", false)
+	page.transition._player.play_backwards(&"slide")
+	page.transition._player.seek(0.02, true)
+	await _wait_for_modals()
+	await _settle()
+	_check(not _main.is_transitioning() and page.sidebar_has_focus() and not _main.get_node("%TransitionBlocker").visible and _main.get_node("%InputHint").visible, "entry restores the selected category and input hints after animation finishes")
+	_check(heading.position == Vector2.ZERO and categories.position == Vector2.ZERO and options.position == Vector2.ZERO and actions.position == Vector2.ZERO, "settings regions return exactly to their layout slots")
+	await _key(KEY_ESCAPE, false, false)
+	page.transition._player.pause()
+	page.transition._player.seek(0.12, true)
+	_check(heading.position.is_equal_approx(settings_middle[0]) and categories.position.is_equal_approx(settings_middle[1]) and options.position.is_equal_approx(settings_middle[2]) and actions.position.is_equal_approx(settings_middle[3]), "settings exit reuses the same animation poses as reverse entry")
+	await _capture("settings-exit-middle", false)
+	page.transition._player.play(&"slide")
+	page.transition._player.seek(page.transition.duration - 0.02, true)
+	while not navigation.transition.is_transitioning():
+		await process_frame
+	navigation.transition._player.pause()
+	navigation.transition._player.seek(0.12, true)
+	_check(logo.position.is_equal_approx(nav_middle[0]), "navigation logo returns by reversing the same slide animation")
+	_check(menu.position.is_equal_approx(nav_middle[1]), "the complete navigation menu returns by reversing the same slide animation")
+	for index: int in range(navigation._buttons.size()):
+		_check(navigation._buttons[index].position.is_equal_approx(button_positions[index]), "menu entry positions stay fixed during the complete list's reverse animation")
+	await _capture("navigation-entry-middle", false)
+	navigation.transition._player.play_backwards(&"slide")
+	navigation.transition._player.seek(0.02, true)
+	await _wait_for_modals()
+	await _settle()
+	_check(navigation.visible and not page.visible and logo.position.is_equal_approx(logo_origin) and root.gui_get_focus_owner() == navigation.settings_button, "return completes at the original logo position and restores its navigation entry")
+	_test_navigation_layout()
+	var probe := (load("res://scenes/navigation_page.tscn") as PackedScene).instantiate() as GuiNavigationPage
+	probe.theme = _main.theme
+	root.add_child(probe)
+	var cancelled: Array[bool] = []
+	probe.transition.finished.connect(func(completed: bool) -> void: cancelled.append(not completed))
+	probe.transition.play_exit()
+	probe.hide()
+	_check(cancelled == [true] and not probe.transition.is_transitioning() and not probe.transition._player.is_playing() and probe._menu.position.is_equal_approx(Vector2(probe.size.x - 360, probe.size.y * 0.5 - 160)), "hiding a page cancels animation and clears its offsets")
+	probe.queue_free()
+	await _settle()
 
 
 func _test_interface_audio() -> void:
@@ -1325,6 +1422,9 @@ func _wait_for_modals() -> void:
 		if is_instance_valid(node) and node is GuiModal:
 			while is_instance_valid(node) and node.is_transitioning():
 				await process_frame
+	if is_instance_valid(_main):
+		while _main.is_transitioning():
+			await process_frame
 
 
 func _settle() -> void:

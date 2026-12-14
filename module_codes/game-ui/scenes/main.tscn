@@ -75,3 +75,14 @@ script = ExtResource("6_input_hint")
 unique_name_in_owner = true
 bus = &"Effects"
 script = ExtResource("8_audio")
+
+[node name="TransitionBlocker" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0

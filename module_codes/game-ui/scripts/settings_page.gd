@@ -30,6 +30,7 @@ var _continue_button: Button
 var _sidebar_expanded: bool = false
 var _sidebar_tween: Tween
 var _selected_setting_key: String = ""
+var _page_transitioning: bool = false
 
 @onready var _categories: VBoxContainer = %Categories
 @onready var _rows: VBoxContainer = %Rows
@@ -44,6 +45,7 @@ var _selected_setting_key: String = ""
 @onready var _description_text: Label = %DescriptionText
 @onready var _exit_overlay: GuiModal = %ExitOverlay
 @onready var _capture_overlay: GuiModal = %CaptureOverlay
+@onready var transition: GuiPageTransition = %PageTransition
 
 
 func _ready() -> void:
@@ -53,6 +55,10 @@ func _ready() -> void:
 	_apply_button.pressed.connect(apply_settings)
 	_audio_test.pressed.connect(func() -> void: sound_requested.emit(GuiInterfaceAudio.PREVIEW))
 	_build_modals()
+	transition.configure(
+		[%Heading, _categories, %OptionsPanel, %Actions],
+		[Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]
+	)
 
 
 func configure(store: GuiSettingsStore, load_error: Error = OK) -> void:
@@ -93,10 +99,24 @@ func configure(store: GuiSettingsStore, load_error: Error = OK) -> void:
 		_update_actions("配置读取失败，已使用默认设置")
 
 
-func begin() -> void:
+func begin(focus: bool = true) -> void:
 	draft = _store.values.duplicate(true)
 	select_category(current_category, false)
+	if focus:
+		focus_category()
+	else:
+		_set_sidebar_expanded(true, false)
+
+
+func focus_category() -> void:
 	_category_buttons[current_category].grab_focus()
+
+
+func set_page_transitioning(active: bool) -> void:
+	_page_transitioning = active
+	if active and _sidebar_tween != null:
+		_sidebar_tween.kill()
+		_sidebar_tween = null
 
 
 func select_category(category_id: String, play_sound: bool = true) -> void:
@@ -236,6 +256,8 @@ func _update_actions(error: String = "") -> void:
 
 
 func _on_focus_changed(control: Control) -> void:
+	if _page_transitioning:
+		return
 	if not is_visible_in_tree():
 		_set_sidebar_expanded(false, false)
 		return
@@ -360,7 +382,7 @@ func _update_focus_links() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _capturing_key.is_empty() or _capture_overlay.is_closing():
+	if _page_transitioning or not is_visible_in_tree() or _capturing_key.is_empty() or _capture_overlay.is_closing():
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -373,7 +395,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
+	if _page_transitioning or not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	if _exit_overlay.visible:

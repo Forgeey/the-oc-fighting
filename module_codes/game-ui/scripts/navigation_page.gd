@@ -15,12 +15,14 @@ var _buttons: Array[Button] = []
 var _selected_index: int = 0
 var _menu_tween: Tween
 var _quit_cancel: Button
+var _page_transitioning: bool = false
 
 @onready var settings_button: Button = %SettingsDemoButton
 @onready var battle_button: Button = %BattleGuiButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _menu: Control = %Buttons
 @onready var _quit_dialog: GuiModal = %QuitDialog
+@onready var transition: GuiPageTransition = %PageTransition
 
 
 func _ready() -> void:
@@ -46,16 +48,29 @@ func _ready() -> void:
 	_menu.resized.connect(_layout_menu.bind(false))
 	visibility_changed.connect(_on_visibility_changed)
 	_layout_menu(false)
+	transition.configure(
+		[%MenuTitle, _menu], [Vector2.LEFT, Vector2.RIGHT]
+	)
 
 
 func request_quit() -> void:
-	if is_visible_in_tree() and not _quit_dialog.visible:
+	if is_visible_in_tree() and not _page_transitioning and not _quit_dialog.visible:
 		_quit_dialog.open(_quit_cancel)
 
 
-func focus_demo(demo_id: String) -> void:
+func focus_demo(demo_id: String, focus: bool = true) -> void:
 	var button := battle_button if demo_id == "battle_gui" else settings_button
-	button.grab_focus()
+	_selected_index = _buttons.find(button)
+	_layout_menu(false)
+	if focus:
+		button.grab_focus()
+
+
+func set_page_transitioning(active: bool) -> void:
+	_page_transitioning = active
+	if _menu_tween != null:
+		_menu_tween.kill()
+	_layout_menu(false)
 
 
 func get_cancel_hint() -> String:
@@ -76,6 +91,7 @@ func _layout_menu(animated: bool) -> void:
 		return
 	if _menu_tween != null:
 		_menu_tween.kill()
+	animated = animated and not _page_transitioning
 	if animated:
 		_menu_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	for index: int in range(_buttons.size()):
@@ -102,6 +118,6 @@ func _on_visibility_changed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and not _page_transitioning and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		request_quit()

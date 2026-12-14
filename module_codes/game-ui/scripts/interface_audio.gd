@@ -19,6 +19,7 @@ const PRIORITIES: Dictionary = {SELECT: 1, CONFIRM: 2, ENTER: 3, BACK: 3, PREVIE
 signal sound_played(kind: StringName)
 
 var feedback_enabled: bool = true
+var interaction_locked: bool = false
 var _host: Control
 var _pending_sound: StringName = &""
 var _flush_scheduled: bool = false
@@ -67,7 +68,9 @@ func _flush_sound() -> void:
 
 
 func _can_play(kind: StringName) -> bool:
-	return is_inside_tree() and (feedback_enabled or kind == PREVIEW) and not _buses_muted()
+	return is_inside_tree() and (feedback_enabled or kind == PREVIEW) and not _buses_muted() and (
+		not interaction_locked or kind not in [SELECT, CONFIRM]
+	)
 
 
 func _buses_muted() -> bool:
@@ -162,7 +165,7 @@ func _on_popup_confirmed(id: int, popup: PopupMenu) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(_host) or not _host.is_visible_in_tree():
+	if interaction_locked or not is_instance_valid(_host) or not _host.is_visible_in_tree():
 		return
 	if event is InputEventKey and (event.echo or event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
 		return
