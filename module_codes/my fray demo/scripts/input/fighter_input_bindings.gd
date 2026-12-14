@@ -10,6 +10,16 @@ const CombatConfig = preload("res://scripts/input/combat_input_config.gd")
 static var _device_bindings: Dictionary = {}
 
 
+class PhysicalKeyBind:
+	extends FrayInputBindKey
+
+	func _init(physical_key: int = -1) -> void:
+		super(physical_key)
+
+	func _is_pressed_impl(_device: int = 0) -> bool:
+		return Input.is_physical_key_pressed(key)
+
+
 ## 在角色输入配置时统一注册基础输入、相对方向和已装备招式的组合键指令。
 ## 多个角色共用FrayInputMap。
 ## 返回已装备的同时键command_id → Fray输入名（如combo_L_M）。
@@ -19,7 +29,7 @@ static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictio
 		if not FrayInputMap.has_input(input_name):
 			var key_binds: Array[FrayInputBindSimple] = []
 			for physical_key in CombatConfig.KEYS[input_name]:
-				key_binds.append(CombatConfig.PhysicalKeyBind.new(physical_key))
+				key_binds.append(PhysicalKeyBind.new(physical_key))
 			FrayInputMap.add_bind_fray_action(input_name, key_binds)
 	# 相对方向dir_4/6表示后/前，其余 dir_*包装上下或组合斜方向。
 	# 不另注册同义的forward/backward。jump/crouch属于游戏行为层。
