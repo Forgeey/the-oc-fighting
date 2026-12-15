@@ -10,9 +10,6 @@ var setting_label: String
 var setting_description: String
 var editor: Control
 var _value_label: Label
-var _popup_anchor: Vector2
-var _popup_origin: Vector2
-var _popup_pending: bool = false
 
 
 func configure(definition: Dictionary, value: Variant) -> void:
@@ -40,12 +37,11 @@ func configure(definition: Dictionary, value: Variant) -> void:
 	layout.add_child(field)
 	match definition.kind:
 		"choice":
-			var choice := OptionButton.new()
+			var choice := GuiSettingDropdown.new()
 			for option: String in definition.options:
 				choice.add_item(option)
 			choice.select(int(value))
 			choice.item_selected.connect(func(index: int) -> void: value_changed.emit(setting_key, index))
-			choice.get_popup().about_to_popup.connect(_follow_popup.bind(choice))
 			editor = choice
 		"toggle":
 			var toggle := GuiSettingSwitch.new()
@@ -93,20 +89,3 @@ func configure(definition: Dictionary, value: Variant) -> void:
 func _on_description_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or (event is InputEventMouseButton and event.pressed):
 		description_requested.emit(setting_key)
-
-
-func _follow_popup(choice: OptionButton) -> void:
-	_popup_anchor = choice.get_screen_position()
-	_popup_pending = true
-	set_process(true)
-
-
-func _process(_delta: float) -> void:
-	var choice := editor as OptionButton
-	if choice == null or not choice.get_popup().visible:
-		set_process(false)
-		return
-	if _popup_pending:
-		_popup_origin = Vector2(choice.get_popup().position)
-		_popup_pending = false
-	choice.get_popup().position = Vector2i(_popup_origin + choice.get_screen_position() - _popup_anchor)

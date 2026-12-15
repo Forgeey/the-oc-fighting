@@ -108,15 +108,18 @@ func _init() -> void:
 	set_constant("arrow_margin", "OptionButton", 14)
 	set_constant("h_separation", "OptionButton", 14)
 	set_stylebox("panel", "PopupMenu", _box(0.94))
-	set_stylebox("hover", "PopupMenu", pressed)
+	set_stylebox("hover", "PopupMenu", _box(0.92, Vector2.ZERO))
 	set_stylebox("separator", "PopupMenu", StyleBoxEmpty.new())
-	set_color("font_color", "PopupMenu", TEXT)
+	set_color("font_color", "PopupMenu", MUTED)
 	set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	set_constant("h_separation", "PopupMenu", 10)
 	set_constant("v_separation", "PopupMenu", 12)
 	set_font_size("font_size", "PopupMenu", 17)
+	var selected_marker: Texture2D = load("res://assets/ui/godot/arrow_right.png")
+	set_icon("radio_checked", "PopupMenu", selected_marker)
+	set_icon("radio_checked_disabled", "PopupMenu", selected_marker)
 	for icon_name: String in [
-		"radio_checked", "radio_unchecked", "radio_checked_disabled",
-		"radio_unchecked_disabled", "checked", "unchecked",
+		"radio_unchecked", "radio_unchecked_disabled", "checked", "unchecked",
 		"checked_disabled", "unchecked_disabled",
 	]:
 		set_icon(icon_name, "PopupMenu", ImageTexture.new())
