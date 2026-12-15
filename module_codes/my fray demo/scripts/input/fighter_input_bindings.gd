@@ -1,6 +1,6 @@
 class_name FighterInputBindings
 extends RefCounted
-## 输入方案与设备归属的静态注册表。主要处理战斗方面的输入。
+## 负责角色输入规则的装配及设备归属。
 ## 向FrayInputMap注册物理键绑定与复合输入，并维护设备→FighterInput弱引用。
 
 ## 加载战斗输入方面的基本物理按键和动作配置。
@@ -53,7 +53,7 @@ static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictio
 			composite = diagonal.build()
 		FrayInputMap.add_composite_input(name, composite)
 	# 为已装备的COMBINATION指令注册多按钮组合输入。
-	# 方向+单按钮使用SINGLE.required_directions，序列由Matcher配置。
+	# 方向+单按钮使用SINGLE.required_directions，序列另行编译。
 	# 返回command_id → combo_*，供FighterInput查询组合状态并检查帧容错。
 	var combo_input_by_command: Dictionary[StringName, StringName] = {}
 	for command in commands:
@@ -69,6 +69,15 @@ static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictio
 				FrayInputMap.add_composite_input(combo_input_name, combo_builder.build())
 			combo_input_by_command[command.command_id] = combo_input_name
 	return combo_input_by_command
+
+
+## 为角色生成Fray序列匹配树，每条输入路径对应一个指令ID。
+static func compile_sequences(commands: Array[FighterCommandDefinition]) -> FraySequenceTree:
+	var tree := FraySequenceTree.new()
+	for command in commands:
+		if command.input_kind == FighterCommandDefinition.InputKind.SEQUENCE:
+			tree.add(command.command_id, command.create_branch())
+	return tree
 
 
 ## 供相对方向输入使用的条件输入组件，斜方向也会复用。
