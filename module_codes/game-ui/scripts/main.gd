@@ -31,6 +31,7 @@ func _ready() -> void:
 	navigation_page.transition.phase_changed.connect(_sync_input_hint_phase.bind(navigation_page))
 	settings_page.transition.phase_changed.connect(_sync_input_hint_phase.bind(settings_page))
 	loading_page.reveal_progress_changed.connect(_sync_loading_hint_phase)
+	map_page.transition.phase_changed.connect(_sync_input_hint_phase.bind(map_page))
 	_ensure_audio_buses()
 	var load_error := settings_store.load_settings()
 	navigation_page.demo_requested.connect(_open_demo)
@@ -84,7 +85,7 @@ func _open_demo(demo_id: String) -> void:
 	_last_demo_id = demo_id
 	# 遮罩随页面切换淡入淡出，目标页面未启用时淡出。
 	_page_mask.set_page_enabled(_background_mask_enabled(demo_id))
-	var animated := demo_id in ["settings", "loading"]
+	var animated := demo_id in ["settings", "loading", "map_select"]
 	if animated:
 		_begin_page_transition()
 	_audio.request_sound(GuiInterfaceAudio.ENTER)
@@ -121,8 +122,17 @@ func _open_demo(demo_id: String) -> void:
 			return
 		_end_page_transition()
 	elif demo_id == "map_select":
+		map_page.begin(false)
+		map_page.transition.prepare_enter()
 		map_page.show()
-		map_page.begin()
+		_prepare_input_hint_enter()
+		map_page.transition.play_enter()
+		var finished: bool = await map_page.transition.finished
+		if not _continue_transition(finished):
+			return
+		map_page.set_page_transitioning(false)
+		map_page.focus_selected()
+		_end_page_transition()
 	else:
 		battle_page.show()
 		battle_page.begin()
@@ -133,7 +143,7 @@ func _show_navigation() -> void:
 	if _transitioning:
 		return
 	_page_mask.set_page_enabled(_background_mask_enabled("navigation"))
-	var animate := settings_page.visible or loading_page.visible
+	var animate := settings_page.visible or loading_page.visible or map_page.visible
 	if animate:
 		_begin_page_transition()
 	_preview_settings(settings_store.values)
@@ -147,6 +157,11 @@ func _show_navigation() -> void:
 	if loading_page.visible:
 		loading_page.play_exit()
 		var finished: bool = await loading_page.transition_finished
+		if not _continue_transition(finished):
+			return
+	if map_page.visible:
+		map_page.transition.play_exit()
+		var finished: bool = await map_page.transition.finished
 		if not _continue_transition(finished):
 			return
 	settings_page.hide()
@@ -191,6 +206,7 @@ func _begin_page_transition() -> void:
 	navigation_page.set_page_transitioning(true)
 	settings_page.set_page_transitioning(true)
 	loading_page.set_page_transitioning(true)
+	map_page.set_page_transitioning(true)
 	_transition_blocker.show()
 	_hint_transition.prepare_exit()
 	get_viewport().gui_release_focus()
@@ -202,6 +218,7 @@ func _end_page_transition() -> void:
 	navigation_page.set_page_transitioning(false)
 	settings_page.set_page_transitioning(false)
 	loading_page.set_page_transitioning(false)
+	map_page.set_page_transitioning(false)
 	_audio.interaction_locked = false
 	_transition_blocker.hide()
 	_update_input_hint()
@@ -228,8 +245,10 @@ func _continue_transition(completed: bool) -> bool:
 	if not completed:
 		settings_page.hide()
 		loading_page.hide()
+		map_page.hide()
 		_page_mask.set_page_enabled(_background_mask_enabled("navigation"), false)
 		navigation_page.transition.reset()
+		map_page.transition.reset()
 		navigation_page.show()
 		navigation_page.focus_demo(_last_demo_id)
 		_end_page_transition()

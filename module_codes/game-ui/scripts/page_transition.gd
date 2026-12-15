@@ -71,6 +71,7 @@ class SlideItem extends Node:
 
 
 var duration: float = SLIDE_DURATION
+var entering: bool = false
 var _items: Array[SlideItem] = []
 var _player: AnimationPlayer
 var _playing: bool = false
@@ -109,15 +110,18 @@ func configure(controls: Array[Control], directions: Array[Vector2]) -> void:
 
 func prepare_enter() -> void:
 	_capture_rest()
+	entering = true
 	phase = 1.0
 
 
 func prepare_exit() -> void:
 	_capture_rest()
+	entering = false
 	phase = 0.0
 
 
 func play_enter() -> void:
+	entering = true
 	_playing = true
 	_player.play_backwards(&"slide")
 	_player.seek(duration, true)
@@ -140,6 +144,7 @@ func reset() -> void:
 	if _player != null:
 		_player.stop()
 	_playing = false
+	entering = false
 	phase = 0.0
 
 

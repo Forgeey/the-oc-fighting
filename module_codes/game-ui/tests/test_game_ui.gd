@@ -972,7 +972,7 @@ func _test_loading_ui() -> void:
 	var hint := _main.get_node("%InputHint") as GuiInputHint
 	var footer := _main.get_node("Footer") as MarginContainer
 	var bar := page.get_node("%BottomBar") as ColorRect
-	var grid := page.get_node("%OctagonGrid") as Control
+	var grid := page.get_node("%HexagonGrid") as Control
 	var background := page.get_node("Reveal/Content/Background") as ColorRect
 	var animation := page.get_node("%LoadingAnimation") as TextureRect
 	var tip := page.get_node("%TipLabel") as Label
@@ -1008,14 +1008,15 @@ func _test_loading_ui() -> void:
 	_check(root.gui_get_focus_owner() == null and hint.get_node("Items").get_child_count() == 1 and hint.get_node("Items/BackHint/Text").text == "Esc 返回导航", "loading UI keeps keyboard focus free and shows only its return hint")
 	_check(hint.get_global_rect().position.x == 48.0 and hint.get_global_rect().end.y <= bar.global_position.y, "return hint sits above the bottom bar")
 	_check(is_equal_approx(footer.position.y, hint_rest_y) and is_equal_approx(footer.modulate.a, 1.0), "loading reveal restores the lifted hint position and opacity")
-	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the octagon grid")
+	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the hexagon grid")
 	_check(tip.global_position.x == 48.0 and tip.get_global_rect().end.x <= animation.global_position.x and animation.get_global_rect().end.x == page.size.x - 48.0, "tip sits at the bottom-left and the loading animation at the bottom-right")
 	_check(bar.get_global_rect().has_point(tip.get_global_rect().get_center()) and bar.get_global_rect().has_point(animation.get_global_rect().get_center()) and animation.size.is_equal_approx(animation.texture.get_size()), "tip and loading animation share the bottom bar")
-	_check(GuiOctagonGrid.LINE_COLOR.r > background.color.r and bar.color.r > background.color.r and bar.color.r < 0.5, "octagon lines are lighter than the background and the bottom bar is gray")
+	_check(GuiHexagonGrid.LINE_COLOR.r > background.color.r and bar.color.r > background.color.r and bar.color.r < 0.5, "hexagon lines are lighter than the background and the bottom bar is gray")
 	if graphical:
 		var image := root.get_texture().get_image()
 		var center := Vector2i(grid.get_global_rect().get_center())
-		_check(_is_color(image.get_pixel(center.x, center.y - int(GuiOctagonGrid.HALF)), GuiOctagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + int(GuiOctagonGrid.HALF), center.y), GuiOctagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x, center.y), background.color), "octagon grid draws lighter outlines around its centered octagon")
+		var half_width := int(round(GuiHexagonGrid.HALF_WIDTH))
+		_check(_is_color(image.get_pixel(center.x - half_width, center.y), GuiHexagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + half_width, center.y), GuiHexagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x, center.y), background.color), "hexagon grid draws lighter outlines around its centered hexagon")
 		_check(_is_color(image.get_pixel(640, 700), bar.color), "bottom bar fills the lower strip")
 	await _capture("loading-ui", true, false)
 	var next_frame := (int(page._frame_elapsed / GuiLoadingPage.FRAME_INTERVAL) + 3) % GuiLoadingPage.FRAMES.size()
@@ -1077,11 +1078,16 @@ func _test_map_select() -> void:
 	var navigation := _main.navigation_page
 	var page := _main.map_page
 	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var footer := _main.get_node("Footer") as MarginContainer
+	var hint_origin := footer.position
 	var title := page.get_node("%Title") as Label
 	var maps := page.get_node("%Maps") as Control
+	var title_origin := title.position
+	var maps_origin := maps.position
 	var count := maps.get_child_count()
 	var first := maps.get_child(0) as Button
 	var second := maps.get_child(1) as Button
+	var right_side := maps.get_child(2) as Button
 	var last := maps.get_child(count - 1) as Button
 	await _click(navigation.map_button)
 	_check(page.visible and not navigation.visible and not _main.settings_page.visible, "map selection entry opens the new demo")
@@ -1118,12 +1124,54 @@ func _test_map_select() -> void:
 	var second_rect := second.get_global_rect()
 	await _click_at(Vector2(second_rect.end.x - second_rect.size.x * 0.25, second_rect.get_center().y))
 	_check(page.selected_index == 1 and root.gui_get_focus_owner() == second, "mouse click on the visible half of a side thumbnail selects it")
-	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE, false, false)
+	_check(_main.is_transitioning() and page.visible and not navigation.visible and root.gui_get_focus_owner() == null and _main.get_node("%TransitionBlocker").visible, "leaving map selection starts its exit before revealing navigation")
+	var exit_first_position := first.position
+	var exit_second_position := second.position
+	var exit_right_position := right_side.position
+	page.transition._player.pause()
+	page.transition._player.seek(0.12, true)
+	_check(title.position.y < title_origin.y and is_equal_approx(title.modulate.a, 0.5), "map title exits upward while fading during exit")
+	_check(maps.scale.x > 1.0 and maps.scale.x < GuiMapSelectPage.EXIT_SCALE and is_equal_approx(maps.modulate.a, 0.5), "the map selection group zooms out as a whole while fading during exit")
+	_check(first.position.is_equal_approx(exit_first_position) and second.position.is_equal_approx(exit_second_position) and right_side.position.is_equal_approx(exit_right_position), "map thumbnails keep their layout slots inside the exiting group")
+	_check(first.scale.is_equal_approx(Vector2.ONE) and second.scale.is_equal_approx(Vector2.ONE) and right_side.scale.is_equal_approx(Vector2.ONE) and is_equal_approx(first.modulate.a, 1.0) and is_equal_approx(second.modulate.a, 1.0) and is_equal_approx(right_side.modulate.a, 1.0), "map thumbnails have no separate fade or slide animation during exit")
+	_check(not last.visible, "the folded map stays hidden during page exit")
+	_check(hint.visible and hint.get_node("Items").get_child_count() == 2 and footer.position.y > hint_origin.y and is_equal_approx(footer.modulate.a, 0.5), "map selection hints slide down with the outgoing page")
+	await _key(KEY_LEFT, false, false)
+	_check(page.selected_index == 1, "leaving map selection blocks arrow input during exit")
+	await _capture("map-select-exit-middle", false)
+	page.transition._player.play(&"slide")
+	page.transition._player.seek(page.transition.duration - 0.02, true)
+	await _wait_for_modals()
+	await _settle()
 	_check(navigation.visible and not page.visible and root.gui_get_focus_owner() == navigation.map_button, "Escape returns to the map selection navigation entry")
 	await _key(KEY_RIGHT)
 	_check(page.selected_index == 1, "hidden map page ignores arrow keys")
-	await _key(KEY_ENTER)
-	_check(page.visible and page.selected_index == 0 and root.gui_get_focus_owner() == first, "reopening the page resets the selection")
+	await _key(KEY_ENTER, false, false)
+	_check(_main.is_transitioning() and navigation.visible and not page.visible and root.gui_get_focus_owner() == null, "reopening map selection plays the navigation exit first")
+	navigation.transition._player.pause()
+	navigation.transition._player.seek(0.12, true)
+	_check(hint.visible and hint.get_node("Items").get_child_count() == 4 and footer.position.y > hint_origin.y, "navigation hints slide out before the map page enters")
+	navigation.transition._player.play(&"slide")
+	navigation.transition._player.seek(navigation.transition.duration - 0.02, true)
+	while not page.transition.is_transitioning():
+		await process_frame
+	page.transition._player.pause()
+	page.transition._player.seek(0.12, true)
+	_check(page.visible and page.selected_index == 0 and root.gui_get_focus_owner() == null and _main.get_node("%TransitionBlocker").visible, "map selection reopens without taking focus during entry")
+	_check(title.position.y < title_origin.y and is_equal_approx(title.modulate.a, 0.5), "map title slides in from above while fading")
+	_check(maps.scale.x < 1.0 and maps.scale.x > GuiMapSelectPage.ENTER_SCALE and is_equal_approx(maps.modulate.a, 0.5), "the centered thumbnail group zooms in while fading during entry")
+	_check(first.scale.is_equal_approx(Vector2.ONE) and second.scale.is_equal_approx(Vector2.ONE), "map thumbnails keep their layout scale while the group zooms")
+	_check(hint.visible and hint.get_node("Items").get_child_count() == 2 and hint.get_node("Items/MapHint/Text").text == "选择地图" and footer.position.y > hint_origin.y and is_equal_approx(footer.modulate.a, 0.5), "map selection hints replace navigation hints and slide up with the entry")
+	await _key(KEY_RIGHT, false, false)
+	_check(page.selected_index == 0, "incoming map selection ignores arrow input during entry")
+	await _capture("map-select-entry-middle", false)
+	page.transition._player.play_backwards(&"slide")
+	page.transition._player.seek(0.02, true)
+	await _wait_for_modals()
+	await _settle()
+	_check(page.visible and page.selected_index == 0 and root.gui_get_focus_owner() == first, "reopening the page resets the selection and restores focus after entry")
+	_check(title.position.is_equal_approx(title_origin) and maps.position.is_equal_approx(maps_origin) and maps.scale.is_equal_approx(Vector2.ONE) and is_equal_approx(maps.modulate.a, 1.0), "map selection regions return to their layout slots")
 	root.size = Vector2i(960, 540)
 	await _settle_maps()
 	_test_map_layout(maps)
@@ -1168,7 +1216,7 @@ func _test_map_layout(maps: Control) -> void:
 		var edge := center.position.x if index == previous else center.end.x
 		_check(rect.size.x < center.size.x and rect.size.y < center.size.y and button.z_index < selected.z_index, "map %d is a smaller thumbnail behind the middle block" % (index + 1))
 		_check(is_equal_approx(rect.get_center().x, edge) and is_equal_approx(rect.get_center().y, center.get_center().y), "map %d is half buried behind the middle block" % (index + 1))
-	_check(title.get_global_rect().end.y <= maps.global_position.y and title.get_global_rect().position.y >= page_rect.position.y, "title stays above the map row inside the page")
+	_check(is_equal_approx(title.get_global_rect().position.y, page_rect.position.y + 32.0) and title.get_global_rect().end.y <= maps.global_position.y, "title sits at the top of the page above the map row")
 
 
 func _is_color(pixel: Color, expected: Color) -> bool:
