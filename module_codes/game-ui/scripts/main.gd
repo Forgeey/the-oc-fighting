@@ -14,9 +14,11 @@ var _transitioning: bool = false
 @onready var settings_page: GuiSettingsPage = %SettingsPage
 @onready var battle_page: GuiBattlePage = %BattlePage
 @onready var loading_page: GuiLoadingPage = %LoadingPage
+@onready var map_page: GuiMapSelectPage = %MapSelectPage
 @onready var _page_mask: GuiPageMask = %PageMask
 @onready var _footer: MarginContainer = $Footer
 @onready var _input_hint: GuiInputHint = %InputHint
+@onready var _hint_transition: GuiPageTransition = %HintTransition
 @onready var _audio: GuiInterfaceAudio = %InterfaceAudio
 @onready var _transition_blocker: Control = %TransitionBlocker
 
@@ -25,6 +27,10 @@ func _ready() -> void:
 	get_tree().node_added.connect(_attach_added_button)
 	get_viewport().gui_focus_changed.connect(_on_hint_focus_changed)
 	_attach_button_glows(self)
+	_hint_transition.configure([_footer], [Vector2.DOWN])
+	navigation_page.transition.phase_changed.connect(_sync_input_hint_phase.bind(navigation_page))
+	settings_page.transition.phase_changed.connect(_sync_input_hint_phase.bind(settings_page))
+	loading_page.reveal_progress_changed.connect(_sync_loading_hint_phase)
 	_ensure_audio_buses()
 	var load_error := settings_store.load_settings()
 	navigation_page.demo_requested.connect(_open_demo)
@@ -38,6 +44,7 @@ func _ready() -> void:
 	battle_page.exit_requested.connect(_show_navigation)
 	battle_page.state_changed.connect(_update_input_hint)
 	loading_page.exit_requested.connect(_show_navigation)
+	map_page.exit_requested.connect(_show_navigation)
 	_input_hint.action_requested.connect(_on_hint_action_requested, CONNECT_DEFERRED)
 	settings_page.configure(settings_store, load_error)
 	_apply_runtime_settings(settings_store.values)
@@ -49,6 +56,7 @@ func _ready() -> void:
 
 func _play_startup_intro() -> void:
 	_begin_page_transition()
+	_prepare_input_hint_enter()
 	navigation_page.transition.prepare_enter()
 	navigation_page.transition.play_enter()
 	var completed: bool = await navigation_page.transition.finished
@@ -71,12 +79,12 @@ func _attach_button_glows(node: Node) -> void:
 
 
 func _open_demo(demo_id: String) -> void:
-	if _transitioning or demo_id not in ["settings", "battle_gui", "loading"]:
+	if _transitioning or demo_id not in ["settings", "battle_gui", "loading", "map_select"]:
 		return
 	_last_demo_id = demo_id
 	# 遮罩随页面切换淡入淡出，目标页面未启用时淡出。
 	_page_mask.set_page_enabled(_background_mask_enabled(demo_id))
-	var animated := demo_id != "battle_gui"
+	var animated := demo_id in ["settings", "loading"]
 	if animated:
 		_begin_page_transition()
 	_audio.request_sound(GuiInterfaceAudio.ENTER)
@@ -90,10 +98,12 @@ func _open_demo(demo_id: String) -> void:
 	settings_page.hide()
 	battle_page.hide()
 	loading_page.hide()
+	map_page.hide()
 	if demo_id == "settings":
 		settings_page.begin(false)
 		settings_page.transition.prepare_enter()
 		settings_page.show()
+		_prepare_input_hint_enter()
 		settings_page.transition.play_enter()
 		var completed: bool = await settings_page.transition.finished
 		if not _continue_transition(completed):
@@ -104,11 +114,15 @@ func _open_demo(demo_id: String) -> void:
 	elif demo_id == "loading":
 		loading_page.begin()
 		loading_page.show()
+		_prepare_input_hint_enter()
 		loading_page.play_enter()
 		var finished: bool = await loading_page.transition_finished
 		if not _continue_transition(finished):
 			return
 		_end_page_transition()
+	elif demo_id == "map_select":
+		map_page.show()
+		map_page.begin()
 	else:
 		battle_page.show()
 		battle_page.begin()
@@ -138,11 +152,13 @@ func _show_navigation() -> void:
 	settings_page.hide()
 	battle_page.hide()
 	loading_page.hide()
+	map_page.hide()
 	if animate:
 		navigation_page.focus_demo(_last_demo_id, false)
 		navigation_page.transition.prepare_enter()
 	navigation_page.show()
 	if animate:
+		_prepare_input_hint_enter()
 		navigation_page.transition.play_enter()
 		var completed: bool = await navigation_page.transition.finished
 		if not _continue_transition(completed):
@@ -164,6 +180,8 @@ func _background_mask_enabled(demo_id: String) -> bool:
 			return battle_page.use_background_mask
 		"loading":
 			return loading_page.use_background_mask
+		"map_select":
+			return map_page.use_background_mask
 	return navigation_page.use_background_mask
 
 
@@ -174,11 +192,12 @@ func _begin_page_transition() -> void:
 	settings_page.set_page_transitioning(true)
 	loading_page.set_page_transitioning(true)
 	_transition_blocker.show()
-	_input_hint.hide()
+	_hint_transition.prepare_exit()
 	get_viewport().gui_release_focus()
 
 
 func _end_page_transition() -> void:
+	_hint_transition.reset()
 	_transitioning = false
 	navigation_page.set_page_transitioning(false)
 	settings_page.set_page_transitioning(false)
@@ -186,6 +205,21 @@ func _end_page_transition() -> void:
 	_audio.interaction_locked = false
 	_transition_blocker.hide()
 	_update_input_hint()
+
+
+func _prepare_input_hint_enter() -> void:
+	_hint_transition.reset()
+	_update_input_hint(true)
+	_hint_transition.prepare_enter()
+
+
+func _sync_input_hint_phase(phase: float, page: Control) -> void:
+	if _transitioning and page.is_visible_in_tree():
+		_hint_transition.phase = phase
+
+
+func _sync_loading_hint_phase(progress: float, fading_out: bool) -> void:
+	_sync_input_hint_phase(progress if fading_out else 1.0 - progress, loading_page)
 
 
 func _continue_transition(completed: bool) -> bool:
@@ -242,14 +276,13 @@ func _apply_runtime_settings(values: Dictionary) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 
 
-func _update_input_hint() -> void:
+func _update_input_hint(refresh_during_transition: bool = false) -> void:
+	if _transitioning and not refresh_during_transition:
+		return
 	# 加载UI 的返回提示留在底栏上方，不压住底栏。
 	var lift := loading_page.hint_lift() if loading_page.visible else 0.0
 	_footer.offset_top = HINT_TOP - lift
 	_footer.offset_bottom = HINT_BOTTOM - lift
-	if _transitioning:
-		_input_hint.hide()
-		return
 	if _preview_values.is_empty():
 		return
 	_input_hint.visible = _preview_values.show_hints
@@ -261,6 +294,10 @@ func _update_input_hint() -> void:
 		return
 	if loading_page.visible:
 		_input_hint.show_loading_hints()
+		_input_hint.set_popup(null)
+		return
+	if map_page.visible:
+		_input_hint.show_map_select_hints()
 		_input_hint.set_popup(null)
 		return
 	if settings_page.visible:

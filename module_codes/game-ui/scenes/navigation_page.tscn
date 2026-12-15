@@ -78,6 +78,18 @@ theme_type_variation = &"NavigationButton"
 action_mode = 0
 text = "加载UI"
 
+[node name="MapSelectButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 286.0
+offset_right = 312.0
+offset_bottom = 354.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"NavigationButton"
+action_mode = 0
+text = "地图选择"
+
 [node name="QuitButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 0

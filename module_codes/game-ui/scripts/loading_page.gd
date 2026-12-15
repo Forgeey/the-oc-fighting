@@ -46,6 +46,7 @@ const FRAMES: Array[Texture2D] = [
 
 signal exit_requested
 signal transition_finished(completed: bool)
+signal reveal_progress_changed(progress: float, fading_out: bool)
 
 var tip_index: int = 0
 var frame_index: int = 0
@@ -135,6 +136,7 @@ func _finish_reveal() -> void:
 
 func _set_reveal(progress: float) -> void:
 	_reveal_material.set_shader_parameter(&"progress", progress)
+	reveal_progress_changed.emit(progress, _reveal_material.get_shader_parameter(&"fading_out"))
 
 
 func _sync_size() -> void:

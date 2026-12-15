@@ -2,6 +2,7 @@ class_name GuiInputHint
 extends PanelContainer
 
 const ICONS: Dictionary = {
+	"left": preload("res://assets/ui/godot/arrow_left.png"),
 	"up": preload("res://assets/ui/godot/arrow_up.png"),
 	"down": preload("res://assets/ui/godot/arrow_down.png"),
 	"right": preload("res://assets/ui/godot/arrow_right.png"),
@@ -101,6 +102,15 @@ func show_loading_hints() -> void:
 	_back_label = _add_hint("BackHint", ["back"], [&"ui_cancel"], "Esc 返回导航")
 
 
+func show_map_select_hints() -> void:
+	if _mode == "map_select":
+		return
+	_clear_items()
+	_mode = "map_select"
+	_add_hint("MapHint", ["left", "right"], [&"ui_left", &"ui_right"], "选择地图", ["选择左边的地图", "选择右边的地图"])
+	_back_label = _add_hint("BackHint", ["back"], [&"ui_cancel"], "Esc 返回导航")
+
+
 func set_popup(popup: PopupMenu) -> void:
 	_popup = popup
 
@@ -145,7 +155,7 @@ func _clear_items() -> void:
 	_selection_label = null
 
 
-func _add_hint(node_name: String, icon_names: Array[String], actions: Array[StringName], text: String) -> Button:
+func _add_hint(node_name: String, icon_names: Array[String], actions: Array[StringName], text: String, tooltips: Array[String] = []) -> Button:
 	var group := HBoxContainer.new()
 	group.name = node_name
 	group.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -157,23 +167,23 @@ func _add_hint(node_name: String, icon_names: Array[String], actions: Array[Stri
 	icons.add_theme_constant_override("separation", 4)
 	group.add_child(icons)
 	for index: int in range(icon_names.size()):
-		var icon := _make_button(icon_names[index].to_pascal_case() + "Button", actions[index])
+		var icon := _make_button(icon_names[index].to_pascal_case() + "Button", actions[index], tooltips[index] if index < tooltips.size() else "")
 		icon.icon = ICONS[icon_names[index]]
 		icons.add_child(icon)
-	var label := _make_button("Text", actions[-1])
+	var label := _make_button("Text", actions[-1], tooltips[-1] if not tooltips.is_empty() else "")
 	label.text = text
 	group.add_child(label)
 	return label
 
 
-func _make_button(node_name: String, action: StringName) -> Button:
+func _make_button(node_name: String, action: StringName, tooltip: String = "") -> Button:
 	var button := Button.new()
 	button.name = node_name
 	button.custom_minimum_size = Vector2(24, 24)
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.theme_type_variation = &"InputHintButton"
-	button.tooltip_text = ACTION_TOOLTIPS[action]
+	button.tooltip_text = tooltip if not tooltip.is_empty() else ACTION_TOOLTIPS[action]
 	button.gui_input.connect(_on_button_input.bind(button))
 	button.pressed.connect(_request_action.bind(button, action))
 	if not _action_buttons.has(action):

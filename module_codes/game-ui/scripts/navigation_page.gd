@@ -5,7 +5,9 @@ const SELECTED_WIDTH: float = 285.0
 const OTHER_WIDTH: float = 260.0
 const BUTTON_HEIGHT: float = 68.0
 const SLOT_SPACING: float = 80.0
+const MIN_SLOT_SPACING: float = 74.0
 const MOVE_DURATION: float = 0.20
+const EDGE_MARGIN: float = 24.0
 
 @export var use_background_mask: bool = true
 
@@ -22,6 +24,7 @@ var _page_transitioning: bool = false
 @onready var settings_button: Button = %SettingsDemoButton
 @onready var battle_button: Button = %BattleGuiButton
 @onready var loading_button: Button = %LoadingUiButton
+@onready var map_button: Button = %MapSelectButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _menu: Control = %Buttons
 @onready var _quit_dialog: GuiModal = %QuitDialog
@@ -29,7 +32,7 @@ var _page_transitioning: bool = false
 
 
 func _ready() -> void:
-	_buttons = [settings_button, battle_button, loading_button, _quit_button]
+	_buttons = [settings_button, battle_button, loading_button, map_button, _quit_button]
 	for index: int in range(_buttons.size()):
 		var button := _buttons[index]
 		var next := button.get_path_to(_buttons[(index + 1) % _buttons.size()])
@@ -44,6 +47,7 @@ func _ready() -> void:
 	settings_button.pressed.connect(func() -> void: demo_requested.emit("settings"))
 	battle_button.pressed.connect(func() -> void: demo_requested.emit("battle_gui"))
 	loading_button.pressed.connect(func() -> void: demo_requested.emit("loading"))
+	map_button.pressed.connect(func() -> void: demo_requested.emit("map_select"))
 	_quit_button.pressed.connect(request_quit)
 	_quit_cancel = _quit_dialog.add_action("继续演示", "KeepPlayingButton", _quit_dialog.close)
 	_quit_dialog.add_action("退出演示", "ConfirmQuitButton", _confirm_quit, true)
@@ -68,6 +72,8 @@ func focus_demo(demo_id: String, focus: bool = true) -> void:
 		button = battle_button
 	elif demo_id == "loading":
 		button = loading_button
+	elif demo_id == "map_select":
+		button = map_button
 	_selected_index = _buttons.find(button)
 	_layout_menu(false)
 	if focus:
@@ -102,13 +108,19 @@ func _layout_menu(animated: bool) -> void:
 	animated = animated and not _page_transitioning
 	if animated:
 		_menu_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var spacing := _slot_spacing()
 	for index: int in range(_buttons.size()):
 		var button := _buttons[index]
 		var distance := index - _selected_index
 		var width := SELECTED_WIDTH if distance == 0 else OTHER_WIDTH
-		var position := Vector2(_menu.size.x - width, (_menu.size.y - BUTTON_HEIGHT) * 0.5 + distance * SLOT_SPACING)
+		var position := Vector2(_menu.size.x - width, (_menu.size.y - BUTTON_HEIGHT) * 0.5 + distance * spacing)
 		var opacity := 1.0 if distance == 0 else 0.72
-		if animated:
+		# 间距收紧后仍放不下的入口先收起，选中项始终留在中间。
+		var top := _menu.position.y + position.y
+		var fits := top >= EDGE_MARGIN and top + BUTTON_HEIGHT <= size.y - EDGE_MARGIN
+		var animate := animated and button.visible
+		button.visible = fits
+		if animate:
 			_menu_tween.tween_property(button, "position", position, MOVE_DURATION)
 			_menu_tween.tween_property(button, "size", Vector2(width, BUTTON_HEIGHT), MOVE_DURATION)
 			_menu_tween.tween_property(button, "modulate:a", opacity, MOVE_DURATION)
@@ -116,6 +128,13 @@ func _layout_menu(animated: bool) -> void:
 			button.position = position
 			button.size = Vector2(width, BUTTON_HEIGHT)
 			button.modulate.a = opacity
+
+
+func _slot_spacing() -> float:
+	# 选中项居中时，最远的入口也要留在页面内，所以先收紧间距。
+	var farthest := maxi(_selected_index, _buttons.size() - 1 - _selected_index)
+	var available := size.y * 0.5 - EDGE_MARGIN - BUTTON_HEIGHT * 0.5
+	return clampf(available / maxf(farthest, 1.0), MIN_SLOT_SPACING, SLOT_SPACING)
 
 
 func _on_visibility_changed() -> void:

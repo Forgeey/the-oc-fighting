@@ -29,7 +29,7 @@ func _run() -> void:
 	root.add_child(_main)
 	await _settle()
 	await _wait_for_modals()
-	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible and not _main.loading_page.visible, "startup opens navigation")
+	_check(_main.navigation_page.visible and not _main.settings_page.visible and not _main.battle_page.visible and not _main.loading_page.visible and not _main.map_page.visible, "startup opens navigation")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "main scene is configured")
 	_test_theme()
 	_test_page_masks()
@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_clickable_hints()
 	await _test_battle_gui()
 	await _test_loading_ui()
+	await _test_map_select()
 	await _capture("navigation")
 	_check(root.gui_get_focus_owner() == _main.navigation_page.settings_button, "navigation starts with keyboard focus")
 	await _key(KEY_ENTER)
@@ -309,6 +310,9 @@ func _test_validation() -> void:
 func _test_page_transitions() -> void:
 	var navigation := _main.navigation_page
 	var page := _main.settings_page
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var footer := _main.get_node("Footer") as MarginContainer
+	var hint_origin := footer.position
 	var logo := navigation.get_node("%MenuTitle") as TextureRect
 	_check(logo != null and logo.texture.resource_path == "res://assets/ui/title_2x.png" and logo.texture.get_size() == Vector2(494, 289) and logo.size.is_equal_approx(Vector2(494, 289)) and logo.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "navigation uses the supplied pixel logo at its original size")
 	var logo_origin := logo.position
@@ -324,9 +328,12 @@ func _test_page_transitions() -> void:
 	navigation.transition._player.pause()
 	navigation.transition._player.seek(0.06, true)
 	_check(logo.position.x < logo_origin.x and menu.position.x > menu_origin.x, "logo exits left while the complete menu moves right")
+	_check(hint.visible and footer.position.y > hint_origin.y and is_equal_approx(footer.position.x, hint_origin.x) and is_equal_approx(footer.modulate.a, 0.75), "outgoing input hints slide down and fade with the page instead of disappearing")
 	await _capture("navigation-exit-start", false)
 	navigation.transition._player.seek(0.12, true)
 	var nav_middle: Array[Vector2] = [logo.position, menu.position]
+	var hint_middle := footer.position
+	_check(hint.get_node("Items").get_child_count() == 4 and is_equal_approx(footer.modulate.a, 0.5), "exit preserves the outgoing page's hint groups and animation progress")
 	for index: int in range(navigation._buttons.size()):
 		var button := navigation._buttons[index]
 		_check(button.position == button_positions[index], "menu transition preserves every button's position within the complete list")
@@ -339,6 +346,7 @@ func _test_page_transitions() -> void:
 	root.size = Vector2i(960, 540)
 	await _settle()
 	_check(_main.is_transitioning() and logo.position.x < logo_origin.x and menu.position.x > (navigation.size * menu_anchor + menu_anchor_offset).x, "resizing preserves the active transition directions")
+	_check(footer.position.y > root.size.y + GuiDemoShell.HINT_TOP and is_equal_approx(footer.position.x, hint_origin.x) and is_equal_approx(footer.modulate.a, 0.5), "resizing keeps the hints sliding below their anchored position without changing opacity")
 	await _capture("navigation-exit-960", false)
 	root.size = Vector2i(1280, 720)
 	await _settle()
@@ -348,6 +356,7 @@ func _test_page_transitions() -> void:
 		await process_frame
 	page.transition._player.pause()
 	page.transition._player.seek(0.12, true)
+	_check(hint.visible and hint.get_node("Items").get_child_count() == 5 and footer.position.is_equal_approx(hint_middle) and is_equal_approx(footer.modulate.a, 0.5), "incoming settings hints reverse the downward slide with the new page's groups")
 	var heading := page.get_node("%Heading") as HBoxContainer
 	var categories := page.get_node("%Categories") as VBoxContainer
 	var options := page.get_node("%OptionsPanel") as PanelContainer
@@ -360,6 +369,7 @@ func _test_page_transitions() -> void:
 	await _key(KEY_ENTER, false, false)
 	await _key(KEY_ESCAPE, false, false)
 	_check(page.current_category == "display" and page.draft == draft and root.gui_get_focus_owner() == null, "incoming settings cannot change values or take focus during entry")
+	_check(footer.position.is_equal_approx(hint_middle), "focus and input updates do not interrupt the hint slide")
 	await _capture("settings-entry-middle", false)
 	page.transition._player.play_backwards(&"slide")
 	page.transition._player.seek(0.02, true)
@@ -367,10 +377,12 @@ func _test_page_transitions() -> void:
 	await _settle()
 	_check(not _main.is_transitioning() and page.sidebar_has_focus() and not _main.get_node("%TransitionBlocker").visible and _main.get_node("%InputHint").visible, "entry restores the selected category and input hints after animation finishes")
 	_check(heading.position == Vector2.ZERO and categories.position == Vector2.ZERO and options.position == Vector2.ZERO and actions.position == Vector2.ZERO, "settings regions return exactly to their layout slots")
+	_check(footer.position.is_equal_approx(hint_origin) and is_equal_approx(footer.modulate.a, 1.0), "completed entry restores the hints' original position and opacity")
 	await _key(KEY_ESCAPE, false, false)
 	page.transition._player.pause()
 	page.transition._player.seek(0.12, true)
 	_check(heading.position.is_equal_approx(settings_middle[0]) and categories.position.is_equal_approx(settings_middle[1]) and options.position.is_equal_approx(settings_middle[2]) and actions.position.is_equal_approx(settings_middle[3]), "settings exit reuses the same animation poses as reverse entry")
+	_check(footer.position.is_equal_approx(hint_middle) and hint.get_node("Items").get_child_count() == 5, "settings hints slide out before their groups are replaced")
 	await _capture("settings-exit-middle", false)
 	page.transition._player.play(&"slide")
 	page.transition._player.seek(page.transition.duration - 0.02, true)
@@ -379,6 +391,7 @@ func _test_page_transitions() -> void:
 	navigation.transition._player.pause()
 	navigation.transition._player.seek(0.12, true)
 	_check(logo.position.is_equal_approx(nav_middle[0]), "navigation logo returns by reversing the same slide animation")
+	_check(footer.position.is_equal_approx(hint_middle) and hint.get_node("Items").get_child_count() == 4, "navigation hints slide upward with the returning menu")
 	_check(menu.position.is_equal_approx(nav_middle[1]), "the complete navigation menu returns by reversing the same slide animation")
 	for index: int in range(navigation._buttons.size()):
 		_check(navigation._buttons[index].position.is_equal_approx(button_positions[index]), "menu entry positions stay fixed during the complete list's reverse animation")
@@ -388,7 +401,19 @@ func _test_page_transitions() -> void:
 	await _wait_for_modals()
 	await _settle()
 	_check(navigation.visible and not page.visible and logo.position.is_equal_approx(logo_origin) and root.gui_get_focus_owner() == navigation.settings_button, "return completes at the original logo position and restores its navigation entry")
+	_check(footer.position.is_equal_approx(hint_origin) and is_equal_approx(footer.modulate.a, 1.0), "repeated page switches leave no hint position or opacity offset")
 	_test_navigation_layout()
+	var preview_values := _main._preview_values.duplicate(true)
+	var hidden_hints := preview_values.duplicate(true)
+	hidden_hints.show_hints = false
+	_main._preview_settings(hidden_hints)
+	_main._open_demo("settings")
+	navigation.transition._player.pause()
+	navigation.transition._player.seek(0.12, true)
+	_check(not hint.visible, "page animations respect the hidden input hint preference")
+	navigation.transition.cancel()
+	_check(not _main.is_transitioning() and navigation.visible and not page.visible and footer.position.is_equal_approx(hint_origin) and is_equal_approx(footer.modulate.a, 1.0) and not hint.visible, "cancelling a page switch resets hint motion while preserving its visibility preference")
+	_main._preview_settings(preview_values)
 	var probe := (load("res://scenes/navigation_page.tscn") as PackedScene).instantiate() as GuiNavigationPage
 	probe.theme = _main.theme
 	root.add_child(probe)
@@ -510,12 +535,14 @@ func _test_navigation() -> void:
 	_check(navigation.settings_button.size.x > quit_button.size.x, "focused navigation entry is wider like the game menu")
 	_check(is_equal_approx(navigation.settings_button.get_global_rect().get_center().y, navigation.get_global_rect().get_center().y), "selected menu entry occupies the center slot")
 	_check(navigation.get_node_or_null("Center/NavigationPanel") == null, "navigation entries have no enclosing card")
-	for button: Button in [navigation.settings_button, navigation.battle_button, navigation.loading_button, quit_button]:
+	for button: Button in [navigation.settings_button, navigation.battle_button, navigation.loading_button, navigation.map_button, quit_button]:
 		_check(button.icon == null and button.get_theme_stylebox("normal") is StyleBoxFlat, "%s uses the settings color blocks without game button textures" % button.name)
 	await _key(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == navigation.battle_button, "Down selects the implemented battle GUI demo")
 	await _key(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == navigation.loading_button, "Down selects the implemented loading UI demo")
+	await _key(KEY_DOWN)
+	_check(root.gui_get_focus_owner() == navigation.map_button, "Down selects the implemented map selection demo")
 	await _key(KEY_DOWN)
 	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
 	_check(root.gui_get_focus_owner() == quit_button and quit_button.size.x > navigation.settings_button.size.x, "Down moves selection to the larger exit entry")
@@ -541,6 +568,7 @@ func _test_navigation() -> void:
 	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await _key(KEY_UP)
+	await _key(KEY_UP)
 	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
 	_check(root.gui_get_focus_owner() == navigation.settings_button, "Up restores focus to the settings entry")
 
@@ -552,7 +580,13 @@ func _test_navigation_layout() -> void:
 	_check(navigation.get_node("%MenuTitle").global_position.x < navigation.size.x * 0.5, "navigation title remains at the game's upper-left position")
 	_check(settings.global_position.x > navigation.size.x * 0.6 and quit_button.global_position.x > navigation.size.x * 0.6, "navigation entries are on the right like the game menu")
 	_check(is_equal_approx(settings.get_global_rect().end.x, quit_button.get_global_rect().end.x) and settings.get_global_rect().end.x < navigation.get_global_rect().end.x, "navigation entries align inside the right viewport edge")
-	_check(settings.get_global_rect().end.y <= quit_button.global_position.y and quit_button.get_global_rect().end.y < navigation.get_global_rect().end.y, "navigation color blocks fit without overlapping")
+	var page_rect := navigation.get_global_rect()
+	var visible_buttons := navigation._buttons.filter(func(button: Button) -> bool: return button.visible)
+	for index: int in range(visible_buttons.size()):
+		var rect: Rect2 = visible_buttons[index].get_global_rect()
+		_check(rect.position.y >= page_rect.position.y + GuiNavigationPage.EDGE_MARGIN - 0.01 and rect.end.y <= page_rect.end.y - GuiNavigationPage.EDGE_MARGIN + 0.01, "visible navigation entries fit inside the page")
+		if index > 0:
+			_check(visible_buttons[index - 1].get_global_rect().end.y <= rect.position.y, "navigation color blocks fit without overlapping")
 
 
 func _test_modal_component() -> void:
@@ -679,9 +713,9 @@ func _test_page_masks() -> void:
 	_check(mask != null and mask.color.r == 0 and mask.color.g == 0 and mask.color.b == 0 and mask.color.a > 0 and mask.color.a < 1, "shared background mask is translucent black")
 	_check(mask.get_global_rect() == _main.get_global_rect(), "shared background mask covers the viewport")
 	_check(mask.get_index() > backdrop.get_index() and mask.get_index() < pages.get_index(), "shared background mask sits between the checkerboard and the pages")
-	for page: Control in [_main.navigation_page, _main.settings_page, _main.battle_page, _main.loading_page]:
+	for page: Control in [_main.navigation_page, _main.settings_page, _main.battle_page, _main.loading_page, _main.map_page]:
 		_check(not page.has_node("PageMask"), "%s relies on the shared mask instead of its own copy" % page.name)
-	_check(_main.navigation_page.use_background_mask and _main.settings_page.use_background_mask and _main.battle_page.use_background_mask, "navigation, settings and battle pages enable the shared mask")
+	_check(_main.navigation_page.use_background_mask and _main.settings_page.use_background_mask and _main.battle_page.use_background_mask and _main.map_page.use_background_mask, "navigation, settings, battle and map selection pages enable the shared mask")
 	_check(not _main.loading_page.use_background_mask, "loading UI disables the shared mask")
 
 
@@ -936,6 +970,7 @@ func _test_loading_ui() -> void:
 	var page := _main.loading_page
 	var navigation := _main.navigation_page
 	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var footer := _main.get_node("Footer") as MarginContainer
 	var bar := page.get_node("%BottomBar") as ColorRect
 	var grid := page.get_node("%OctagonGrid") as Control
 	var background := page.get_node("Reveal/Content/Background") as ColorRect
@@ -954,6 +989,12 @@ func _test_loading_ui() -> void:
 	_check(not navigation.visible and early_progress < 0.5 and page._tip_elapsed < 1.0 and page._frame_elapsed < 1.0, "loading UI begins its halftone reveal with fresh timers after the navigation has faded out")
 	page._reveal_tween.pause()
 	page._set_reveal(0.5)
+	var hint_middle := footer.position
+	var hint_rest_y := float(root.size.y) + GuiDemoShell.HINT_TOP - page.hint_lift()
+	_check(hint.visible and hint.get_node("Items").get_child_count() == 1 and footer.position.y > hint_rest_y and is_equal_approx(footer.modulate.a, 0.5), "loading return hint slides in above the bottom bar with the halftone reveal")
+	page._set_reveal(0.75)
+	_check(footer.position.y < hint_middle.y and footer.position.y > hint_rest_y and is_equal_approx(footer.modulate.a, 0.75), "loading hint moves upward as the longer page reveal advances")
+	page._set_reveal(0.5)
 	await _settle()
 	if graphical:
 		var half_image := root.get_texture().get_image()
@@ -966,6 +1007,7 @@ func _test_loading_ui() -> void:
 	_check(is_equal_approx(mask.color.a, 0.0), "loading UI fades the shared background mask out")
 	_check(root.gui_get_focus_owner() == null and hint.get_node("Items").get_child_count() == 1 and hint.get_node("Items/BackHint/Text").text == "Esc 返回导航", "loading UI keeps keyboard focus free and shows only its return hint")
 	_check(hint.get_global_rect().position.x == 48.0 and hint.get_global_rect().end.y <= bar.global_position.y, "return hint sits above the bottom bar")
+	_check(is_equal_approx(footer.position.y, hint_rest_y) and is_equal_approx(footer.modulate.a, 1.0), "loading reveal restores the lifted hint position and opacity")
 	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the octagon grid")
 	_check(tip.global_position.x == 48.0 and tip.get_global_rect().end.x <= animation.global_position.x and animation.get_global_rect().end.x == page.size.x - 48.0, "tip sits at the bottom-left and the loading animation at the bottom-right")
 	_check(bar.get_global_rect().has_point(tip.get_global_rect().get_center()) and bar.get_global_rect().has_point(animation.get_global_rect().get_center()) and animation.size.is_equal_approx(animation.texture.get_size()), "tip and loading animation share the bottom bar")
@@ -990,6 +1032,10 @@ func _test_loading_ui() -> void:
 	_check(_main.is_transitioning() and page.visible and page._reveal_tween != null, "leaving the loading UI plays its halftone exit")
 	page._reveal_tween.pause()
 	page._set_reveal(0.5)
+	_check(footer.position.is_equal_approx(hint_middle) and is_equal_approx(footer.modulate.a, 0.5), "loading return hint exits downward using the same halfway position")
+	page._set_reveal(0.75)
+	_check(footer.position.y > hint_middle.y and is_equal_approx(footer.modulate.a, 0.25), "loading hint moves downward as the halftone exit advances")
+	page._set_reveal(0.5)
 	await _settle()
 	if graphical:
 		var leaving_image := root.get_texture().get_image()
@@ -999,6 +1045,7 @@ func _test_loading_ui() -> void:
 	await _wait_for_modals()
 	await _settle()
 	_check(navigation.visible and not page.visible and root.gui_get_focus_owner() == navigation.loading_button and not page.is_processing(), "Escape returns to the loading UI navigation entry and stops the hidden page")
+	_check(hint.get_node("Items").get_child_count() == 4 and is_equal_approx(footer.position.y, float(root.size.y) + GuiDemoShell.HINT_TOP) and is_equal_approx(footer.modulate.a, 1.0), "returning from loading restores navigation hints without the bottom-bar lift")
 	_check(is_equal_approx(mask.color.a, mask_alpha), "leaving the loading UI fades the shared background mask back in")
 	var hidden_requests: Array[int] = [0]
 	var count_request := func() -> void: hidden_requests[0] += 1
@@ -1024,6 +1071,104 @@ func _test_loading_ui() -> void:
 	await _key(KEY_UP)
 	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
 	_check(navigation.visible and root.gui_get_focus_owner() == navigation.settings_button, "loading tests restore the default navigation selection")
+
+
+func _test_map_select() -> void:
+	var navigation := _main.navigation_page
+	var page := _main.map_page
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var title := page.get_node("%Title") as Label
+	var maps := page.get_node("%Maps") as Control
+	var count := maps.get_child_count()
+	var first := maps.get_child(0) as Button
+	var second := maps.get_child(1) as Button
+	var last := maps.get_child(count - 1) as Button
+	await _click(navigation.map_button)
+	_check(page.visible and not navigation.visible and not _main.settings_page.visible, "map selection entry opens the new demo")
+	_check(count >= 2 and title.text == "选择地图" and title.get_global_rect().end.y <= maps.global_position.y, "title sits directly above the map row")
+	_check(root.gui_get_focus_owner() == first and page.selected_index == 0, "map selection starts on the first map with keyboard focus")
+	await _settle_maps()
+	_test_map_layout(maps)
+	var colors: Dictionary = {}
+	for index: int in range(count):
+		colors[(maps.get_child(index).get_node("Preview") as ColorRect).color] = true
+	_check(colors.size() == count, "every map shows its own solid color")
+	_check(is_equal_approx(first.get_node("Preview").modulate.a, 1.0) and is_equal_approx(second.get_node("Preview").modulate.a, GuiMapSelectPage.UNSELECTED_ALPHA), "only the selected map keeps its full color")
+	_check(first.has_node("SelectionGlow/WhiteLight") and (first.get_node("SelectionGlow") as GuiButtonGlow)._active and not (second.get_node("SelectionGlow") as GuiButtonGlow)._active, "only the focused map plays the selection glow")
+	await _key(KEY_RIGHT, false, false)
+	_check(root.gui_get_focus_owner() == second and page.selected_index == 1 and is_equal_approx(second.get_node("Preview").modulate.a, 1.0) and is_equal_approx(first.get_node("Preview").modulate.a, GuiMapSelectPage.UNSELECTED_ALPHA), "Right selects the next map")
+	_check(second.z_index == 1 and second.size.x < maps.size.x * GuiMapSelectPage.CENTER_WIDTH_RATIO and page._tween != null and page._tween.is_running(), "the next map starts sliding and growing towards the middle")
+	await _settle_maps()
+	_test_map_layout(maps)
+	await _capture("map-select")
+	await _key(KEY_LEFT)
+	await _key(KEY_LEFT)
+	_check(root.gui_get_focus_owner() == last and page.selected_index == count - 1, "Left selects the previous map and wraps around")
+	await _key(KEY_RIGHT)
+	_check(root.gui_get_focus_owner() == first and page.selected_index == 0, "Right wraps back to the first map")
+	await _settle_maps()
+	_test_map_layout(maps)
+	_check(hint.get_node("Items").get_child_count() == 2 and hint.get_node("Items/MapHint/Text").text == "选择地图" and hint.get_node("Items/BackHint/Text").text == "Esc 返回导航", "map selection shows its arrow hints with the return hint")
+	_check(hint.get_node("Items/MapHint/Icons/LeftButton").icon.resource_path == "res://assets/ui/godot/arrow_left.png" and hint.get_node("Items/MapHint/Icons/RightButton").icon.resource_path == "res://assets/ui/godot/arrow_right.png", "map hints use the Godot default arrow icons")
+	await _click(hint.get_node("Items/MapHint/Icons/LeftButton"))
+	_check(page.selected_index == count - 1 and root.gui_get_focus_owner() == last, "clickable left hint selects the previous map without taking focus")
+	await _click(hint.get_node("Items/MapHint/Text"))
+	_check(page.selected_index == 0 and root.gui_get_focus_owner() == first, "clickable hint text selects the next map")
+	await _settle_maps()
+	var second_rect := second.get_global_rect()
+	await _click_at(Vector2(second_rect.end.x - second_rect.size.x * 0.25, second_rect.get_center().y))
+	_check(page.selected_index == 1 and root.gui_get_focus_owner() == second, "mouse click on the visible half of a side thumbnail selects it")
+	await _key(KEY_ESCAPE)
+	_check(navigation.visible and not page.visible and root.gui_get_focus_owner() == navigation.map_button, "Escape returns to the map selection navigation entry")
+	await _key(KEY_RIGHT)
+	_check(page.selected_index == 1, "hidden map page ignores arrow keys")
+	await _key(KEY_ENTER)
+	_check(page.visible and page.selected_index == 0 and root.gui_get_focus_owner() == first, "reopening the page resets the selection")
+	root.size = Vector2i(960, 540)
+	await _settle_maps()
+	_test_map_layout(maps)
+	await _capture("map-select-960")
+	root.size = Vector2i(1280, 720)
+	await _settle()
+	await _key(KEY_ESCAPE)
+	_main._last_demo_id = "settings"
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	await create_timer(GuiNavigationPage.MOVE_DURATION + 0.04).timeout
+	_check(navigation.visible and root.gui_get_focus_owner() == navigation.settings_button, "map tests restore the default navigation selection")
+
+
+func _settle_maps() -> void:
+	await create_timer(GuiMapSelectPage.MOVE_DURATION + 0.04).timeout
+	await _settle()
+
+
+func _test_map_layout(maps: Control) -> void:
+	var page := _main.map_page
+	var title := page.get_node("%Title") as Label
+	var hint := _main.get_node("%InputHint") as GuiInputHint
+	var page_rect := page.get_global_rect()
+	var count := maps.get_child_count()
+	var selected := maps.get_child(page.selected_index) as Button
+	var center := selected.get_global_rect()
+	_check(selected.visible and center.get_center().is_equal_approx(maps.get_global_rect().get_center()), "the selected map is the large block in the middle")
+	var previous := wrapi(page.selected_index - 1, 0, count)
+	var next := wrapi(page.selected_index + 1, 0, count)
+	for index: int in range(count):
+		var button := maps.get_child(index) as Button
+		var rect := button.get_global_rect()
+		if index != page.selected_index and index != previous and index != next:
+			_check(not button.visible and is_zero_approx(button.modulate.a), "map %d folds away behind the row" % (index + 1))
+			continue
+		_check(button.visible and is_equal_approx(button.modulate.a, 1.0), "map %d is fully shown" % (index + 1))
+		_check(rect.position.x >= page_rect.position.x and rect.end.x <= page_rect.end.x and rect.end.y <= hint.get_global_rect().position.y, "map %d stays inside the page above the hints" % (index + 1))
+		if index == page.selected_index:
+			continue
+		var edge := center.position.x if index == previous else center.end.x
+		_check(rect.size.x < center.size.x and rect.size.y < center.size.y and button.z_index < selected.z_index, "map %d is a smaller thumbnail behind the middle block" % (index + 1))
+		_check(is_equal_approx(rect.get_center().x, edge) and is_equal_approx(rect.get_center().y, center.get_center().y), "map %d is half buried behind the middle block" % (index + 1))
+	_check(title.get_global_rect().end.y <= maps.global_position.y and title.get_global_rect().position.y >= page_rect.position.y, "title stays above the map row inside the page")
 
 
 func _is_color(pixel: Color, expected: Color) -> bool:
@@ -1485,7 +1630,10 @@ func _click(control: Control, shift: bool = false) -> void:
 			await _settle()
 			break
 		ancestor = ancestor.get_parent()
-	var position := control.get_global_rect().get_center()
+	await _click_at(control.get_global_rect().get_center(), shift)
+
+
+func _click_at(position: Vector2, shift: bool = false) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = position
 	motion.global_position = position

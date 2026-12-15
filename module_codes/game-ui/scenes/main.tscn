@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="2_theme"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/interface_audio.gd" id="8_audio"]
 [ext_resource type="PackedScene" path="res://scenes/demos/loading_ui.tscn" id="9_loading"]
 [ext_resource type="PackedScene" path="res://scenes/components/page_mask.tscn" id="10_mask"]
+[ext_resource type="Script" path="res://scripts/page_transition.gd" id="11_transition"]
+[ext_resource type="PackedScene" path="res://scenes/demos/map_select.tscn" id="12_map"]
 
 [node name="GuiDemo" type="Control"]
 layout_mode = 3
@@ -63,6 +65,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="MapSelectPage" parent="Pages" instance=ExtResource("12_map")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [node name="Footer" type="MarginContainer" parent="."]
 layout_mode = 1
 anchor_top = 1.0
@@ -86,6 +93,10 @@ script = ExtResource("6_input_hint")
 unique_name_in_owner = true
 bus = &"Effects"
 script = ExtResource("8_audio")
+
+[node name="HintTransition" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("11_transition")
 
 [node name="TransitionBlocker" type="Control" parent="."]
 unique_name_in_owner = true

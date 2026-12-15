@@ -5,6 +5,7 @@ const SLIDE_DURATION: float = 0.24
 const EDGE_MARGIN: float = 24.0
 
 signal finished(completed: bool)
+signal phase_changed(phase: float)
 
 class SlideItem extends Node:
 	var phase: float = 0.0:
@@ -73,6 +74,12 @@ var duration: float = SLIDE_DURATION
 var _items: Array[SlideItem] = []
 var _player: AnimationPlayer
 var _playing: bool = false
+var phase: float = 0.0:
+	set(value):
+		phase = clampf(value, 0.0, 1.0)
+		for item: SlideItem in _items:
+			item.phase = phase
+		phase_changed.emit(phase)
 
 
 func configure(controls: Array[Control], directions: Array[Vector2]) -> void:
@@ -90,10 +97,10 @@ func configure(controls: Array[Control], directions: Array[Vector2]) -> void:
 		add_child(item)
 		item.configure(page, controls[index], directions[index])
 		_items.append(item)
-		var track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(track, NodePath("%s:phase" % item.name))
-		animation.track_insert_key(track, 0.0, 0.0)
-		animation.track_insert_key(track, SLIDE_DURATION, 1.0)
+	var track := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track, NodePath(".:phase"))
+	animation.track_insert_key(track, 0.0, 0.0)
+	animation.track_insert_key(track, duration, 1.0)
 	var library := AnimationLibrary.new()
 	library.add_animation(&"slide", animation)
 	_player.add_animation_library(&"", library)
@@ -102,8 +109,12 @@ func configure(controls: Array[Control], directions: Array[Vector2]) -> void:
 
 func prepare_enter() -> void:
 	_capture_rest()
-	for item: SlideItem in _items:
-		item.phase = 1.0
+	phase = 1.0
+
+
+func prepare_exit() -> void:
+	_capture_rest()
+	phase = 0.0
 
 
 func play_enter() -> void:
@@ -114,7 +125,7 @@ func play_enter() -> void:
 
 
 func play_exit() -> void:
-	_capture_rest()
+	prepare_exit()
 	_playing = true
 	_player.play(&"slide")
 	_player.seek(0.0, true)
@@ -129,8 +140,7 @@ func reset() -> void:
 	if _player != null:
 		_player.stop()
 	_playing = false
-	for item: SlideItem in _items:
-		item.phase = 0.0
+	phase = 0.0
 
 
 func cancel() -> void:

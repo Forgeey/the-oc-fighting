@@ -1,0 +1,114 @@
+class_name GuiMapSelectPage
+extends Control
+
+const UNSELECTED_ALPHA: float = 0.4
+const CENTER_WIDTH_RATIO: float = 0.5
+const SIDE_SCALE: float = 0.6
+const MOVE_DURATION: float = 0.20
+
+@export var use_background_mask: bool = true
+
+signal exit_requested
+
+var selected_index: int = 0
+var _map_buttons: Array[Button] = []
+var _tween: Tween
+
+@onready var _maps: Control = %Maps
+
+
+func _ready() -> void:
+	for child: Node in _maps.get_children():
+		var button := child as Button
+		if button == null:
+			continue
+		button.focus_entered.connect(_select_map.bind(_map_buttons.size()))
+		_map_buttons.append(button)
+	_maps.resized.connect(_layout_maps.bind(false))
+	_layout_maps(false)
+
+
+func begin() -> void:
+	_focus_map(0)
+
+
+func _focus_map(index: int) -> void:
+	# 先展开目标缩略图再抓焦点，折叠起来的按钮不能直接获得焦点。
+	_select_map(index)
+	_map_buttons[index].grab_focus()
+
+
+func _select_map(index: int) -> void:
+	selected_index = index
+	_layout_maps(true)
+
+
+func _layout_maps(animated: bool) -> void:
+	var count := _map_buttons.size()
+	var area := _maps.size
+	var center_size := Vector2(area.x * CENTER_WIDTH_RATIO, area.y)
+	var side_size := center_size * SIDE_SCALE
+	var middle := area * 0.5
+	var previous := wrapi(selected_index - 1, 0, count)
+	var next := wrapi(selected_index + 1, 0, count)
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+	if animated:
+		_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for index: int in range(count):
+		var button := _map_buttons[index]
+		var preview := button.get_node("Preview") as ColorRect
+		preview.modulate.a = 1.0 if index == selected_index else UNSELECTED_ALPHA
+		# 选中的地图居中放大，左右相邻的地图缩小并埋一半在它后面，其余折叠收起。
+		var target := Rect2(middle - center_size * 0.5, center_size)
+		if index != selected_index:
+			var direction := -1.0 if index == previous else 1.0
+			target = Rect2(Vector2(middle.x + direction * center_size.x * 0.5, middle.y) - side_size * 0.5, side_size)
+		button.z_index = 1 if index == selected_index else 0
+		if index != selected_index and index != previous and index != next:
+			if animated:
+				_tween.tween_property(button, "modulate:a", 0.0, MOVE_DURATION)
+			else:
+				button.visible = false
+				button.modulate.a = 0.0
+			continue
+		if not button.visible:
+			# 刚展开的地图直接落在目标位置，再淡入。
+			button.position = target.position
+			button.size = target.size
+			button.modulate.a = 0.0
+			button.visible = true
+		if animated:
+			_tween.tween_property(button, "position", target.position, MOVE_DURATION)
+			_tween.tween_property(button, "size", target.size, MOVE_DURATION)
+			_tween.tween_property(button, "modulate:a", 1.0, MOVE_DURATION)
+		else:
+			button.position = target.position
+			button.size = target.size
+			button.modulate.a = 1.0
+	if animated:
+		_tween.chain().tween_callback(_hide_folded_maps)
+
+
+func _hide_folded_maps() -> void:
+	for button: Button in _map_buttons:
+		if is_zero_approx(button.modulate.a):
+			button.visible = false
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed(&"ui_left", true):
+		get_viewport().set_input_as_handled()
+		_focus_map(wrapi(selected_index - 1, 0, _map_buttons.size()))
+	elif event.is_action_pressed(&"ui_right", true):
+		get_viewport().set_input_as_handled()
+		_focus_map(wrapi(selected_index + 1, 0, _map_buttons.size()))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		exit_requested.emit()
