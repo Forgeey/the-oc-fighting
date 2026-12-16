@@ -972,7 +972,7 @@ func _test_loading_ui() -> void:
 	var hint := _main.get_node("%InputHint") as GuiInputHint
 	var footer := _main.get_node("Footer") as MarginContainer
 	var bar := page.get_node("%BottomBar") as ColorRect
-	var grid := page.get_node("%HexagonGrid") as Control
+	var grid := page.get_node("%SquareGrid") as Control
 	var background := page.get_node("Reveal/Content/Background") as ColorRect
 	var animation := page.get_node("%LoadingAnimation") as TextureRect
 	var tip := page.get_node("%TipLabel") as Label
@@ -1008,15 +1008,15 @@ func _test_loading_ui() -> void:
 	_check(root.gui_get_focus_owner() == null and hint.get_node("Items").get_child_count() == 1 and hint.get_node("Items/BackHint/Text").text == "Esc 返回导航", "loading UI keeps keyboard focus free and shows only its return hint")
 	_check(hint.get_global_rect().position.x == 48.0 and hint.get_global_rect().end.y <= bar.global_position.y, "return hint sits above the bottom bar")
 	_check(is_equal_approx(footer.position.y, hint_rest_y) and is_equal_approx(footer.modulate.a, 1.0), "loading reveal restores the lifted hint position and opacity")
-	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the hexagon grid")
+	_check(bar.get_global_rect().end.is_equal_approx(page.get_global_rect().end) and bar.size.y == 84.0 and grid.get_global_rect().end.y == bar.global_position.y, "bottom bar anchors the page bottom below the square grid")
 	_check(tip.global_position.x == 48.0 and tip.get_global_rect().end.x <= animation.global_position.x and animation.get_global_rect().end.x == page.size.x - 48.0, "tip sits at the bottom-left and the loading animation at the bottom-right")
 	_check(bar.get_global_rect().has_point(tip.get_global_rect().get_center()) and bar.get_global_rect().has_point(animation.get_global_rect().get_center()) and animation.size.is_equal_approx(animation.texture.get_size()), "tip and loading animation share the bottom bar")
-	_check(GuiHexagonGrid.LINE_COLOR.r > background.color.r and bar.color.r > background.color.r and bar.color.r < 0.5, "hexagon lines are lighter than the background and the bottom bar is gray")
+	_check(GuiSquareGrid.LINE_COLOR.r > background.color.r and bar.color.r > background.color.r and bar.color.r < 0.5, "square lines are lighter than the background and the bottom bar is gray")
 	if graphical:
 		var image := root.get_texture().get_image()
 		var center := Vector2i(grid.get_global_rect().get_center())
-		var half_width := int(round(GuiHexagonGrid.HALF_WIDTH))
-		_check(_is_color(image.get_pixel(center.x - half_width, center.y), GuiHexagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + half_width, center.y), GuiHexagonGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x, center.y), background.color), "hexagon grid draws lighter outlines around its centered hexagon")
+		var cell := int(GuiSquareGrid.CELL_SIZE)
+		_check(_is_color(image.get_pixel(center.x, center.y + cell / 2), GuiSquareGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + cell / 2, center.y), GuiSquareGrid.LINE_COLOR) and _is_color(image.get_pixel(center.x + cell / 2, center.y + cell / 2), background.color), "square grid draws evenly spaced horizontal and vertical lines around its center")
 		_check(_is_color(image.get_pixel(640, 700), bar.color), "bottom bar fills the lower strip")
 	await _capture("loading-ui", true, false)
 	var next_frame := (int(page._frame_elapsed / GuiLoadingPage.FRAME_INTERVAL) + 3) % GuiLoadingPage.FRAMES.size()
