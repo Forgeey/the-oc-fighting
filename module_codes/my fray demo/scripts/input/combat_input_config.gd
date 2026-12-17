@@ -8,5 +8,5 @@ const KEYS := {
 	&"L": [KEY_J],
 	&"M": [KEY_K],
 	&"H": [KEY_L],
-	&"guard": [KEY_SEMICOLON],
+	&"G": [KEY_SEMICOLON],
 }

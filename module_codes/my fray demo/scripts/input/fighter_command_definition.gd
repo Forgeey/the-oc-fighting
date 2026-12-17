@@ -6,7 +6,7 @@ enum InputKind { SINGLE, COMBINATION, SEQUENCE }
 enum Trigger { PRESS, RELEASE }
 
 const BUTTON_INPUTS: Array[StringName] = [
-	&"L", &"M", &"H", &"guard",
+	&"L", &"M", &"H", &"G",
 ]
 
 ## 独立逻辑命令名，须显式填写：单键攻击用 l／m／h，方向序列如 46L／236L。
@@ -18,7 +18,7 @@ const BUTTON_INPUTS: Array[StringName] = [
 ## 指定单键由按下还是松开发动。
 @export var trigger: Trigger = Trigger.PRESS
 
-## 指定单键或组合键使用的Fray缩写名：L／M／H／guard。
+## 指定单键或组合键使用的Fray缩写名：L／M／H／G。
 @export var buttons: Array[StringName] = [&"L"]
 ## 按钮触发时允许的相对方向（1～9）；空数组不限。仅用于单键和同时键。
 ## 下攻击用[1, 2, 3]，前后攻击用 [6, 4],同键招式应配置互斥方向集合。
