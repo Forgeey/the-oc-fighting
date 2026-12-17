@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/loading_page.gd" id="1_page"]
-[ext_resource type="Script" path="res://scripts/hexagon_grid.gd" id="2_grid"]
+[ext_resource type="Script" path="res://scripts/square_grid.gd" id="2_grid"]
 [ext_resource type="Shader" path="res://assets/ui/shaders/halftone_reveal.gdshader" id="3_shader"]
 [ext_resource type="Theme" path="res://theme/game_ui_theme.tres" id="4_theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/loading/loading_01.png" id="5_frame"]
@@ -46,7 +46,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.078, 0.078, 0.086, 1)
 
-[node name="HexagonGrid" type="Control" parent="Reveal/Content"]
+[node name="SquareGrid" type="Control" parent="Reveal/Content"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
