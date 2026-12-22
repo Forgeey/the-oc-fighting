@@ -1,7 +1,7 @@
 class_name GuiBattleGauge
 extends Control
 
-const TRAIL_IDLE_DELAY: float = 1.0
+const TRAIL_IDLE_DELAY: float = 0.5
 const TRAIL_FADE_DURATION: float = 0.38
 const LOSS_DURATION: float = 0.30
 const LOSS_HEIGHT_SCALE: float = 2.0

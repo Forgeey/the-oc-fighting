@@ -1252,9 +1252,9 @@ func _test_battle_damage_feedback() -> void:
 	await create_timer(0.11).timeout
 	_check(health_1p._get_loss_alpha(slice) > 0 and health_1p._get_loss_alpha(slice) < grown_alpha and health_1p._get_loss_rect(slice).size.y > grown_rect.size.y, "loss fragment keeps growing while fading out")
 	await _capture("battle-loss-fading")
-	await create_timer(0.15).timeout
+	await create_timer(0.10).timeout
 	_check(health_1p._loss_slices.is_empty() and is_equal_approx(health_1p.ratio, first_ratio), "loss fragment disappears while actual health stays reduced")
-	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "translucent health remains intact during the first quiet second")
+	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "translucent health remains intact during the quiet window")
 	await _capture("battle-trail-held")
 	await _key(KEY_A, false, false)
 	await create_timer(0.04).timeout
@@ -1263,20 +1263,21 @@ func _test_battle_damage_feedback() -> void:
 	var older_rect := health_1p._get_loss_rect(health_1p._loss_slices[0])
 	var newer_rect := health_1p._get_loss_rect(health_1p._loss_slices[1])
 	_check(newer_rect.end.x <= older_rect.position.x + 0.01, "consecutive loss fragments retain their separate health ranges")
-	await create_timer(0.56).timeout
+	await create_timer(0.31).timeout
 	await _key(KEY_D, false, false)
 	var mirrored_rect := health_2p._get_loss_rect(health_2p._loss_slices[0])
 	_check(mirrored_rect.end.x < health_2p.size.x * 0.3 and is_equal_approx(mirrored_rect.get_center().y, health_2p.size.y * 0.5), "2P loss growth mirrors horizontally while keeping the same vertical center")
 	await _capture("battle-loss-2p")
+	await _key(KEY_A, false, false)
 	await _key(KEY_F, false, false)
 	health_1p.set_ratio(health_1p.ratio)
-	await create_timer(0.30).timeout
-	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "new hits restart the full one-second quiet period")
-	await create_timer(0.20).timeout
-	_check(health_1p.trail_ratio < 1.0 and health_1p.trail_ratio > health_1p.ratio and health_1p._trail_alpha < 1.0, "trail begins shrinking and fading after one second without a new hit")
+	await create_timer(GuiBattleGauge.TRAIL_IDLE_DELAY - 0.25).timeout
+	_check(is_equal_approx(health_1p.trail_ratio, 1.0) and is_equal_approx(health_1p._trail_alpha, 1.0), "new hits restart the full quiet window")
+	await create_timer(0.35).timeout
+	_check(health_1p.trail_ratio < 1.0 and health_1p.trail_ratio > health_1p.ratio and health_1p._trail_alpha < 1.0, "trail begins shrinking and fading after the quiet window without a new hit")
 	_check(is_equal_approx(health_2p.trail_ratio, 1.0) and is_equal_approx(health_2p._trail_alpha, 1.0), "other-player hits, supers and unchanged health never restart 1P's timer")
 	await _capture("battle-trail-shrinking")
-	await create_timer(0.45).timeout
+	await create_timer(GuiBattleGauge.TRAIL_FADE_DURATION + 0.05).timeout
 	_check(is_equal_approx(health_1p.trail_ratio, health_1p.ratio) and is_zero_approx(health_1p._trail_alpha), "translucent health shrinks to actual health and disappears")
 	await _key(KEY_R, false, false)
 	await _key(KEY_A, false, false)
@@ -1425,7 +1426,7 @@ func _test_battle_combo() -> void:
 	_test_battle_combo_layout()
 	_check(right._content.scale.is_equal_approx(Vector2.ONE), "combo emphasis returns to its resting scale")
 	await _capture("battle-combo-2p")
-	page._process(0.80)
+	page._process(0.30)
 	var deadline := page._combo_time_left
 	await _key(KEY_F, false, false)
 	_check(is_equal_approx(page._combo_time_left, deadline) and page.combo_hits == 2, "supers neither add combo hits nor extend their window")
@@ -1433,10 +1434,10 @@ func _test_battle_combo() -> void:
 	_check(page.combo_hits == 3 and page.combo_damage == 1000 - page.health[0] and is_equal_approx(page._combo_time_left, GuiBattlePage.COMBO_WINDOW), "another real hit updates damage and restarts the full combo window")
 	await create_timer(GuiBattleCombo.POP_DURATION + 0.04).timeout
 	await _capture("battle-combo-with-super")
-	page._process(0.99)
-	_check(right._content.visible and page.combo_hits == 3, "combo feedback remains active before its quiet-second deadline")
+	page._process(GuiBattlePage.COMBO_WINDOW - 0.01)
+	_check(right._content.visible and page.combo_hits == 3, "combo feedback remains active before its quiet-window deadline")
 	page._process(0.02)
-	_check(page.combo_attacker == -1 and page.combo_hits == 0 and page.combo_damage == 0, "a quiet second ends the active combo state")
+	_check(page.combo_attacker == -1 and page.combo_hits == 0 and page.combo_damage == 0, "a quiet combo window ends the active combo state")
 	await create_timer(0.09).timeout
 	_check(right._content.visible and right._content.modulate.a > 0 and right._content.modulate.a < 1, "finished combo feedback fades its final count")
 	await create_timer(GuiBattleCombo.FADE_DURATION).timeout

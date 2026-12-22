@@ -8,7 +8,7 @@ const MAX_ENERGY: int = 3
 const ROUND_SECONDS: int = 99
 const HIT_SHAKE_DURATION: float = 0.12
 const HIT_SHAKE_OFFSETS: Array[float] = [3.0, -2.0, 1.5, -1.0, 0.5, 0.0]
-const COMBO_WINDOW: float = 1.0
+const COMBO_WINDOW: float = 0.5
 const DEMO_ACTIONS: Array[StringName] = [
 	&"battle_hit_1p", &"battle_hit_2p", &"battle_super_1p", &"battle_super_2p", &"battle_reset",
 ]
