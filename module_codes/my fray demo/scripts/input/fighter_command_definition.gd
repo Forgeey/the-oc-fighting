@@ -35,8 +35,8 @@ const BUTTON_INPUTS: Array[StringName] = [
 ## 决定序列是否启用松键识别。
 @export var negative_edge := false
 
-## 设置单键为等待组合输入保留的逻辑帧数。
-@export_range(0, 10) var resolve_delay_frames: int = 2
+## 单键默认在本次采样中识别。与同时键共用按钮时，可等待指定物理帧数让组合优先判定。
+@export_range(0, 10) var resolve_delay_frames: int = 0
 
 
 ## 将相对步骤构建为原生分支；方向由输入注册层解释，转向不重新编译。

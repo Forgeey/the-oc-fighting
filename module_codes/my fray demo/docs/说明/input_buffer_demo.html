@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>指令缓冲演示 · The OC Fighting</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f2;
+      --white: #fff;
+      --ink: #152620;
+      --muted: #4d6159;
+      --line: #d8dfd8;
+      --green: #12644e;
+      --green-bg: #e4f2e9;
+      --blue: #234ea0;
+      --blue-bg: #e8effc;
+      --amber: #784c0c;
+      --amber-bg: #faedce;
+      --red: #a13138;
+      --red-bg: #f9e8e8;
+      font: 16px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, select, input { font: inherit; }
+    button, select { color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .47; }
+    :focus-visible { outline: 3px solid #176ac6; outline-offset: 3px; }
+    code, .mono, .pill, .readout { font-family: Consolas, ui-monospace, monospace; }
+    .shell { max-width: 1420px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 60px); }
+    .mast { background: #142e26; color: #fbfdf9; border-bottom: 5px solid #92cfa9; }
+    .mast .shell { padding-top: 26px; padding-bottom: 29px; }
+    .eyebrow { color: #a8d7b7; letter-spacing: .12em; font-weight: 700; font-size: .77rem; }
+    h1 { margin: .2rem 0 .35rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+    .mast p { margin: 0; color: #d4e4db; max-width: 55em; }
+    .layout { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: clamp(16px, 3vw, 44px); padding-top: 24px; padding-bottom: 28px; }
+    h2, h3, p { margin: 0; }
+    .case-heading, .overline { font-weight: 750; font-size: .78rem; letter-spacing: .08em; color: var(--muted); }
+    .case-list { display: grid; gap: 4px; margin: 8px 0 0; }
+    .case-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 9px; text-align: left; border: 1px solid transparent; border-radius: 6px; background: transparent; }
+    .case-list button:hover { background: var(--white); }
+    .case-list button[aria-pressed="true"] { background: var(--green-bg); border-color: #adcdb9; color: #104d3c; font-weight: 750; }
+    .case-number { font-size: .78rem; color: var(--muted); }
+    .workspace { min-width: 0; }
+    .scenario-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 16px; }
+    h2 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.25; }
+    .tag { border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; color: var(--muted); font-size: .76rem; }
+    .scenario-summary { color: var(--muted); margin: 7px 0 13px; }
+    .transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-block: 1px solid var(--line); padding: 10px 0; }
+    .transport button, .transport select { border: 1px solid #bac8bc; background: var(--white); padding: 5px 10px; border-radius: 5px; }
+    .transport button:hover:not(:disabled) { border-color: var(--green); }
+    .transport .play { border-color: var(--green); background: var(--green); color: white; min-width: 68px; font-weight: 700; }
+    .transport .speed { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: .86rem; }
+    .position { margin-left: auto; color: var(--muted); font-size: .85rem; }
+    .scrub { display: block; width: 100%; margin: 10px 0 6px; accent-color: var(--green); }
+    .timeline { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .time-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    .readout { color: var(--green); font-weight: 700; }
+    .ticks { list-style: none; display: grid; grid-template-columns: repeat(var(--cells), minmax(0, 1fr)); gap: 2px; margin: 6px 0; padding: 0; }
+    .tick { min-width: 0; display: grid; justify-items: center; align-content: start; font: .7rem/1.3 Consolas, ui-monospace, monospace; color: var(--muted); }
+    .tick::before { content: ""; width: 100%; height: 8px; border-radius: 2px; background: #e0e6df; margin-bottom: 5px; }
+    .tick.accept::before { background: #b9d0ff; }
+    .tick.submit::before { background: #f2c46e; }
+    .tick.current::before { outline: 2px solid var(--ink); outline-offset: -2px; }
+    .tick.current { color: var(--ink); font-weight: 800; }
+    .timeline-note { color: var(--muted); font-size: .8rem; }
+    .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 0 0; }
+    .lane { --tone: var(--green); --tint: var(--green-bg); min-width: 0; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: 7px; padding: 11px 12px; }
+    .lane[data-lane="cancel"] { --tone: var(--blue); --tint: var(--blue-bg); }
+    .lane[data-lane="fray"] { --tone: var(--amber); --tint: var(--amber-bg); }
+    .lane .overline { color: var(--tone); }
+    .lane h3 { font-size: 1rem; margin: 1px 0 6px; }
+    .lane p { color: var(--muted); font-size: .79rem; }
+    .tokens { min-height: 2.6rem; display: flex; gap: 5px; align-content: start; flex-wrap: wrap; }
+    .pill { color: var(--tone); background: var(--tint); border-radius: 4px; padding: 1px 7px; font-size: .94rem; font-weight: 750; white-space: nowrap; }
+    .empty { color: var(--muted); font-size: .82rem; }
+    .current-event { display: grid; grid-template-columns: minmax(0, 2fr) minmax(130px, 1fr); gap: 10px 18px; margin-top: 13px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .current-event h3 { margin: 2px 0; font-size: 1.13rem; }
+    .current-event p { font-size: .91rem; color: var(--muted); }
+    .state { padding: 8px 11px; border-left: 3px solid #b6c8ba; background: #ebf0eb; align-self: center; }
+    .state[data-outcome="yes"] { border-color: var(--green); background: var(--green-bg); }
+    .state[data-outcome="no"] { border-color: var(--red); background: var(--red-bg); }
+    .state[data-outcome="no"] #outcome { color: var(--red); }
+    .state strong { display: block; }
+    .events { margin: 12px 0 0; }
+    .events summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+    .event-list { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0; margin: 7px 0 0; }
+    .event-list button { text-align: left; font-size: .8rem; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line); background: var(--white); }
+    .event-list button[aria-current="step"] { color: var(--green); font-weight: 750; border-color: #8eb89e; background: var(--green-bg); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    footer .shell { padding-top: 12px; padding-bottom: 18px; }
+    footer a { color: var(--blue); }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .case-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .flow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .lane { border-top: 1px solid var(--line); border-left: 3px solid var(--tone); padding: 7px 10px; }
+      .lane h3 { margin-bottom: 2px; }
+      .tokens { min-height: 1.8rem; }
+      .current-event { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="shell">
+      <div class="eyebrow">THE OC FIGHTING / MY FRAY DEMO</div>
+      <h1>指令缓冲演示</h1>
+      <p>一步步看按键怎样变成指令：先识别，再决定是否暂存，最后由状态机尝试执行。</p>
+    </div>
+  </header>
+  <main class="shell layout">
+    <nav aria-labelledby="case-heading">
+      <h2 id="case-heading" class="case-heading">选择案例</h2>
+      <div id="cases" class="case-list"></div>
+      <noscript>请启用 JavaScript 以播放演示。</noscript>
+    </nav>
+    <section class="workspace" aria-labelledby="scenario-title">
+      <div class="scenario-head"><h2 id="scenario-title"></h2><span id="scenario-tag" class="tag"></span></div>
+      <p id="scenario-summary" class="scenario-summary"></p>
+      <div class="transport" role="group" aria-label="播放控制">
+        <button type="button" id="play" class="play">播放</button>
+        <button type="button" id="prev">上一步</button>
+        <button type="button" id="next">下一步</button>
+        <button type="button" id="reset">重置</button>
+        <label class="speed" for="speed">速度
+          <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+        <output id="position" class="position mono" for="scrub"></output>
+      </div>
+      <input id="scrub" class="scrub" type="range" min="0" step="1" value="0" aria-label="演示步骤">
+      <div class="timeline">
+        <div class="time-heading"><span id="time-label" class="overline"></span><span id="readout" class="readout"></span></div>
+        <ol id="ticks" class="ticks" aria-hidden="true"></ol>
+        <p id="timeline-note" class="timeline-note"></p>
+      </div>
+      <div class="flow" aria-label="识别与缓冲">
+        <section class="lane" data-lane="recognition">
+          <div class="overline">01 / 识别</div><h3>FighterInput</h3>
+          <div id="recognition" class="tokens"></div><p>输入步骤或待判定按钮，不是已识别指令队列。</p>
+        </section>
+        <section class="lane" data-lane="cancel">
+          <div class="overline">02 / 取消候选</div><h3>FighterInputBuffer</h3>
+          <div id="cancel" class="tokens"></div><p>有限动作的窗口内暂存指令，等提交帧。</p>
+        </section>
+        <section class="lane" data-lane="fray">
+          <div class="overline">03 / 推进队列</div><h3>Fray 推进器</h3>
+          <div id="fray" class="tokens"></div><p>从左到右尝试，过期或失败的指令出队。</p>
+        </section>
+      </div>
+      <div class="current-event">
+        <div aria-live="polite" aria-atomic="true"><div id="phase" class="overline"></div><h3 id="event-title"></h3><p id="event-detail"></p></div>
+        <div class="state" id="state-box"><div class="overline">角色状态</div><strong id="state"></strong><p id="outcome"></p></div>
+      </div>
+      <details class="events"><summary>所有步骤 · 点击跳转</summary><ol id="events" class="event-list"></ol></details>
+    </section>
+  </main>
+  <footer><div class="shell">按当前 Demo 规则编排的离线演示，不实时运行 Godot。播放速度只影响讲解节奏，同一帧可能拆成几步。参见 <a href="输入识别与取消.md#取消缓冲">《输入识别与取消》</a>。</div></footer>
+  <script>
+    'use strict';
+
+    const cases = [
+      {
+        key: 'single', label: '单键直接出招', title: '站立时按 J：单键轻击', tag: 'SINGLE · 默认角色',
+        summary: '默认角色的轻击 l 和中击 m 都配置了 resolve_delay_frames = 0。站立时单按 J，当帧即可发动轻击。',
+        initial: '站立', end: 1,
+        events: [
+          [0, 'recognition', '角色等待输入', '当前是普通状态，尚未产生指令。'],
+          [1, 'recognition', '按 J，收到轻按钮 L', '本次采样先检查序列和同时键。没有其他指令使用这次按键，立即识别为 l。', {recognition: ['L']}],
+          [1, 'fray', 'l 直接进入推进队列', '站立是普通状态，跳过取消候选，直接把 l 交给 Fray。', {recognition: [], fray: ['l']}],
+          [1, 'state', 'Fray 推进到轻攻击', '推进器取出 l，状态机找到可用转换。同一物理帧可以完成入队和转换。', {fray: [], state: '轻攻击 · 动作帧 0', outcome: '轻击发动', result: 'yes'}]
+        ]
+      },
+      {
+        key: 'sequence', label: '序列直接出招', title: '站立时后 → 前 → J：发波', tag: 'SEQUENCE · 默认角色',
+        summary: '方向前缀留在 Matcher；完整序列命中后，Fray 返回指令 ID 46L。',
+        initial: '站立', end: 6,
+        events: [
+          [0, 'recognition', '等待方向输入', '没有识别出指令，也没有任何候选入队。'],
+          [1, 'recognition', '按后，记录 dir_4', '此时只是序列前缀，角色也可以按移动意图后走。', {recognition: ['dir_4'], state: '后走'}],
+          [3, 'recognition', '按前，追加 dir_6', 'dir_4 与 dir_6 是相对方向；本例的间隔满足配置时限。', {recognition: ['dir_4', 'dir_6'], state: '前走'}],
+          [5, 'recognition', 'J 补齐 46L', 'Matcher 命中。该次 J 由序列认领，不再产生单键轻击 l。', {recognition: ['dir_4', 'dir_6', 'L']}],
+          [5, 'fray', '46L 直接进入推进队列', '前走仍是普通状态，因此绕过取消候选。', {recognition: [], fray: ['46L']}],
+          [5, 'state', 'Fray 推进到能量波', '状态机找到对应的可用边，消费 46L。', {fray: [], state: '能量波 · 动作帧 0', outcome: '发波发动', result: 'yes'}]
+        ]
+      },
+      {
+        key: 'cancel-single', label: '轻 → 中取消', title: '第 13 帧按 K，第 15 帧接中击', tag: 'SINGLE · 默认角色',
+        summary: '轻攻击共 24 帧，第 1～14 帧接收取消候选。中击 m 的 resolve_delay_frames = 0，按下当帧就能存入候选。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'state', '轻攻击刚进入', '第 0 帧还不接收取消候选。'],
+          [13, 'recognition', '按 K，收到中按钮 M', '本次采样立即将 M 识别为单键指令 m。', {recognition: ['M']}],
+          [13, 'cancel', '同一帧将 m 存入取消候选', '第 13 帧在 [1, 15) 内。此时 Fray 推进队列仍为空。', {recognition: [], cancel: ['m']}],
+          [14, 'cancel', '最后一个接收帧，m 仍在候选中', '即使到这一帧才首次按 K，默认配置仍来得及接收 m。'],
+          [15, 'fray', '第 15 帧一次性提交', '自定义队列取出 m 并关闭窗口，Fray 队列现在才开始计时。', {cancel: [], fray: ['m']}],
+          [15, 'state', '接地条件满足，进入轻中连段', '这一帧允许取消，m 对应的转换成功。', {fray: [], state: '轻中连段第二击 · 动作帧 0', outcome: '取消成功', result: 'yes'}]
+        ]
+      },
+      {
+        key: 'cancel-sequence', label: '轻 → 发波取消', title: '轻击中完成 46L：识别与提交分开', tag: 'SEQUENCE · 动作内取消',
+        summary: '序列从按后开始，但是否能入取消候选，取决于整个指令完成时的动作帧。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'recognition', '窗口未开，先按后', 'Matcher 已能记住前缀，但 dir_4 不是一个已识别的招式指令。', {recognition: ['dir_4']}],
+          [3, 'recognition', '按前，序列尚未完成', '前缀继续保留在 Matcher，不进入取消缓冲。', {recognition: ['dir_4', 'dir_6']}],
+          [6, 'cancel', 'J 使 46L 命中，存入取消候选', '第 6 帧在接收区间内。终结用的 J 不会再变成 l。', {recognition: [], cancel: ['46L']}],
+          [15, 'fray', '将 46L 交给 Fray', '第 15 帧只提交一次。', {cancel: [], fray: ['46L']}],
+          [15, 'state', '状态机通过发波取消', '此例满足接地和取消条件。识别结果是 46L，执行结果是进入能量波状态。', {fray: [], state: '能量波 · 动作帧 0', outcome: '取消成功', result: 'yes'}]
+        ]
+      },
+      {
+        key: 'fifo', label: '多个候选：按顺序试', title: '先尝试 l，再尝试 m，成功后停止', tag: 'FIFO · 候选冲突',
+        summary: '取消缓冲不预判转换。无效候选也能入队，成功后剩余候选不会带进新状态。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'state', '轻攻击刚进入', '下面的帧号表示识别完成时刻，不是物理按键发生时刻。'],
+          [3, 'cancel', '第一个候选：l', '即使当前没有轻击接轻击的转换，窗口内仍会记录 l。', {cancel: ['l']}],
+          [6, 'cancel', '第二个候选：m', '追加到队尾，不按转换优先级重排。', {cancel: ['l', 'm']}],
+          [12, 'cancel', '第三个候选：46L', '序列使用的是后来的一次 J，不与第一个 l 共用按键来源。', {cancel: ['l', 'm', '46L']}],
+          [15, 'fray', '按接收顺序交给 Fray', '同一个提交帧内依次尝试。', {cancel: [], fray: ['l', 'm', '46L']}],
+          [15, 'fray', 'l 没有可用的取消边', '失败的 l 出队，不会留到下一帧重试。', {fray: ['m', '46L'], outcome: 'l 已丢弃', result: 'no'}],
+          [15, 'state', 'm 成功，清掉剩余的 46L', '轻击退出时清空此次取消剩余候选，新状态不会再消费 46L。', {fray: [], state: '轻中连段第二击 · 动作帧 0', outcome: 'm 执行；46L 未尝试', result: 'yes'}]
+        ]
+      },
+      {
+        key: 'late', label: '窗口外：不入队', title: '第 15 帧才按 K，已错过接收窗口', tag: '默认角色 · [1, 15)',
+        summary: '和案例 03 使用相同的中击配置，只有按键时机不同。第 15 帧只提交已有候选，不能再追加 m。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'state', '轻攻击刚进入', '第 1～14 帧接收取消候选。'],
+          [14, 'cancel', '最后一个接收帧，候选仍为空', '此时还没有按 K。轻攻击推进到第 15 帧时，没有候选可交给 Fray。'],
+          [15, 'recognition', '动作帧已到 15，首次按下 K', '收到中按钮 M，本次采样立即识别出 m。', {recognition: ['M']}],
+          [15, 'cancel', '窗口已关闭，m 未入队', '轻攻击仍在进行，m 只能通过取消窗口提交。窗口已关闭，推进器收不到这条指令。', {recognition: [], outcome: 'm 未入队', result: 'no'}],
+          [24, 'state', '没有取消，轻攻击自然结束', '在没有其他输入的示例中，动作走完 24 帧，回到普通状态。', {state: '站立', outcome: '未取消', result: 'no'}]
+        ]
+      },
+      {
+        key: 'expire', label: 'Fray 队列过期', title: '推进器暂停：队列仍按时间过期', tag: '隔离示例 · 非默认流程',
+        summary: '这里单独暂停推进器来展示其原生过期规则。按默认 6 帧参数、60 Hz 换算为约 100 ms。',
+        initial: '站立', clock: 'ms', end: 150, interval: 25,
+        events: [
+          [0, 'fray', '已识别的 l 在暂停时入队', 'Fray 暂停的是尝试推进，不是入队，也不会停住计时。', {fray: ['l']}],
+          [75, 'fray', '仍暂停，l 还在队列中', '指令未被尝试。真实运行中，条目是否过期在尝试出队时检查。'],
+          [100, 'fray', '到达约 100 ms 的期限', '超过上限的条目已不可执行，但暂停期间不会主动移出队列。'],
+          [150, 'state', '恢复推进：超时，丢弃 l', '这次出队时已超龄，不调用该指令的状态转换。', {fray: [], outcome: 'l 过期；不出招', result: 'no'}]
+        ]
+      },
+      {
+        key: 'combination', label: '同时键如何入队', title: '同时键 L + M：识别后仍走同一条路径', tag: 'COMBINATION · 假设已装备',
+        summary: '默认角色没有同时键招式。本例假设添加了 L + M，并把单键 l 和 m 的 resolve_delay_frames 都从 0 调到 2。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'state', '允许两键先后按下', '组合指令 combo_example 的 combination_window_frames = 2。两键要同时按住，按下时刻最多相差 2 个物理帧。'],
+          [4, 'recognition', '按住 J，暂缓发出 l', '单键 l 最早在第 6 帧发出。如果沿用 0 帧延迟，l 现在就会占用这次 J，下一帧再按 K 已经来不及组成 L + M。', {recognition: ['L（待判定）']}],
+          [5, 'recognition', '保持 J，再按 K，组合成立', '两次按下相差 1 帧。组合立即使用这两次按键，待判定的 l 被移除，也不会发出 m。', {recognition: ['L + M']}],
+          [5, 'cancel', 'combo_example 进入取消候选', '不论指令原先是单键、组合键还是序列，识别后都按当前动作决定去哪一套缓冲。', {recognition: [], cancel: ['combo_example']}],
+          [15, 'fray', '第 15 帧交给 Fray', '候选被提交，不代表一定有目标状态。', {cancel: [], fray: ['combo_example']}],
+          [15, 'state', '没有配置转换边，候选出队', '本例只假设装备输入规则，不假设新招式能执行。', {fray: [], outcome: '已识别，但未出招', result: 'no'}]
+        ]
+      },
+      {
+        key: 'delayed-single', label: '单键延迟的代价', title: '同样第 13 帧按 K，等待 2 帧会怎样？', tag: '假设配置 · 对照案例 03',
+        summary: '沿用案例 08 的假设配置，单键 m 的 resolve_delay_frames = 2。这次只按 K，观察单键等待如何影响取消。',
+        initial: '轻攻击', end: 24, window: [1, 15],
+        events: [
+          [0, 'state', '轻攻击刚进入', '接收窗口仍为 [1, 15)。本例中，每个物理帧推进一个动作帧。'],
+          [13, 'recognition', '按 K，暂缓发出 m', '识别层为 L + M 留出 2 个物理帧。此时只有待判定的 M，取消候选仍为空。', {recognition: ['M（待判定）']}],
+          [14, 'recognition', '已等 1 帧，仍未按 J', '这是最后一个接收帧。m 尚未发出，推进到第 15 帧时没有候选可提交。'],
+          [15, 'cancel', '识别出 m，已经错过窗口', '组合未成立，单键等待结束。取消窗口按识别完成时的动作帧检查，不会回溯到按 K 的第 13 帧。', {recognition: [], outcome: 'm 未入队', result: 'no'}],
+          [24, 'state', '轻攻击自然结束', '同样的按键时机下，案例 03 的 m 在第 13 帧就进入候选，本例则错过了取消。', {state: '站立', outcome: '未取消', result: 'no'}]
+        ]
+      }
+    ];
+
+    const element = id => document.getElementById(id);
+    const phaseLabels = {recognition: '01 / 识别', cancel: '02 / 取消候选', fray: '03 / 推进队列', state: '04 / 状态机'};
+    const empties = {recognition: '无待判定输入', cancel: '空 · 取消候选', fray: '空 · 推进队列'};
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = cases[0];
+    let index = 0;
+    let timer = null;
+
+    function snapshot(scenario, step) {
+      const result = {recognition: [], cancel: [], fray: [], state: scenario.initial, outcome: '尚未执行指令', result: ''};
+      for (const event of scenario.events.slice(0, step + 1)) Object.assign(result, event[4]);
+      return result;
+    }
+
+    function button(text, action) {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.textContent = text;
+      control.addEventListener('click', action);
+      return control;
+    }
+
+    function formatTime(scenario, value) {
+      return scenario.clock === 'ms' ? `${value} ms` : `第 ${value} 帧`;
+    }
+
+    function renderTicks() {
+      const ticks = element('ticks');
+      const interval = active.interval || 1;
+      ticks.style.setProperty('--cells', active.end / interval + 1);
+      ticks.replaceChildren();
+      for (let mark = 0; mark <= active.end; mark += interval) {
+        const tick = document.createElement('li');
+        tick.className = 'tick';
+        tick.dataset.value = mark;
+        if (active.window && mark >= active.window[0] && mark < active.window[1]) tick.classList.add('accept');
+        if (active.window && mark === active.window[1]) tick.classList.add('submit');
+        if (active.end <= 6 || interval > 1 || mark % 5 === 0 || mark === active.end) tick.textContent = mark;
+        ticks.append(tick);
+      }
+      element('time-label').textContent = active.clock === 'ms' ? '推进队列年龄 / 毫秒' : active.window ? '轻攻击的动作帧' : '示例物理帧';
+      element('timeline-note').textContent = active.window
+        ? '蓝色：第 1～14 帧接收（含起点）　·　琥珀色：第 15 帧只提交　·　灰色：不接收'
+        : active.clock === 'ms' ? '时间从指令进入 Fray 队列起算。' : '普通状态没有取消窗口。';
+    }
+
+    function renderTokens(lane, tokens, phase) {
+      const target = element(lane);
+      const signature = JSON.stringify(tokens);
+      if (target.dataset.signature !== signature) {
+        target.dataset.signature = signature;
+        target.replaceChildren();
+        for (const token of tokens.length ? tokens : [empties[lane]]) {
+          const chip = document.createElement('span');
+          chip.className = tokens.length ? 'pill' : 'empty';
+          chip.textContent = token;
+          target.append(chip);
+        }
+      }
+      target.parentElement.getAnimations().forEach(animation => animation.cancel());
+      if (lane === phase && !reducedMotion.matches) {
+        target.parentElement.animate([{backgroundColor: 'var(--tint)'}, {backgroundColor: 'var(--white)'}], {duration: 420, easing: 'ease-out'});
+      }
+    }
+
+    function renderStep() {
+      const [frame, phase, title, detail] = active.events[index];
+      const current = snapshot(active, index);
+      for (const lane of Object.keys(empties)) renderTokens(lane, current[lane], phase);
+      element('state').textContent = current.state;
+      element('outcome').textContent = current.outcome;
+      element('state-box').dataset.outcome = current.result;
+      element('phase').textContent = phaseLabels[phase];
+      element('event-title').textContent = title;
+      element('event-detail').textContent = detail;
+      element('readout').textContent = formatTime(active, frame);
+      element('position').textContent = `${index + 1} / ${active.events.length}`;
+      element('scrub').value = index;
+      element('scrub').setAttribute('aria-valuetext', `步骤 ${index + 1}，${formatTime(active, frame)}：${title}`);
+      for (const tick of element('ticks').children) tick.classList.toggle('current', Number(tick.dataset.value) === frame);
+      Array.from(element('events').querySelectorAll('button')).forEach((control, step) => {
+        if (step === index) control.setAttribute('aria-current', 'step');
+        else control.removeAttribute('aria-current');
+      });
+      element('prev').disabled = index === 0;
+      element('next').disabled = index === active.events.length - 1;
+      element('play').textContent = timer !== null ? '暂停' : element('next').disabled ? '重播' : '播放';
+    }
+
+    function pause() {
+      window.clearInterval(timer);
+      timer = null;
+    }
+
+    function jump(step) {
+      pause();
+      index = Math.max(0, Math.min(step, active.events.length - 1));
+      renderStep();
+    }
+
+    function play() {
+      if (index === active.events.length - 1) index = 0;
+      timer = window.setInterval(() => {
+        index += 1;
+        if (index === active.events.length - 1) pause();
+        renderStep();
+      }, 1150 / Number(element('speed').value));
+      renderStep();
+    }
+
+    function selectCase(scenario) {
+      pause();
+      active = scenario;
+      index = 0;
+      element('scenario-title').textContent = active.title;
+      element('scenario-tag').textContent = active.tag;
+      element('scenario-summary').textContent = active.summary;
+      element('scrub').max = active.events.length - 1;
+      for (const control of element('cases').children) control.setAttribute('aria-pressed', String(control.dataset.case === active.key));
+      element('events').replaceChildren(...active.events.map(([frame, phase, title], step) => {
+        const item = document.createElement('li');
+        item.append(button(`${formatTime(active, frame)} · ${title}`, () => jump(step)));
+        return item;
+      }));
+      renderTicks();
+      renderStep();
+    }
+
+    cases.forEach((scenario, number) => {
+      const control = button(scenario.label, () => selectCase(scenario));
+      const numberLabel = document.createElement('span');
+      numberLabel.className = 'case-number mono';
+      numberLabel.textContent = String(number + 1).padStart(2, '0');
+      numberLabel.setAttribute('aria-hidden', 'true');
+      control.prepend(numberLabel);
+      control.dataset.case = scenario.key;
+      element('cases').append(control);
+    });
+    element('play').addEventListener('click', () => {
+      if (timer === null) play();
+      else jump(index);
+    });
+    element('speed').addEventListener('change', () => {
+      if (timer !== null) { pause(); play(); }
+    });
+    element('prev').addEventListener('click', () => jump(index - 1));
+    element('next').addEventListener('click', () => jump(index + 1));
+    element('reset').addEventListener('click', () => jump(0));
+    element('scrub').addEventListener('input', event => jump(Number(event.target.value)));
+    selectCase(active);
+  </script>
+</body>
+</html>
