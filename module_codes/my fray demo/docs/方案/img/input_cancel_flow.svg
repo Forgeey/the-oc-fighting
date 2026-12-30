@@ -167,7 +167,7 @@
        fill="#233344"
        font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
        font-size="18"
-       text-anchor="middle">序列 → 同时键 → 单键；同一按键来源只认领一次</text>
+       text-anchor="middle">序列 → 同时键 → 单键；仅启动补键可复用首键一次</text>
     <path
        id="route-cancel"
        d="M 930 120 V 207"
@@ -212,7 +212,7 @@
          fill="#233344"
          font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif"
          font-size="17"
-         text-anchor="middle">仅在 [1, 15) 内接收</text>
+         text-anchor="middle">仅在 [5, 15) 内接收</text>
     </g>
     <text
        id="outside-dropped"

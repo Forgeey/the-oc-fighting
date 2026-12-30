@@ -78,7 +78,7 @@
 
     <rect class="cancel" x="796" y="600" width="708" height="178" rx="8"/>
     <text class="label" x="822" y="640">路径 B｜有预设帧数的动作（以轻击为例）</text>
-    <text x="822" y="680">total_frames = 24；取消接收区间为 [1, 15)。</text>
+    <text x="822" y="680">total_frames = 24；取消接收区间为 [5, 15)。</text>
     <text class="small" x="822" y="715">窗口内：FighterInputBuffer 只暂存 command_id；</text>
     <text class="small" x="822" y="746">窗口外或未配置窗口：不保存、不即时入队。</text>
 

@@ -167,7 +167,7 @@
     const cases = [
       {
         key: 'single', label: '单键直接出招', title: '站立时按 J：单键轻击', tag: 'SINGLE · 默认角色',
-        summary: '默认角色的轻击 l 和中击 m 都配置了 resolve_delay_frames = 0。站立时单按 J，当帧即可发动轻击。',
+        summary: '普通单键当帧识别。站立时单按 J，当帧即可发动轻击。',
         initial: '站立', end: 1,
         events: [
           [0, 'recognition', '角色等待输入', '当前是普通状态，尚未产生指令。'],
@@ -191,12 +191,12 @@
       },
       {
         key: 'cancel-single', label: '轻 → 中取消', title: '第 13 帧按 K，第 15 帧接中击', tag: 'SINGLE · 默认角色',
-        summary: '轻攻击共 24 帧，第 1～14 帧接收取消候选。中击 m 的 resolve_delay_frames = 0，按下当帧就能存入候选。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        summary: '轻攻击共 24 帧，第 5～14 帧接收取消候选。窗口内按 K，当帧就能将 m 存入候选。',
+        initial: '轻攻击', end: 24, window: [5, 15],
         events: [
           [0, 'state', '轻攻击刚进入', '第 0 帧还不接收取消候选。'],
           [13, 'recognition', '按 K，收到中按钮 M', '本次采样立即将 M 识别为单键指令 m。', {recognition: ['M']}],
-          [13, 'cancel', '同一帧将 m 存入取消候选', '第 13 帧在 [1, 15) 内。此时 Fray 推进队列仍为空。', {recognition: [], cancel: ['m']}],
+          [13, 'cancel', '同一帧将 m 存入取消候选', '第 13 帧在 [5, 15) 内。此时 Fray 推进队列仍为空。', {recognition: [], cancel: ['m']}],
           [14, 'cancel', '最后一个接收帧，m 仍在候选中', '即使到这一帧才首次按 K，默认配置仍来得及接收 m。'],
           [15, 'fray', '第 15 帧一次性提交', '自定义队列取出 m 并关闭窗口，Fray 队列现在才开始计时。', {cancel: [], fray: ['m']}],
           [15, 'state', '接地条件满足，进入轻中连段', '这一帧允许取消，m 对应的转换成功。', {fray: [], state: '轻中连段第二击 · 动作帧 0', outcome: '取消成功', result: 'yes'}]
@@ -205,7 +205,7 @@
       {
         key: 'cancel-sequence', label: '轻 → 发波取消', title: '轻击中完成 46L：识别与提交分开', tag: 'SEQUENCE · 动作内取消',
         summary: '序列从按后开始，但是否能入取消候选，取决于整个指令完成时的动作帧。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        initial: '轻攻击', end: 24, window: [5, 15],
         events: [
           [0, 'recognition', '窗口未开，先按后', 'Matcher 已能记住前缀，但 dir_4 不是一个已识别的招式指令。', {recognition: ['dir_4']}],
           [3, 'recognition', '按前，序列尚未完成', '前缀继续保留在 Matcher，不进入取消缓冲。', {recognition: ['dir_4', 'dir_6']}],
@@ -217,10 +217,10 @@
       {
         key: 'fifo', label: '多个候选：按顺序试', title: '先尝试 l，再尝试 m，成功后停止', tag: 'FIFO · 候选冲突',
         summary: '取消缓冲不预判转换。无效候选也能入队，成功后剩余候选不会带进新状态。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        initial: '轻攻击', end: 24, window: [5, 15],
         events: [
           [0, 'state', '轻攻击刚进入', '下面的帧号表示识别完成时刻，不是物理按键发生时刻。'],
-          [3, 'cancel', '第一个候选：l', '即使当前没有轻击接轻击的转换，窗口内仍会记录 l。', {cancel: ['l']}],
+          [5, 'cancel', '第一个候选：l', '即使当前没有轻击接轻击的转换，窗口内仍会记录 l。', {cancel: ['l']}],
           [6, 'cancel', '第二个候选：m', '追加到队尾，不按转换优先级重排。', {cancel: ['l', 'm']}],
           [12, 'cancel', '第三个候选：46L', '序列使用的是后来的一次 J，不与第一个 l 共用按键来源。', {cancel: ['l', 'm', '46L']}],
           [15, 'fray', '按接收顺序交给 Fray', '同一个提交帧内依次尝试。', {cancel: [], fray: ['l', 'm', '46L']}],
@@ -229,11 +229,11 @@
         ]
       },
       {
-        key: 'late', label: '窗口外：不入队', title: '第 15 帧才按 K，已错过接收窗口', tag: '默认角色 · [1, 15)',
+        key: 'late', label: '窗口外：不入队', title: '第 15 帧才按 K，已错过接收窗口', tag: '默认角色 · [5, 15)',
         summary: '和案例 03 使用相同的中击配置，只有按键时机不同。第 15 帧只提交已有候选，不能再追加 m。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        initial: '轻攻击', end: 24, window: [5, 15],
         events: [
-          [0, 'state', '轻攻击刚进入', '第 1～14 帧接收取消候选。'],
+          [0, 'state', '轻攻击刚进入', '第 5～14 帧接收取消候选。'],
           [14, 'cancel', '最后一个接收帧，候选仍为空', '此时还没有按 K。轻攻击推进到第 15 帧时，没有候选可交给 Fray。'],
           [15, 'recognition', '动作帧已到 15，首次按下 K', '收到中按钮 M，本次采样立即识别出 m。', {recognition: ['M']}],
           [15, 'cancel', '窗口已关闭，m 未入队', '轻攻击仍在进行，m 只能通过取消窗口提交。窗口已关闭，推进器收不到这条指令。', {recognition: [], outcome: 'm 未入队', result: 'no'}],
@@ -252,28 +252,27 @@
         ]
       },
       {
-        key: 'combination', label: '同时键如何入队', title: '同时键 L + M：识别后仍走同一条路径', tag: 'COMBINATION · 假设已装备',
-        summary: '默认角色没有同时键招式。本例假设添加了 L + M，并把单键 l 和 m 的 resolve_delay_frames 都从 0 调到 2。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        key: 'combination', label: '启动取消：相差 1 帧', title: '先按 J，下一帧补 K', tag: '测试配置 · L + M',
+        summary: '默认角色没有 L + M。这里沿用测试配置，借用能量波作为组合招式。两键同帧按下可直接发动，相差 1 帧则用启动取消。',
+        initial: '站立', end: 3, startup: true,
         events: [
-          [0, 'state', '允许两键先后按下', '组合指令 combo_example 的 combination_window_frames = 2。两键要同时按住，按下时刻最多相差 2 个物理帧。'],
-          [4, 'recognition', '按住 J，暂缓发出 l', '单键 l 最早在第 6 帧发出。如果沿用 0 帧延迟，l 现在就会占用这次 J，下一帧再按 K 已经来不及组成 L + M。', {recognition: ['L（待判定）']}],
-          [5, 'recognition', '保持 J，再按 K，组合成立', '两次按下相差 1 帧。组合立即使用这两次按键，待判定的 l 被移除，也不会发出 m。', {recognition: ['L + M']}],
-          [5, 'cancel', 'combo_example 进入取消候选', '不论指令原先是单键、组合键还是序列，识别后都按当前动作决定去哪一套缓冲。', {recognition: [], cancel: ['combo_example']}],
-          [15, 'fray', '第 15 帧交给 Fray', '候选被提交，不代表一定有目标状态。', {cancel: [], fray: ['combo_example']}],
-          [15, 'state', '没有配置转换边，候选出队', '本例只假设装备输入规则，不假设新招式能执行。', {fray: [], outcome: '已识别，但未出招', result: 'no'}]
+          [0, 'state', '角色等待输入', '两次按下的物理帧号最多相差 1，第二键按下时第一键仍须按住。'],
+          [1, 'fray', '按住 J，当帧提交 l', '只有 L 按下，单键无需等待。', {fray: ['l']}],
+          [1, 'state', '轻攻击立即起手', '下一物理帧允许 L + M 复用这次 L 一次。', {fray: [], state: '轻攻击 · 动作帧 0'}],
+          [2, 'recognition', '保持 J，按 K 补齐 L + M', '两键相差 1 帧。M 被组合认领，不再发出单键 m。', {recognition: ['L + M']}],
+          [2, 'state', '当帧用组合招式替换轻攻击', '启动取消条件成立，状态机直接切换。无需进入连段候选，也无需等到动作帧 15。', {recognition: [], state: '能量波 · 动作帧 0', outcome: '启动取消成功', result: 'yes'}]
         ]
       },
       {
-        key: 'delayed-single', label: '单键延迟的代价', title: '同样第 13 帧按 K，等待 2 帧会怎样？', tag: '假设配置 · 对照案例 03',
-        summary: '沿用案例 08 的假设配置，单键 m 的 resolve_delay_frames = 2。这次只按 K，观察单键等待如何影响取消。',
-        initial: '轻攻击', end: 24, window: [1, 15],
+        key: 'late-combination', label: '补键超时：相差 2 帧', title: '先按 J，隔一帧才补 K', tag: '测试配置 · 对照案例 08',
+        summary: '与案例 08 使用相同配置。启动取消已过期，连段窗口还没打开。',
+        initial: '站立', end: 3, startup: true,
         events: [
-          [0, 'state', '轻攻击刚进入', '接收窗口仍为 [1, 15)。本例中，每个物理帧推进一个动作帧。'],
-          [13, 'recognition', '按 K，暂缓发出 m', '识别层为 L + M 留出 2 个物理帧。此时只有待判定的 M，取消候选仍为空。', {recognition: ['M（待判定）']}],
-          [14, 'recognition', '已等 1 帧，仍未按 J', '这是最后一个接收帧。m 尚未发出，推进到第 15 帧时没有候选可提交。'],
-          [15, 'cancel', '识别出 m，已经错过窗口', '组合未成立，单键等待结束。取消窗口按识别完成时的动作帧检查，不会回溯到按 K 的第 13 帧。', {recognition: [], outcome: 'm 未入队', result: 'no'}],
-          [24, 'state', '轻攻击自然结束', '同样的按键时机下，案例 03 的 m 在第 13 帧就进入候选，本例则错过了取消。', {state: '站立', outcome: '未取消', result: 'no'}]
+          [0, 'state', '角色等待输入', '此处时间轴显示物理帧。轻攻击从进入状态时的动作帧 0 开始计时。'],
+          [1, 'state', '按住 J，轻攻击立即起手', 'l 已经被推进器使用。', {state: '轻攻击 · 动作帧 0'}],
+          [2, 'state', '仍未按 K，补键机会结束', '这是唯一允许补键的物理帧。', {state: '轻攻击 · 动作帧 1'}],
+          [3, 'recognition', '现在按 K，只识别出 m', '两键相差 2 帧，超过组合时限。', {recognition: ['M']}],
+          [3, 'cancel', 'm 早于连段窗口，继续轻攻击', '采样时轻攻击处于动作帧 1。第 5～14 帧才接收连段候选，这次输入不会留到第 5 帧。', {recognition: [], outcome: '未取消', result: 'no'}]
         ]
       }
     ];
@@ -320,8 +319,8 @@
       }
       element('time-label').textContent = active.clock === 'ms' ? '推进队列年龄 / 毫秒' : active.window ? '轻攻击的动作帧' : '示例物理帧';
       element('timeline-note').textContent = active.window
-        ? '蓝色：第 1～14 帧接收（含起点）　·　琥珀色：第 15 帧只提交　·　灰色：不接收'
-        : active.clock === 'ms' ? '时间从指令进入 Fray 队列起算。' : '普通状态没有取消窗口。';
+        ? '蓝色：第 5～14 帧接收（含起点）　·　琥珀色：第 15 帧只提交　·　灰色：不接收'
+        : active.clock === 'ms' ? '时间从指令进入 Fray 队列起算。' : active.startup ? '第 1 帧按 J，第 2 帧可补 K。这里显示物理帧，连段窗口按动作帧计算。' : '普通状态没有取消窗口。';
     }
 
     function renderTokens(lane, tokens, phase) {
