@@ -23,8 +23,8 @@ const BUTTON_INPUTS: Array[StringName] = [
 ## 按钮触发时允许的相对方向（1～9）；空数组不限。仅用于单键和同时键。
 ## 下攻击用[1, 2, 3]，前后攻击用 [6, 4],同键招式应配置互斥方向集合。
 @export var required_directions: Array[int] = []
-## 设置组合键允许的按下间隔帧数。
-@export_range(0, 10) var combination_window_frames: int = 2
+## 两次按下允许相差的物理帧数。1 表示同帧或相邻帧。
+@export_range(0, 10) var combination_window_frames: int = 1
 
 ## 按顺序保存序列指令的方向和按钮。
 @export var steps: Array[StringName] = []
@@ -34,9 +34,6 @@ const BUTTON_INPUTS: Array[StringName] = [
 @export_range(0, 2000) var min_charge_ms: int = 0
 ## 决定序列是否启用松键识别。
 @export var negative_edge := false
-
-## 单键默认在本次采样中识别。与同时键共用按钮时，可等待指定物理帧数让组合优先判定。
-@export_range(0, 10) var resolve_delay_frames: int = 0
 
 
 ## 将相对步骤构建为原生分支；方向由输入注册层解释，转向不重新编译。
