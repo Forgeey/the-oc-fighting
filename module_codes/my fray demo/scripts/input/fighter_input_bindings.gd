@@ -20,11 +20,11 @@ class PhysicalKeyBind:
 		return Input.is_physical_key_pressed(key)
 
 
-## 在角色输入配置时统一注册基础输入、相对方向和已装备招式的组合键指令。
+## 在角色输入配置时统一注册基础输入、相对方向和公共招式库的组合键指令。
 ## 多个角色共用FrayInputMap。
-## 返回已装备的同时键command_id → Fray输入名（如combo_L_M）。
+## 返回同时键 command_id → Fray 输入名（如 combo_L_M）。
 static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictionary[StringName, StringName]:
-	# 世界方向left/right/up/down和L/M/H/guard直接绑定物理键。
+	# 世界方向 left/right/up/down 和 L/M/H/G 直接绑定物理键。
 	for input_name in CombatConfig.KEYS:
 		if not FrayInputMap.has_input(input_name):
 			var key_binds: Array[FrayInputBindSimple] = []
@@ -52,15 +52,15 @@ static func register_inputs(commands: Array[FighterCommandDefinition]) -> Dictio
 			diagonal.add_component_simple(vertical_bind)
 			composite = diagonal.build()
 		FrayInputMap.add_composite_input(name, composite)
-	# 为已装备的COMBINATION指令注册多按钮组合输入。
+	# 为公共库的 COMBINATION 指令注册多按钮组合输入。
 	# 方向+单按钮使用SINGLE.required_directions，序列另行编译。
-	# 返回command_id → combo_*，供FighterInput查询组合状态并检查帧容错。
+	# 返回 command_id → combo_*，供识别器查询组合状态。
 	var combo_input_by_command: Dictionary[StringName, StringName] = {}
 	for command in commands:
 		if command.input_kind == FighterCommandDefinition.InputKind.COMBINATION:
 			var sorted_buttons := command.buttons.duplicate()
 			sorted_buttons.sort_custom(func(left: StringName, right: StringName) -> bool: return String(left) < String(right))
-			# 相同按钮集合共用定义；各指令的帧容错由FighterInput检查。
+			# 相同按钮集合共用定义，按下帧差由识别器统一检查。
 			var combo_input_name := StringName("combo_" + "_".join(sorted_buttons))
 			if not FrayInputMap.has_input(combo_input_name):
 				var combo_builder := FrayCombinationInput.builder().mode_async()

@@ -2,9 +2,10 @@ class_name FighterCommandDefinition
 extends Resource
 ## 保存单个招式的固定输入指令。
 
-enum InputKind { SINGLE, COMBINATION, SEQUENCE }
-enum Trigger { PRESS, RELEASE }
+enum InputKind {SINGLE, COMBINATION, SEQUENCE}
+enum Trigger {PRESS, RELEASE}
 
+## Fray actions
 const BUTTON_INPUTS: Array[StringName] = [
 	&"L", &"M", &"H", &"G",
 ]
@@ -23,8 +24,6 @@ const BUTTON_INPUTS: Array[StringName] = [
 ## 按钮触发时允许的相对方向（1～9）；空数组不限。仅用于单键和同时键。
 ## 下攻击用[1, 2, 3]，前后攻击用 [6, 4],同键招式应配置互斥方向集合。
 @export var required_directions: Array[int] = []
-## 两次按下允许相差的物理帧数。1 表示同帧或相邻帧。
-@export_range(0, 10) var combination_window_frames: int = 1
 
 ## 按顺序保存序列指令的方向和按钮。
 @export var steps: Array[StringName] = []
