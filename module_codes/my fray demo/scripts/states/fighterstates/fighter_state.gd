@@ -30,8 +30,11 @@ func play_state_animation() -> void:
 func _enter_impl(_args: Dictionary) -> void:
 	fighter.current_state = self
 	elapsed_frames = 0
+	# 对于招式类型的状态，开启取消窗口。
 	fighter.input_buffer.start_command_window(state_definition.cancel_window)
 	if state_definition.total_frames > 0:
+		# 起手帧未消费的普通指令不能在下一帧冒充启动补键。
+		fighter.advancer.clear_buffer()
 		movement.stop_horizontal()
 	fighter.select_hit_state(state_definition.hit_state_definition)
 	play_state_animation()
@@ -58,6 +61,11 @@ func _is_done_processing_impl() -> bool:
 	return elapsed_frames >= state_definition.total_frames
 
 
+## 下一物理帧先采样补键，再更新动作计时，推进器检查转换时已到第 1 帧。
+func can_startup_cancel() -> bool:
+	return elapsed_frames == 1
+
+
 ## 接收区间结束的这一帧允许提交，独立于完整收招。
 func can_cancel() -> bool:
 	var window := state_definition.cancel_window
@@ -66,8 +74,9 @@ func can_cancel() -> bool:
 
 ## 退出状态时完全关闭旧姿态，防止中断或重入残留判定。
 func _exit_impl() -> void:
-	# 提交帧退出时丢弃原生队列的剩余候选，避免下一状态继续消费。
-	if can_cancel():
+	fighter_input.clear_startup_cancel()
+	# 起手被打断或连段提交成功时，旧动作的指令不能带进下一状态。
+	if state_definition.total_frames > 0 and (elapsed_frames <= 1 or can_cancel()):
 		fighter.advancer.clear_buffer()
 	fighter.input_buffer.clear_command_window()
 	fighter.clear_hit_state()

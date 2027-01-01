@@ -123,6 +123,8 @@ func _bind_conditions(compound_state: FrayCompoundState, expressions: PackedStri
 			compound_state.set_condition(name, fighter.fighter_input.has_intent.bind(intent))
 		elif name == &"can_cancel":
 			compound_state.set_condition(name, func() -> bool: return fighter.current_state.can_cancel())
+		elif name == &"can_startup_cancel":
+			compound_state.set_condition(name, func() -> bool: return fighter.current_state.can_startup_cancel())
 		else:
 			compound_state.set_condition(name, Callable(fighter, library.condition_methods[name]))
 
